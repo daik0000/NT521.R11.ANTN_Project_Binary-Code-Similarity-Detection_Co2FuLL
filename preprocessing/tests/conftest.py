@@ -6,7 +6,7 @@ is unavailable.
 
 Markers:
   qiling  — emulation (≈5–30 s each)
-  ghidra  — Ghidra headless (≈1.5 min per binary)
+  ghidra  — Ghidra headless (≈15 s per test binary, mostly JVM start-up)
   slow    — FLOSS / full pipeline
 Run fast tests only:  pytest -m "not ghidra and not slow"
 """

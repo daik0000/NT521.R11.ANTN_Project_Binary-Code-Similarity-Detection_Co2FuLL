@@ -180,18 +180,60 @@ def recover_strings_floss(binary_path, timeout: int | None = None) -> list:
     return list(dict.fromkeys(r["value"] for r in recs))
 
 
-def is_buffer_leftover(s: str, every) -> bool:
-    """Heap string that is only the tail of a longer recovered string.
+STRONG_LEFTOVER = {"tcache_tail", "tcache_header"}   # left out of recovered_strings.json
 
-    Reused / freed buffers leave tails behind ("ecoded" of "secret message
-    decoded"). free() with glibc >= 2.34 tcache overwrites a chunk's first 16
-    bytes with the next pointer and a *random* tcache_key, whose last byte is
-    sometimes printable, so the tail can also start with 1-2 random characters
-    ("&ecoded", "Oecoded", ...): compare without them too.
+
+def buffer_leftover(s: str, every, ptr_size: int = 8) -> dict | None:
+    """Is heap string `s` probably a fragment of a freed / reused buffer?
+
+    Returns None, or {"reason", "of"} naming the longer string it came from.
+    The string is only *marked*; the caller decides whether to drop it.
+
+    tcache_tail (strong): free() (glibc >= 2.26 tcache, random key since 2.34)
+        overwrites the first 2 pointers of a chunk — next + tcache_key, 16 bytes
+        on 64-bit — and leaves the rest. So `s` must be exactly
+        <up to 16 junk bytes> + orig[16:] for a longer recovered `orig`.
+        "secret message decoded" -> "ecoded", "&ecoded", "Oecoded" (the key is
+        random, its last bytes are sometimes printable). Requiring the cut at
+        exactly 16 bytes keeps unrelated strings that merely share an ending
+        ("my.conf" / "/etc/app.conf", "mypassword" / "Enter password").
+    tail_of (weak): `s` is a proper suffix of a longer recovered string at any
+        offset (partially overwritten buffer). Often legitimate too
+        ("password" / "Enter password"), so callers should keep it.
     """
-    tails = [s[k:] for k in range(3) if len(s) - k >= MIN_LEN]
-    return any(t != s and len(t) > len(tail) and t.endswith(tail)
-               for t in every for tail in tails)
+    header = 2 * ptr_size
+    for orig in every:
+        if len(orig) <= header or orig == s:
+            continue
+        rest = orig[header:]
+        if len(rest) >= MIN_LEN and s.endswith(rest) and len(s) - len(rest) <= header:
+            return {"reason": "tcache_tail", "of": orig}
+    for orig in every:
+        if len(orig) > len(s) and orig.endswith(s):
+            return {"reason": "tail_of", "of": orig}
+    return None
+
+
+def mark_tcache_headers(heap: list, ptr_size: int = 8) -> list:
+    """[(addr, s, leftover)] -> same, with strings lying entirely inside the
+    chunk header (next pointer + random tcache_key) of a `tcache_tail` marked
+    as {"reason": "tcache_header"}: the random key bytes alone sometimes form a
+    printable run (".w#(4" right before "ecoded")."""
+    header = 2 * ptr_size
+    spans = []
+    for addr, s, lo in heap:
+        if lo and lo["reason"] == "tcache_tail":
+            data = addr + len(s) - (len(lo["of"]) - header) - header   # chunk data start
+            spans.append((data, data + header, lo["of"]))
+    out = []
+    for addr, s, lo in heap:
+        if lo is None:
+            for start, end, of in spans:
+                if start <= addr and addr + len(s) <= end:
+                    lo = {"reason": "tcache_header", "of": of}
+                    break
+        out.append((addr, s, lo))
+    return out
 
 
 def recover_strings_dynamic(binary_path, rootfs: str, timeout_us: int | None = None) -> dict:
@@ -214,6 +256,7 @@ def recover_strings_dynamic(binary_path, rootfs: str, timeout_us: int | None = N
         run = run_with_status(ql, timeout_us)
 
         base, _lo, _hi = image_layout(ql, staged)
+        ptr_size = ql.arch.pointersize
         image_name = Path(staged).name
         # (runtime address, string); image = decrypted in place in .data/.bss (high
         # confidence), heap = decrypted copies, but also stdio buffers/fragments
@@ -237,8 +280,10 @@ def recover_strings_dynamic(binary_path, rootfs: str, timeout_us: int | None = N
 
     image_values = {s for _, s in from_image}
     every = image_values | {s for _, s in from_heap}
-    heap_kept = [(a, s) for a, s in from_heap
-                 if s not in image_values and not is_buffer_leftover(s, every)]
+    # fragments of freed buffers are marked, not dropped (see buffer_leftover)
+    heap_kept = [(a, s, buffer_leftover(s, every, ptr_size)) for a, s in from_heap
+                 if s not in image_values]
+    heap_kept = mark_tcache_headers(heap_kept, ptr_size)
 
     records, seen = [], set()
     for addr, s in from_image:
@@ -248,11 +293,16 @@ def recover_strings_dynamic(binary_path, rootfs: str, timeout_us: int | None = N
             # reference it at a slightly different offset -> match by range later
             records.append(make_anchor("str", s, "dynamic_image", addr - base,
                                        size=len(s)))
-    for addr, s in heap_kept:
+    for addr, s, leftover in heap_kept:
         if (s, addr) not in seen:
             seen.add((s, addr))
-            records.append(make_anchor("str", s, "dynamic_heap", None, runtime_addr=_hex(addr)))
-    found = list(dict.fromkeys(r["value"] for r in records))
+            records.append(make_anchor("str", s, "dynamic_heap", None, runtime_addr=_hex(addr),
+                                       suspect_leftover=leftover))
+    # the flat list (recovered_strings.json) leaves out only the strong cases;
+    # weak `tail_of` strings stay — they are often real strings
+    found = list(dict.fromkeys(
+        r["value"] for r in records
+        if (r.get("suspect_leftover") or {}).get("reason") not in STRONG_LEFTOVER))
     stdout = b"".join(stdout_chunks).decode("latin-1", errors="replace")
     return {"strings": found, "records": records, "load_base": _hex(base),
             "stdout": stdout.splitlines(), "status": run["status"], "error": run["error"],

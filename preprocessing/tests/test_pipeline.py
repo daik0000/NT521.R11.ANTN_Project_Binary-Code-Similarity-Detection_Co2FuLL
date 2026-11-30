@@ -1,7 +1,8 @@
 """End-to-end stage 0 (design 8.2 'Test CFG deobfuscation' + 8.3 criteria + section 6).
 
 One session fixture runs evaluate.run_all() — the whole pipeline on every
-sample, Ghidra included (~5–8 min) — and the tests assert on its results.
+sample, Ghidra included (~30 s on 16 cores, 3 jobs; ~15 s per binary) — and the tests
+assert on its results.
 """
 import json
 
