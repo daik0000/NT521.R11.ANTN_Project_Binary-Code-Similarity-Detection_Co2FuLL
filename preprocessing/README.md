@@ -138,6 +138,8 @@ chạy**, và các tham số chuỗi **đầu vào** của API được đọc r
 Tham số nào là "đầu vào" được quy định cố định cho từng API (`INPUT_ARGS`):
 - `printf`/`fprintf`/`snprintf`/`__*_chk`: format string, và các tham số `%s` mà format đó nêu tên.
 - `puts`, `fopen`, `strcmp`, `getenv`, `dlsym`, …: các tham số là chuỗi.
+- `fwrite(ptr, size, n, …)`, `write(fd, buf, n)`, `send`: đọc đúng số byte được ghi (`LEN_ARGS`). Trước bản sửa ở vòng review
+  mốc 3, một chuỗi giải mã in bằng `fwrite` bị gán nhãn `stdout` rồi bị loại (mẫu `test_writes.c`).
 - **Không bao giờ đọc bộ đệm đích** (`snprintf(str, …)`, `strcpy(dest, …)`), vì lúc gọi nó chưa được ghi.
 - Chuỗi tĩnh không được ghi lại: chuỗi có trong `strings` của file, hoặc có con trỏ trỏ vào image và byte trùng với byte của
   file tại địa chỉ đó (gồm cả chuỗi bị gộp đuôi trong `.rodata`).
@@ -150,8 +152,8 @@ Tham số nào là "đầu vào" được quy định cố định cho từng AP
 |---|---|---|
 | `formatted` | đích của `sprintf`/`snprintf`/… (đọc khi lời gọi trả về) | `value=42`, `Hello, BinKit!` |
 | `composed` | một lần copy của thư viện (`memcpy`/`stpcpy`/`strcat`/…) ghi một mảnh bắt đầu **bên trong** chuỗi, tức chuỗi được ghép lúc chạy. Một `strcpy` chép cả chuỗi đã giải mã thì không tính | `getenv("HOME") + "/.a2ps/a2psrc"` (BinKit a2ps) |
-| `stdout` | một dòng chương trình in ra mà không phải chuỗi đầu vào của lời gọi nào (`puts(msg)` thì không tính) | `sum=13, product=42` |
-| `argv_env` | chứa, hoặc là một phần của: argv, tên chương trình, biến môi trường, hostname của Qiling (`uname`), đường dẫn host mà chương trình nhìn thấy qua `/proc/self/exe` | `ql_vm`, `qiling_rootfs/` |
+| `stdout` | một dòng chương trình in ra mà không phải chuỗi đầu vào của lời gọi nào (`puts(msg)`, `fwrite(msg, …)` thì không tính). **Không bao giờ** gán cho `dynamic_image`: chuỗi giải mã tại chỗ là chuỗi của chính chương trình, dù được in bằng API nào | `sum=13, product=42` |
+| `argv_env` | **chứa** argv, tên chương trình, biến môi trường, hostname của Qiling (`uname`), hoặc đường dẫn host mà chương trình nhìn thấy qua `/proc/self/exe`. Hoặc **là trọn một hay nhiều thành phần** của các đường dẫn đó, với điều kiện kết thúc bằng `/` (mảnh của một lần duyệt đường dẫn) hoặc dài ≥ 6 ký tự. Một chuỗi thật như `"/tmp"` hay `"linux"` không bị đánh dấu chỉ vì đường dẫn rootfs chứa nó | `ql_vm`, `qiling_rootfs/` |
 | `piece` | (chỉ `dynamic_call_arg`/`dynamic_heap`) là chuỗi con thật sự của một chuỗi tĩnh dài hơn, kể cả khi đổi hoa/thường hoặc bỏ `/` ở hai đầu: mảnh đường dẫn, tên section đọc từ file đầu vào | `bin/` của `…/gogo/bin`, `.plt` của `.rela.plt`, `_jv_registerclasses` |
 
 Giá trị anchor giữ **nguyên văn**, kể cả `\n` cuối (`"sum=%d, product=%d\n"`), như IDA và bản clean.
@@ -248,7 +250,7 @@ Lần chạy này dùng lại bản ghi FLOSS của lần chạy trước, vì F
 đều chạy lại. Có hai cấu hình:
 - **Không tham số**, như stage 0: binutils chỉ đi tới thông báo usage. Có 3.330 lời gọi API được hook, sinh 100 bản ghi `dynamic_call_arg`.
 - **`--with-args`**: mỗi chương trình nhận một file đầu vào (`nm <self>`, `ar t <self>`, `a2ps <self>`, …), nên đi sâu hơn.
-  Có 173.430 lời gọi API được hook, sinh 2.567 bản ghi `dynamic_call_arg`.
+  Có 1.276.089 lời gọi API được hook (kể cả `fwrite`/`write`), sinh 2.719 bản ghi `dynamic_call_arg`.
 
 Số anchor nhiễu được thêm (khoảng cách 1; trong ngoặc là mọi khoảng cách):
 
@@ -258,15 +260,17 @@ Số anchor nhiễu được thêm (khoảng cách 1; trong ngoặc là mọi kh
 | | B3 bật, B4 tắt | 5 | 5 | 5 | 5 | 5 |
 | | **B3 + B4** | **0 (0)** | **0 (0)** | **0 (0)** | **0 (0)** | **0 (0)** |
 | `--with-args` | B3 tắt | 0 | 0 | 0 | 0 | 0 |
-| | B3 bật, B4 tắt | 463 | 480 | 488 | 487 | 484 |
+| | B3 bật, B4 tắt | 543 | 498 | 505 | 490 | 518 |
 | | **B3 + B4** | **2 (30)** | **2 (30)** | **2 (30)** | **2 (30)** | **2 (30)** |
 
-- B4 loại 2.726 bản ghi là output của chương trình. Trong 2.567 bản ghi `dynamic_call_arg`, nhãn được gán như sau:
-  - `formatted`: 1.987
+- B4 loại 2.865 bản ghi là output của chương trình. Trong 2.719 bản ghi `dynamic_call_arg`, nhãn được gán như sau:
+  - `formatted`: 2.128
   - `argv_env`: 265
-  - `piece`: 265 (`.plt`, `.got` đọc từ file đầu vào; mảnh của đường dẫn cấu hình)
-  - `composed`: 40
+  - `piece`: 271 (`.plt`, `.got` đọc từ file đầu vào; mảnh của đường dẫn cấu hình)
+  - `composed`: 45
   - không có nhãn: 10
+- Số liệu đo sau bản sửa `fwrite`/`write` ở vòng review. Các output in bằng `fwrite` giờ thành chuỗi đầu vào của B3, nhưng hầu hết
+  là kết quả `formatted`, nên nhiễu sau B4 không tăng.
 - Nhiễu còn lại chỉ là `foo::bar()`: `c++filt` demangle tham số `_ZN3foo3barEv` của nó, đúng giới hạn đã nêu (biến đổi từ input).
 - Recall không đổi (1,00), vì bộ này không giấu gì.
 - Hai bản sửa Qiling (`dup`/`fcntl`, `AF_UNIX`) giúp a2ps và gprof chạy thật. Nhờ đó lộ ra một loại nhiễu cũ của
@@ -299,7 +303,7 @@ Chạy trên IDB **trước** khi xuất pseudocode bằng `IDA_scripts/IDA_code
 - Chỉ đổi tên và kiểu. Không hàm nào bị tạo, xoá hay dời chỗ; report có danh sách hàm trước và sau.
 
 ```bash
-idat -A -S"ida_scripts/name_imports.py out/X/recovered_anchors.json ptr report.json" X.i64   # ptr | plain
+idat -A -S"ida_scripts/name_imports.py out/X/recovered_anchors.json report.json" X.i64   # mặc định plain; thêm " ptr" cho ablation
 idat -A -S"IDA_scripts/IDA_code/IDA_code.py" -Ocode:X.code.json:funcs.json:functions X.i64
 python evaluate_pseudocode.py --obf tests/bin/test_hidden --clean tests/bin/test_hidden_clean   # đo cả hai chế độ
 ```
@@ -319,9 +323,9 @@ So với pseudocode của `test_hidden_clean` (`evaluate_pseudocode.py`):
 | `main` + `copy_secret` (không strip, ô vốn tên `p_<api>`): độ giống / lời gọi khớp | 0.50 / 1 of 8 | 0.68 / 1 of 8 | **0.73 / 8 of 8** |
 | `main` (bản đã strip, ô tên `qword_…`) | 0.37 / 0 of 4 | 0.59 / 0 of 4 | **0.63 / 3 of 4** |
 
-`plain` gần bản clean hơn: cả độ giống lẫn lời gọi khớp. Lời gọi khớp tăng mạnh vì LLM thấy đúng tên API như trong
-code thường. `ptr_` tách bạch hơn, vì nó cho biết lời gọi đi qua con trỏ, nhưng tên API không khớp nguyên văn. Mặc định
-nên dùng `plain` cho đầu vào LLM. Nếu tên đã có người dùng (ví dụ thunk PLT của một import tĩnh cùng tên), IDA thêm hậu tố.
+**Mặc định là `plain`**, vì nó gần bản clean hơn ở cả hai chỉ số: độ giống và lời gọi khớp (8/8 so với 1/8). LLM nhận được
+đúng tên API như trong code bình thường. `ptr_<api>` cho biết lời gọi đi qua con trỏ, nhưng tên API không khớp nguyên văn với
+bản clean. Chế độ này được giữ làm tuỳ chọn ablation. Nếu tên đã có người dùng (ví dụ thunk PLT của một import tĩnh cùng tên), IDA thêm hậu tố.
 
 ## Cách deobfuscate hoạt động
 
@@ -440,10 +444,12 @@ IDA_PATH=/path/to/idat pytest -q -m ida  # ~1,5 min: IDA + IDA_DG.py + augment_d
 
 Mốc 3:
 - `test_callargs.py`: B3/B4. Gồm bảng `INPUT_ARGS`, phân tích format, các nhãn `generated`, quy tắc của adapter, và Qiling trên
-  `test_callargs`/`test_hidden`. Test IDA so context với bản clean ở cả 3 biến thể ablation.
+  `test_callargs`/`test_hidden`/`test_writes`. Có thêm hai test: hook trả về chỉ được cài một lần cho mỗi địa chỉ, và quy tắc thành phần
+  đường dẫn của `argv_env`. Test IDA so context với bản clean ở cả 3 biến thể ablation.
 - `test_name_imports.py`: A5. Đặt tên và gán kiểu, danh sách hàm không đổi, pseudocode hiện tên API, và gần bản clean hơn.
 
-Mẫu mới (`tests/samples/`): `test_callargs.c` (bản clean build bằng `-DCLEAN`) và `test_hidden_clean.c`. Các binary trong
+Mẫu mới (`tests/samples/`): `test_callargs.c` (bản clean build bằng `-DCLEAN`), `test_hidden_clean.c` và `test_writes.c`
+(`fwrite`/`write`, từ mẫu thử của tester). Các binary trong
 `tests/bin/` được build bằng `gcc -O0` trên máy không có Docker. `build_samples.sh` build chúng bằng `clang` như các mẫu khác.
 
 `test_cff.py::test_opaque_globals_exclude_real_globals_binkit` là regression test cho lỗi BCF ở trên:

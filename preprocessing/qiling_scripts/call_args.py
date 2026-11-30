@@ -14,19 +14,23 @@ names. Output is recognised too (B4, see `generated`):
   formatted — what a sprintf-family call wrote into its destination (read when
               the call returns): "value=42"
   stdout    — a line the program wrote to stdout/stderr that is not itself an
-              input string of some call: printf("x=%d\\n", 4) -> "x=4"
+              input string of some call: printf("x=%d\\n", 4) -> "x=4". Never
+              for a string decrypted in place in the image (dynamic_image).
   composed  — built at run time from pieces by library copies (memcpy /
               stpcpy / strcat ... writing *inside* the string): paths like
               getenv("HOME") + "/.a2ps/a2psrc" (BinKit a2ps)
-  argv_env  — contains, or is part of, the program path or name / an argv /
-              environment value / the emulated host name / the host paths the
-              program can see (/proc/self/exe)
+  argv_env  — contains the program path or name / an argv / environment value
+              / the emulated host name / the host paths the program can see
+              (/proc/self/exe), or is whole component(s) of one of them that
+              end with '/' or have >= 6 characters ("qiling_rootfs/"; not "/tmp")
   piece     — a proper substring of a longer static string: path components
               split off a configured prefix ("home/", "bin/" of
               "/home/.../gogo/bin"), section names read from an input file
               (".plt" of ".rela.plt"). Call arguments and heap strings only;
               a string decrypted in place in the image is never a piece
 Records are only *marked* with `generated`; the adapter decides (and reports).
+Output APIs with a length (fwrite, write, send) are hooked too: their bytes are
+inputs like puts' string.
 A string whose pointer is in the image and whose bytes are the file's own
 (.rodata, also tail-merged or glued to other data so that `strings` splits it
 differently) is static: IDA already has it, it is not recorded.
@@ -54,7 +58,7 @@ _P = {"printf": (0, None), "vprintf": (0, None), "fprintf": (1, None), "vfprintf
       "error": (2, None)}
 INPUT_ARGS: dict = {api: ((fmt,), fmt, dest) for api, (fmt, dest) in _P.items()}
 for _api, _idx in {
-        "puts": (0,), "fputs": (0,), "perror": (0,),
+        "puts": (0,), "fputs": (0,), "fputs_unlocked": (0,), "puts_unlocked": (0,), "perror": (0,),
         "strcpy": (1,), "stpcpy": (1,), "strncpy": (1,), "strcat": (1,), "strncat": (1,),
         "__strcpy_chk": (1,), "__strcat_chk": (1,), "__strncpy_chk": (1,),
         "strcmp": (0, 1), "strncmp": (0, 1), "strcasecmp": (0, 1), "strncasecmp": (0, 1),
@@ -78,6 +82,12 @@ for _api, _idx in {
         "getpwnam": (0,), "getgrnam": (0,), "mkstemp": (0,), "tmpnam": (0,),
         "regcomp": (1,), "iconv_open": (0, 1)}.items():
     INPUT_ARGS[_api] = (_idx, None, None)
+
+# output APIs taking a buffer and a length: api -> (buffer arg, args whose product
+# is the length). The bytes are an input like puts' string (milestone 3 review:
+# fwrite(g, 1, 17, stdout) of a decrypted global was taken for program output)
+LEN_ARGS = {"fwrite": (0, (1, 2)), "fwrite_unlocked": (0, (1, 2)), "write": (1, (2,)),
+            "send": (1, (2,)), "__write_nocancel": (1, (2,))}
 
 # api -> how it writes into its first argument: ("n", i) = arg i bytes,
 # ("src", i) = strlen(arg i) + 1, ("cat", i) = appended at strlen(dest)
@@ -232,6 +242,7 @@ class CallArgHooks:
         self._libs_seen: set = set()
         self._miss: set = set()         # targets not named (cleared when a library maps)
         self._pending_ret: dict = {}    # return address -> [(api, dest_ptr, site)]
+        self._ret_hooked: set = set()   # return addresses with a hook
         self.hits = 0
 
     # ------------------------------------------------------------------ helpers
@@ -379,6 +390,9 @@ class CallArgHooks:
         name = name.split("@")[0]
         if name in COPY_APIS:
             self._record_write(ql, name, site["ea"])
+        if name in LEN_ARGS:
+            self._on_len_call(ql, name, site)
+            return
         spec = INPUT_ARGS.get(name)
         if spec is None:
             return
@@ -400,10 +414,29 @@ class CallArgHooks:
                            f"arg{i}" if i <= (fmt_i if fmt_i is not None else 99) else f"%s@arg{i}")
             if dest_i is not None:
                 ret = site["ea"] + self.base + site["size"]
-                self._pending_ret.setdefault(ret, []).append((name, self._arg(ql, dest_i), site["ea"]))
-                ql.hook_address(self._on_return, ret)
+                if ret not in self._pending_ret:           # one hook per return address
+                    self._pending_ret[ret] = []
+                if ret not in self._ret_hooked:
+                    self._ret_hooked.add(ret)
+                    ql.hook_address(self._on_return, ret)
+                self._pending_ret[ret].append((name, self._arg(ql, dest_i), site["ea"]))
         except Exception:
             return
+
+    def _on_len_call(self, ql, name, site):
+        buf_i, len_is = LEN_ARGS[name]
+        self.hits += 1
+        try:
+            ptr = self._arg(ql, buf_i)
+            n = 1
+            for i in len_is:
+                n *= self._arg(ql, i)
+            if not ptr or not 0 < n <= MAX_STR:
+                return
+            raw = bytes(ql.mem.read(ptr, n)).split(b"\0")[0]
+        except Exception:
+            return
+        self._keep(ql, raw, ptr, site["ea"], name, f"arg{buf_i}[n]")
 
     def _record_write(self, ql, name, site):
         how, i = COPY_APIS[name]
@@ -487,7 +520,7 @@ def mark_generated(records: list, produced: dict, stdout_lines: list, argv_env: 
     `inputs`: strings passed as input to some API (CallArgHooks.input_values);
     `argv_env`: argv, environment, program name, host name, host paths;
     `static`: the file's own strings (for `piece`).
-    Returns {value: mark} for the report."""
+    Returns {value: mark} for the report (stdout marks included)."""
     marks: dict = {}
     for s, m in produced.items():
         marks[s] = m
@@ -496,24 +529,39 @@ def mark_generated(records: list, produced: dict, stdout_lines: list, argv_env: 
     # unless that input was itself formatted (snprintf(line, ...); puts(line))
     real_inputs = {v.strip("\r\n") for v in inputs
                    if v not in marks and v.strip("\r\n") not in marks}
+    # stdout marks never apply to a string decrypted in place in the image: the
+    # program prints its own string, it does not produce it
+    printed: dict = {}
     for line in stdout_lines:
         t = line.strip("\r\n")
         if len(t) >= 4 and t not in real_inputs and t not in marks:
-            marks[t] = {"reason": "stdout"}
+            printed[t] = {"reason": "stdout"}
     argv_env = [a for a in argv_env if a and len(a) >= 4]
     static_blob = "\0".join(static)
     static_folded = static_blob.lower()
     for r in records:
         v = r["value"]
         m = marks.get(v) or marks.get(v.strip("\r\n"))
-        if m is None and any(a in v or v in a for a in argv_env):
+        if m is None and r.get("source") != "dynamic_image":
+            m = printed.get(v.strip("\r\n"))
+        if m is None and any(a in v or _path_part(v, a) for a in argv_env):
             m = {"reason": "argv_env"}
         if m is None and r.get("source") in ("dynamic_call_arg", "dynamic_heap") and \
                 _is_piece(v, static, static_blob, static_folded):
             m = {"reason": "piece"}
         if m is not None and r.get("kind") == "str":
             r["generated"] = m
-    return marks
+    return {**printed, **marks}
+
+
+def _path_part(v: str, path: str) -> bool:
+    """`v` is whole path component(s) of `path` ("qiling_rootfs/", "x_prog"), and
+    looks like a piece of a path walk (ends with '/') or is not short: a real
+    "/tmp" or "linux" is not marked because the rootfs path contains it."""
+    core = v.strip("/")
+    if not core or not (v.endswith("/") or len(core) >= 6):
+        return False
+    return "/" + core + "/" in "/" + path.strip("/") + "/"
 
 
 def _is_piece(v: str, static, blob: str, folded: str) -> bool:
