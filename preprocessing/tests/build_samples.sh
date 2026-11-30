@@ -58,6 +58,7 @@ clang -O0 -fno-builtin -o /out/test_hidden_clean test_hidden_clean.c
 clang -O0 -fno-stack-protector -o /out/test_stackstr test_stackstr.c
 clang -O0 -o /out/test_callargs test_callargs.c
 clang -O0 -DCLEAN -o /out/test_callargs_clean test_callargs.c
+clang -O0 -fno-stack-protector -o /out/test_writes test_writes.c
 # 5. Windows PE variants (detection on PE)
 x86_64-w64-mingw32-gcc -O2 -o /out/test_clean.exe test_subject.c
 x86_64-w64-mingw32-clang -O0 $OBF -o /out/test_ollvm.exe test_subject.c 2>/dev/null \

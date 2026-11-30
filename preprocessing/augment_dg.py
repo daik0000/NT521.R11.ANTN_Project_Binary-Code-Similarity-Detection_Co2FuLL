@@ -131,16 +131,16 @@ def run_anchor_facts(idb, anchors_path, out_path, ida: str | None = None,
     return json.loads(out_path.read_text())
 
 
-def run_name_imports(idb, anchors_path, mode: str, report_path, ida: str | None = None,
-                     timeout: int = 600) -> dict:
-    """A5: ida_scripts/name_imports.py — name (ptr_<api> | <api>) and type the
-    recovered import slots *in* `idb` (modifies the database; pass a copy)."""
+def run_name_imports(idb, anchors_path, mode: str = "plain", report_path=None,
+                     ida: str | None = None, timeout: int = 600) -> dict:
+    """A5: ida_scripts/name_imports.py — name (<api> by default | ptr_<api>) and
+    type the recovered import slots *in* `idb` (modifies the database; pass a copy)."""
     ida = ida or ida_bin()
-    report_path = Path(report_path)
+    report_path = Path(report_path or Path(idb).with_suffix(".names.json"))
     log = report_path.with_suffix(".ida.log")
     script = PREPROC_DIR / "ida_scripts" / "name_imports.py"
     r = subprocess.run([ida, "-A", f"-L{log}",
-                        f"-S{script} {Path(anchors_path).resolve()} {mode} {report_path.resolve()}",
+                        f"-S{script} {Path(anchors_path).resolve()} {report_path.resolve()} {mode}",
                         str(idb)], timeout=timeout, capture_output=True, text=True,
                        env={**os.environ, "TVHEADLESS": "1"})
     if r.returncode != 0 or not report_path.exists():

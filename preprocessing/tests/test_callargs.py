@@ -282,3 +282,120 @@ def test_ida_call_arg_sites_in_functions(tmp_path, ida_path, rootfs):
         if a["source"] == "dynamic_call_arg":
             [u] = facts["anchors"][i]["used_at"]
             assert facts["functions"][u["func"]] in ("open_config", "show_banner", "report"), u
+
+
+# ===================================================================== review of milestone 3
+def test_stdout_mark_never_on_in_place_decrypted_global():
+    """A global decrypted in place and printed by an API B3 does not hook (or with
+    B3 off) is the program's own string, not output (tester's probe_fwrite.c)."""
+    recs = [_rec("hidden via fwrite", "dynamic_image", data_addr="0x4040", size=17),
+            _rec("hidden via fwrite", "dynamic_heap"),           # its copy in the stdio buffer
+            _rec("x=4", "dynamic_heap"), _rec("total: 12 items", "dynamic_heap")]
+    mark_generated(recs, {}, ["hidden via fwrite", "total: 12 items"], [], inputs=set())
+    got = [(r["source"], (r.get("generated") or {}).get("reason")) for r in recs]
+    assert got == [("dynamic_image", None), ("dynamic_heap", "stdout"),
+                   ("dynamic_heap", None), ("dynamic_heap", "stdout")]
+
+
+@pytest.mark.parametrize("value,marked", [
+    ("qiling_rootfs/", True),               # a path walk over the host rootfs path
+    ("x8664_linux_glibc236", True),         # whole component, long
+    ("/tmp", False),                        # a real short path that the rootfs contains
+    ("tmp/", True),                         # ... but as a path-walk piece it is marked
+    ("linux", False),                       # inside a component, not a component
+    ("/h/p/qiling_rootfs/x8664_linux_glibc236/tmp/qs/a.out: error", True),   # contains it
+])
+def test_argv_env_path_components(value, marked):
+    recs = [_rec(value, "dynamic_call_arg")]
+    mark_generated(recs, {}, [], ["/h/p/qiling_rootfs/x8664_linux_glibc236/tmp/qs/a.out"],
+                   inputs=set())
+    assert ("generated" in recs[0]) is marked, recs[0]
+
+
+def test_length_output_apis_are_inputs():
+    from qiling_scripts.call_args import LEN_ARGS
+    assert LEN_ARGS["fwrite"] == (0, (1, 2)) and LEN_ARGS["write"] == (1, (2,))
+    assert INPUT_ARGS["fputs_unlocked"][0] == (0,)
+
+
+class _FakeQl:
+    """Just enough of Qiling for CallArgHooks._on_call on x86-64."""
+    class _Regs:
+        def __init__(self, regs):
+            self.regs = regs
+
+        def read(self, name):
+            return self.regs[name]
+
+    def __init__(self, regs, mem):
+        self.arch = type("A", (), {"bits": 64, "pointersize": 8})()
+        self.arch.regs = self._Regs(regs)
+        self.mem = type("M", (), {})()
+        self.mem.read = lambda a, n: mem[a:a + n] if a < len(mem) else (_ for _ in ()).throw(OSError)
+        self.mem.get_mapinfo = lambda: [(0x2000, 0x3000, "rw-", "[stack]", "")]
+        self.hooks = []
+
+    def hook_address(self, cb, addr, *a):
+        self.hooks.append(addr)
+
+
+def test_return_hook_installed_once_per_address():
+    """snprintf in a loop: one hook on its return address, not one per call."""
+    from qiling_scripts.call_args import CallArgHooks
+    mem = bytearray(0x3000)                        # _read ignores pointers < 0x1000
+    mem[0x2120:0x2126] = b"n=%d\n\0"
+    hooks = CallArgHooks.__new__(CallArgHooks)
+    hooks.__init__(type("I", (), {"arch": "none"})(), "/", set(), 0, None, None)
+    ql = _FakeQl({"rdi": 0x2140, "rsi": 16, "rdx": 0x2120, "rcx": 1, "r8": 0, "r9": 0}, mem)
+    site = {"ea": 0x1000, "size": 5, "name": "snprintf", "op": None}
+    for _ in range(50):
+        hooks._on_call(ql, site)
+    assert ql.hooks == [0x1005]
+    assert len(hooks._pending_ret[0x1005]) == 50
+    mem[0x2140:0x2145] = b"n=1\n\0"
+    ql.arch.regs.arch_pc = 0x1005
+    hooks._on_return(ql)
+    assert hooks.produced["n=1\n"]["reason"] == "formatted" and 0x1005 not in hooks._pending_ret
+
+
+@pytest.mark.qiling
+def test_length_output_apis_hidden_strings_kept(rootfs):
+    """test_writes: fwrite of a global decrypted in place, write(1, ...) of a stack
+    string — hidden strings, not output; fwrite of snprintf's result is output."""
+    from recover_imports import recover_strings_dynamic
+    path = sample("test_writes")
+    d = recover_strings_dynamic(path, rootfs)
+    funcs = _elf_funcs(path)
+    gen = {(r["source"], r["value"]): (r.get("generated") or {}).get("reason") for r in d["records"]}
+    assert gen[("dynamic_image", "hidden via fwrite")] is None
+    assert gen[("dynamic_call_arg", "hidden via fwrite")] is None
+    assert gen[("dynamic_call_arg", "stack secret via write")] is None
+    assert gen[("dynamic_call_arg", "count=3\n")] == "formatted"
+    calls = {(r["value"], _func_of(int(r["used_at"][0], 16), funcs), r["api"], r["region"])
+             for r in d["records"] if r["source"] == "dynamic_call_arg"}
+    assert {("hidden via fwrite", "via_fwrite", "fwrite", "image"),
+            ("stack secret via write", "via_write", "write", "stack")} <= calls, calls
+    # with B3 off the global is still not taken for output
+    off = recover_strings_dynamic(path, rootfs, call_args=False)
+    assert not [r for r in off["records"] if r["value"] == "hidden via fwrite" and r.get("generated")]
+
+
+@pytest.mark.ida
+@pytest.mark.qiling
+def test_ida_length_output_apis_attached(tmp_path, ida_path, rootfs):
+    """End to end: the hidden strings reach the functions that print them; the
+    formatted line is dropped as program output."""
+    from run_pipeline import run_stage0
+    binary = tmp_path / "test_writes"
+    shutil.copy(sample("test_writes"), binary)
+    idb = make_idb(binary, tmp_path / "t.i64", ida_path)
+    run_stage0(binary, tmp_path / "s0", force=True, skip_ghidra=True, use_floss=False,
+               echo=lambda *_: None)
+    ap = tmp_path / "s0" / "test_writes" / "recovered_anchors.json"
+    facts = run_anchor_facts(idb, ap, tmp_path / "facts.json", ida_path)
+    groups, dropped = merge_attached(attach_anchors(json.loads(ap.read_text())["anchors"], facts))
+    users = {g["value"]: {facts["functions"][f] for f in g["users"]} for g in groups}
+    assert users["hidden via fwrite"] == {"via_fwrite"}
+    assert users["stack secret via write"] == {"via_write"}
+    assert "count=3\n" not in users and \
+        {"count=3\n", "count=3"} & {d["value"] for d in dropped if d["reason"] == "program_output"}

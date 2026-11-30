@@ -39,8 +39,9 @@ def hidden_named(tmp_path_factory, ida_path, rootfs):
         rep = run_name_imports(db, anchors if mode != "none" else _no_anchors(work), mode
                                if mode != "none" else "ptr", work / f"{mode}.json", ida_path)
         funcs = [f[0] for f in rep["functions_after"]]
-        out[mode] = {"report": rep, "code": export_pseudocode(db, work / f"{mode}.code.json",
-                                                              funcs, ida_path)}
+        out[mode] = {"report": rep, "db": idb, "code": export_pseudocode(
+            db, work / f"{mode}.code.json", funcs, ida_path)}
+    out["anchors"] = anchors
     return out
 
 
@@ -94,3 +95,21 @@ def test_pseudocode_closer_to_clean_build(hidden_named, ida_path, tmp_path):
     t = compare(pseudo, ["main", "copy_secret"])["totals"]
     assert t["plain"]["calls_matched"] == t["plain"]["calls"] == 8
     assert t["plain"]["similarity_mean"] >= t["ptr"]["similarity_mean"] > t["none"]["similarity_mean"]
+
+
+@pytest.mark.ida
+@pytest.mark.qiling
+def test_default_mode_is_plain(hidden_named, ida_path, tmp_path):
+    """No mode given: the API's own name (closest to a clean build)."""
+    import subprocess
+    from augment_dg import PREPROC_DIR
+    work = tmp_path
+    db = work / "d.i64"
+    shutil.copy(hidden_named["none"]["db"], db)
+    rep = work / "r.json"
+    subprocess.run([ida_path, "-A", f"-L{work}/l.log",
+                    f"-S{PREPROC_DIR / 'ida_scripts' / 'name_imports.py'} "
+                    f"{hidden_named['anchors']} {rep}", str(db)], check=True,
+                   env={"TVHEADLESS": "1", **__import__("os").environ}, timeout=600)
+    names = {r["api"]: r["new_name"] for r in json.loads(rep.read_text())["slots"]}
+    assert names == {a: a for a in HIDDEN_APIS}
