@@ -78,6 +78,7 @@ Ghi chú môi trường:
 python run_pipeline.py sample.bin                       # tự detect, bypass nếu clean
 python run_pipeline.py sample.bin --force --output-dir ./output
 python run_pipeline.py sample.bin --skip-ghidra --no-floss   # nhanh, chỉ 0.1–0.2b
+python run_pipeline.py sample.bin --no-call-args             # tắt B3 (chuỗi tham số lời gọi API)
 python evaluate.py                                      # chạy toàn bộ mẫu, ghi output/evaluation/evaluation.md
 ```
 
@@ -106,6 +107,7 @@ Output `output/<binary>/`:
 | `floss_stack`, `floss_tight` | — | — | `function`, `program_counter` |
 | `dynamic_image` | đầu đoạn printable quét được trong `.data/.bss` (có thể lệch, nên so theo khoảng) | — (gán ở bước sau) | `size` |
 | `dynamic_heap` | — | — | `runtime_addr`, `suspect_leftover` |
+| `dynamic_call_arg` (B3) | — | **call site** đã chạy tới | `api`, `arg` (`arg2`, `%s@arg3`), `region` (`stack`/`heap`/`image`/`other`), `arg_addr` (chỉ khi `image`) |
 | `dlsym`, `GetProcAddress` (`kind: "import"`) | ô con trỏ đầu tiên | call site **đã chạy tới** | `slots`, `library`, `resolver_call_site` |
 
 `used_at` chỉ chứa nơi **đã quan sát thấy dùng** giá trị. Nơi giá trị được **tạo ra** nằm ở trường riêng
@@ -125,6 +127,32 @@ Giới hạn còn lại: một chuỗi thật nằm ở địa chỉ ≡ 12 (mod
 bộ đệm stdio), mà lại có đuôi trùng `orig[16:]` của chuỗi khác và ≤ 8 ký tự khác ở đầu
 (`/tmp/config.json` / `/usr/local/share/config.json`), vẫn bị coi là `tcache_tail`. Có test ghi lại trường hợp này.
 Adapter (dưới đây) không loại anchor chỉ vì nhãn này.
+
+**`dynamic_call_arg` (B3).** Quét image/heap lúc chương trình kết thúc sẽ bỏ sót chuỗi giải mã **trên stack** và chuỗi
+**bị xoá/`free` sau khi dùng**. Vì vậy, mọi lệnh `call` trong image đi tới một API đã biết đều được hook **trước khi
+chạy**, và các tham số chuỗi **đầu vào** của API được đọc ra (`qiling_scripts/call_args.py`). Đích của lời gọi được xác
+định theo ba cách:
+- `call <PLT>` và `call [GOT]`: lấy tên từ relocation, kể cả IFUNC như `strlen`.
+- `call reg` và `call [mem]`: đọc địa chỉ đích lúc chạy, rồi tra tên trong kết quả `dlsym` của chính lần chạy đó, hoặc trong `.dynsym` của thư viện đã map.
+
+Tham số nào là "đầu vào" được quy định cố định cho từng API (`INPUT_ARGS`):
+- `printf`/`fprintf`/`snprintf`/`__*_chk`: format string, và các tham số `%s` mà format đó nêu tên.
+- `puts`, `fopen`, `strcmp`, `getenv`, `dlsym`, …: các tham số là chuỗi.
+- **Không bao giờ đọc bộ đệm đích** (`snprintf(str, …)`, `strcpy(dest, …)`), vì lúc gọi nó chưa được ghi.
+- Chuỗi tĩnh không được ghi lại: chuỗi có trong `strings` của file, hoặc có con trỏ trỏ vào image và byte trùng với byte của
+  file tại địa chỉ đó (gồm cả chuỗi bị gộp đuôi trong `.rodata`).
+- Chỉ hỗ trợ x86 và x86-64.
+
+**`generated` (B4).** Chuỗi là output của chương trình thì được **đánh dấu, không bị xoá**:
+`{"reason": ..., "api", "call_site"}`. Đánh dấu áp dụng cho mọi bản ghi động có cùng giá trị.
+
+| `reason` | Điều kiện | Ví dụ |
+|---|---|---|
+| `formatted` | đích của `sprintf`/`snprintf`/… (đọc khi lời gọi trả về) | `value=42`, `Hello, BinKit!` |
+| `composed` | một lần copy của thư viện (`memcpy`/`stpcpy`/`strcat`/…) ghi một mảnh bắt đầu **bên trong** chuỗi, tức chuỗi được ghép lúc chạy. Một `strcpy` chép cả chuỗi đã giải mã thì không tính | `getenv("HOME") + "/.a2ps/a2psrc"` (BinKit a2ps) |
+| `stdout` | một dòng chương trình in ra mà không phải chuỗi đầu vào của lời gọi nào (`puts(msg)` thì không tính) | `sum=13, product=42` |
+| `argv_env` | chứa, hoặc là một phần của: argv, tên chương trình, biến môi trường, hostname của Qiling (`uname`), đường dẫn host mà chương trình nhìn thấy qua `/proc/self/exe` | `ql_vm`, `qiling_rootfs/` |
+| `piece` | (chỉ `dynamic_call_arg`/`dynamic_heap`) là chuỗi con thật sự của một chuỗi tĩnh dài hơn, kể cả khi đổi hoa/thường hoặc bỏ `/` ở hai đầu: mảnh đường dẫn, tên section đọc từ file đầu vào | `bin/` của `…/gogo/bin`, `.plt` của `.rela.plt`, `_jv_registerclasses` |
 
 Giá trị anchor giữ **nguyên văn**, kể cả `\n` cuối (`"sum=%d, product=%d\n"`), như IDA và bản clean.
 `recovered_strings.json` vẫn cắt `\r\n` ở hai đầu như trước.
@@ -155,27 +183,42 @@ python augment_dg.py --dg X.dg --idb X.i64 --anchors out/X/recovered_anchors.jso
 | Import → hàm | hàm **đọc** ô con trỏ (xref tĩnh của IDA, gồm cả nhánh chưa chạy tới: A2) + call site lúc chạy. Hàm chỉ **ghi** ô (resolver) bị loại |
 | String có địa chỉ → hàm | hàm tham chiếu biến (so theo **khoảng** `[item_head, data_addr+size]`), trừ hàm chỉ ghi và **hàm giải mã** (B5): `decoding_routine` của FLOSS và hàm trong `.init_array`. Ngoại lệ: nếu hàm giải mã là hàm duy nhất tham chiếu và chỉ chạm ≤ 2 chuỗi khôi phục thì vẫn là hàm dùng (`copy_secret`) |
 | String không có địa chỉ | stack string của FLOSS → `function`, **chỉ khi** hàm đó dựng chuỗi từ hằng: mọi byte phải nằm đúng các offset liên tiếp trong frame mà các lệnh ghi hằng tạo ra (`mov [rbp-k], imm`, hoặc `movabs reg, imm` rồi `mov [rbp-k], reg`; IDA thu thập ở `stack_stores`, chỉ trên x86/x86-64). Không khớp thì loại (`stack_bytes_not_constants`): trên OLLVM `-fla`, FLOSS báo các giá trị dispatcher tràn ra stack (`"fG5JZm=Ay"`, `"33jY"`) như chuỗi stack, và byte của chúng không có trong file. Không có dữ kiện (kiến trúc khác) thì không quyết định gì. `decoded_at` chỉ là gợi ý, **tắt mặc định** (`--use-hints`): trên `test_ollvm` nó chỉ gắn rác FLOSS (`"\t3Ibe @"`) vào `main` |
-| Loại | không gắn được vào hàm nào (`value=42`, mảnh `ecoded`), con trỏ đã relocate (IDA có fixup: `UUUU` = `__dso_handle` trên PIE), chuỗi là tên API/thư viện đã khôi phục thành import (`memset`, `libc.so.6`). `suspect_leftover` **không** tự loại anchor |
+| Chuỗi tham số (B3) | `dynamic_call_arg` → hàm chứa **call site**. Không áp dụng khi chuỗi cũng có vị trí toàn cục trong image (`has_global_location`): xref tĩnh của biến quyết định, còn lời gọi ở hàm khác chỉ thấy một bản sao (`test_hidden`: `main` `puts` bản sao trên heap do `copy_secret` trả về). Địa chỉ phải nằm trong một segment, vì FLOSS đôi khi gọi heap của trình giả lập là `GLOBAL` (`0x94960000`) |
+| Loại | output của chương trình (`generated` → `program_output`), byte in được nằm giữa một biến `word`/`dword`/`qword` (`inside_scalar_variable`: số nguyên lúc chạy), không gắn được vào hàm nào (mảnh `ecoded`), con trỏ đã relocate (IDA có fixup: `UUUU` = `__dso_handle` trên PIE), chuỗi là tên API/thư viện đã khôi phục thành import (`memset`, `libc.so.6`). `suspect_leftover` **không** tự loại anchor |
 | Gộp | theo (kind, value); hợp các hàm dùng và nguồn |
 | Node | import → `type="func"`, `tags=["FUNC_THUNK","RECOVERED"]`, id = ô con trỏ. String → nếu IDA có node chuỗi mã hoá trong khoảng địa chỉ đó thì **thay `value`** (giữ `orig_value`), không thì node `type="str"` mới; tag `RECOVERED` |
+| Ablation (RQ5) | `--no-call-args` (bỏ qua `dynamic_call_arg`), `--keep-generated` (giữ output của chương trình). Cùng một output stage 0; `evaluate_context.py --run … --ablation` in cả ba biến thể |
 | Tuỳ chọn | `--drop-resolver-apis` (bỏ cạnh tới thunk `dlopen`/`dlsym`/…), `--drop-encrypted-api-names` (bỏ node chuỗi mã hoá của tên API, vd `')4*(34.<Z'` = `snprintf`). Cả hai sửa node/cạnh có sẵn nên tắt mặc định |
 
 `context.py` chỉ nhận API có trong `DBs/libc_functions.json`: `dlopen`/`dlsym` và API Windows không có trong đó
 nên không thành anchor; báo cáo của adapter liệt kê chúng ở `db_filter.ignored_by_context`.
 
-**Context trước/sau so với bản clean** (`python evaluate_context.py --run <obf> --clean <clean>`), cùng
-`test_subject.c`, `clang -O0`, ContextGener thật:
+**Context trước/sau so với bản clean** (`python evaluate_context.py --run <obf> --clean <clean> --ablation`),
+ContextGener thật. Mỗi mẫu có một bản clean cùng mã nguồn:
+- `test_ollvm*` so với `test_clean_O0` (`test_subject.c`, `clang -O0`).
+- `test_callargs` so với bản `-DCLEAN` của chính nó (literal thay cho chuỗi mã hoá).
+- `test_hidden` so với `test_hidden_clean.c` (cùng `main`/`copy_secret`, gọi libc trực tiếp).
 
-| Mẫu | Khoảng cách | Recall trước → sau | Anchor thêm: đúng / nhiễu |
-|---|---|---|---|
-| `test_ollvm_sobf` (OLLVM + mã hoá chuỗi) | 1 | 0.60 → **1.00** (12 → 20 / 20) | 8 / **0** |
-| `test_ollvm_sobf` | mọi | 0.58 → **1.00** (18 → 31 / 31) | 13 / **0** |
-| `test_ollvm` (không giấu gì) | 1 | 1.00 → 1.00 | 0 / **0** |
+Recall trước → sau, và số anchor thêm vào (đúng / nhiễu), ở khoảng cách 1:
 
-`test_hidden` không có bản clean; test kiểm tra theo mã nguồn: `main` nhận `puts`, `snprintf`, `free`,
-`"Hello, hidden world!"`, `"value=%d"`, còn `copy_secret` nhận `strlen`, `malloc`, `memset`, `strcpy`,
-`"secret message decoded"`, ở khoảng cách 1. Không thêm gì khác ở khoảng cách 1, và `decode`/`resolve`/`resolve_all`
-không nhận gì. Kiểm tra trên cả bản PIE và không PIE, có đối chiếu tên IDA tại từng địa chỉ (`p_<api>`, `enc_*`).
+| Mẫu | Trước | B3 tắt | B3 bật, B4 tắt | B3 + B4 (**mặc định**) |
+|---|---|---|---|---|
+| `test_callargs` (chuỗi trên stack, chuỗi bị xoá sau khi dùng) | 0.67 (8/12) | 0.67 · 0 / 0 | 1.00 · 4 / 1 | **1.00 · 4 / 0** |
+| `test_hidden` (giấu import + XOR) | 0.00 (0/10) | 1.00 · 10 / 0 | 1.00 · 10 / 1 | **1.00 · 10 / 0** |
+| `test_hidden_pie` | 0.00 (0/10) | 1.00 · 10 / 0 | 1.00 · 10 / 1 | **1.00 · 10 / 0** |
+| `test_ollvm_sobf` (OLLVM + mã hoá chuỗi) | 0.60 (12/20) | 1.00 · 8 / 0 | 1.00 · 8 / 1 | **1.00 · 8 / 0** |
+| `test_ollvm` (không giấu gì) | 1.00 (20/20) | 1.00 · 0 / 0 | 1.00 · 0 / 1 | **1.00 · 0 / 0** |
+
+Ở mọi khoảng cách, kết quả giống hệt: B3 + B4 đạt recall 1.00 và 0 nhiễu trên cả 5 mẫu. Với `test_callargs`, recall là
+0.65 → 1.00 (15 → 23 / 23).
+- Ở cột "B3 bật, B4 tắt", anchor nhiễu là output của chương trình: `session-token=7`, `value=42`, `Hello, BinKit!`. B4 loại đúng chúng.
+- Nếu không có quy tắc `has_global_location`, B3 sẽ gắn `"secret message decoded"` vào `main` của `test_hidden`, vì `main` in
+  bản sao trên heap.
+
+Test theo mã nguồn của `test_hidden` vẫn giữ nguyên:
+- `main` nhận `puts`, `snprintf`, `free`, `"Hello, hidden world!"`, `"value=%d"`.
+- `copy_secret` nhận `strlen`, `malloc`, `memset`, `strcpy`, `"secret message decoded"`.
+- `decode`/`resolve`/`resolve_all` không nhận gì.
 
 Chưa làm: binary bị pack (`.dg` của Co2FuLL dựng từ file gốc, còn anchor có địa chỉ của `normalized.bin`),
 PE/Windows.
@@ -200,6 +243,36 @@ có; adapter không thêm cái đó). Bộ này chỉ đo được **nhiễu**, 
 hoặc giấu import (như `test_ollvm_sobf`, `test_hidden`). Chuỗi stack thật vẫn được giữ: `tests/samples/test_stackstr.c`
 (dựng từng byte, và `movabs` + `mov qword`), test `test_ida_real_stack_strings_kept`.
 
+**Mốc 3: nhiễu sau khi bật B3** (`evaluate_rq56.py --work output/rq56_m3 --reuse-floss output/rq56_eval [--with-args]`).
+Lần chạy này dùng lại bản ghi FLOSS của lần chạy trước, vì FLOSS mất hàng giờ và cho kết quả không đổi. Mọi phần Qiling
+đều chạy lại. Có hai cấu hình:
+- **Không tham số**, như stage 0: binutils chỉ đi tới thông báo usage. Có 3.330 lời gọi API được hook, sinh 100 bản ghi `dynamic_call_arg`.
+- **`--with-args`**: mỗi chương trình nhận một file đầu vào (`nm <self>`, `ar t <self>`, `a2ps <self>`, …), nên đi sâu hơn.
+  Có 173.430 lời gọi API được hook, sinh 2.567 bản ghi `dynamic_call_arg`.
+
+Số anchor nhiễu được thêm (khoảng cách 1; trong ngoặc là mọi khoảng cách):
+
+| Cấu hình | Biến thể | sub | bcf | fla | all | B (clean) |
+|---|---|---|---|---|---|---|
+| không tham số | B3 tắt | 0 | 0 | 0 | 0 | 0 |
+| | B3 bật, B4 tắt | 5 | 5 | 5 | 5 | 5 |
+| | **B3 + B4** | **0 (0)** | **0 (0)** | **0 (0)** | **0 (0)** | **0 (0)** |
+| `--with-args` | B3 tắt | 0 | 0 | 0 | 0 | 0 |
+| | B3 bật, B4 tắt | 463 | 480 | 488 | 487 | 484 |
+| | **B3 + B4** | **2 (30)** | **2 (30)** | **2 (30)** | **2 (30)** | **2 (30)** |
+
+- B4 loại 2.726 bản ghi là output của chương trình. Trong 2.567 bản ghi `dynamic_call_arg`, nhãn được gán như sau:
+  - `formatted`: 1.987
+  - `argv_env`: 265
+  - `piece`: 265 (`.plt`, `.got` đọc từ file đầu vào; mảnh của đường dẫn cấu hình)
+  - `composed`: 40
+  - không có nhãn: 10
+- Nhiễu còn lại chỉ là `foo::bar()`: `c++filt` demangle tham số `_ZN3foo3barEv` của nó, đúng giới hạn đã nêu (biến đổi từ input).
+- Recall không đổi (1,00), vì bộ này không giấu gì.
+- Hai bản sửa Qiling (`dup`/`fcntl`, `AF_UNIX`) giúp a2ps và gprof chạy thật. Nhờ đó lộ ra một loại nhiễu cũ của
+  `dynamic_image`: byte cao của một biến `qword` trong `.bss` tình cờ in được (`YD`, `"#e3`, trong `as`). Loại này nay bị bỏ bằng
+  `inside_scalar_variable`.
+
 ### Bản sửa `IDA_scripts/IDA_DG/IDA_DG.py` (`caller.ea` → `caller.start_ea`)
 
 IDA 9 không có `func_t.ea`: script gốc ném `AttributeError` ở cạnh gọi hàm đầu tiên và **không ghi ra `.dg` nào**.
@@ -217,6 +290,38 @@ trong IDA của tác giả, điều kiện đó không loại đệ quy. Kiểm 
 `ContextGener` là nơi duy nhất trong repo đọc `.dg`, nên kết quả context không phụ thuộc vào việc `.dg` được xuất bằng
 script cũ hay mới, và không cần xuất lại 23.228 `.dg` BinKit. Nếu sau này có chỗ dùng bậc của node hoặc cấu trúc
 đồ thị, thì phải xuất lại tất cả bằng cùng một phiên bản.
+
+### Tên import trong pseudocode (A5): `ida_scripts/name_imports.py`
+
+Chạy trên IDB **trước** khi xuất pseudocode bằng `IDA_scripts/IDA_code/IDA_code.py`:
+- Đặt tên cho các ô con trỏ của import đã khôi phục.
+- Gán cho mỗi ô kiểu "con trỏ tới prototype của API", lấy prototype từ type library của IDA (`gnulnx_x64`). Hex-Rays nhờ đó hiện đúng tên và kiểu tham số.
+- Chỉ đổi tên và kiểu. Không hàm nào bị tạo, xoá hay dời chỗ; report có danh sách hàm trước và sau.
+
+```bash
+idat -A -S"ida_scripts/name_imports.py out/X/recovered_anchors.json ptr report.json" X.i64   # ptr | plain
+idat -A -S"IDA_scripts/IDA_code/IDA_code.py" -Ocode:X.code.json:funcs.json:functions X.i64
+python evaluate_pseudocode.py --obf tests/bin/test_hidden --clean tests/bin/test_hidden_clean   # đo cả hai chế độ
+```
+
+| Chế độ | `main` của `test_hidden` |
+|---|---|
+| không đặt tên (binary đã strip) | `qword_4040A0(enc_msg1);`, `v5` có kiểu `__int64` |
+| `ptr` | `ptr_puts(s: enc_msg1);`, `char *v5` |
+| `plain` | `puts(s: enc_msg1);`, `char *v5` |
+
+So với pseudocode của `test_hidden_clean` (`evaluate_pseudocode.py`):
+- Độ giống là `difflib` trên chuỗi token, sau khi đổi tên biến cục bộ và bỏ comment stack.
+- Lời gọi khớp là các hàm mà bản clean gọi và xuất hiện dưới dạng `name(`.
+
+| | không đặt tên | `ptr_<api>` | `<api>` (`plain`) |
+|---|---|---|---|
+| `main` + `copy_secret` (không strip, ô vốn tên `p_<api>`): độ giống / lời gọi khớp | 0.50 / 1 of 8 | 0.68 / 1 of 8 | **0.73 / 8 of 8** |
+| `main` (bản đã strip, ô tên `qword_…`) | 0.37 / 0 of 4 | 0.59 / 0 of 4 | **0.63 / 3 of 4** |
+
+`plain` gần bản clean hơn: cả độ giống lẫn lời gọi khớp. Lời gọi khớp tăng mạnh vì LLM thấy đúng tên API như trong
+code thường. `ptr_` tách bạch hơn, vì nó cho biết lời gọi đi qua con trỏ, nhưng tên API không khớp nguyên văn. Mặc định
+nên dùng `plain` cho đầu vào LLM. Nếu tên đã có người dùng (ví dụ thunk PLT của một import tĩnh cùng tên), IDA thêm hậu tố.
 
 ## Cách deobfuscate hoạt động
 
@@ -307,7 +412,21 @@ của obfuscation.
   là `-(-1 - n)`), và các biến stack mà `fla` tạo ra (reg2mem) vẫn còn → pseudocode sau xử lý
   đúng cấu trúc/lời gọi nhưng dài hơn bản clean (duplicate_message: 35 dòng so với 10; bản thô 90).
 * Ngoài phạm vi (theo §7): function fission/fusion, VM-based (VMProtect/Themida).
-* Import recovery cần chương trình thực sự chạy tới đoạn resolve API (không có input/argv đặc biệt).
+* Import recovery và B3 cần chương trình thực sự chạy tới đoạn code đó. Stage 0 chạy chương trình **không có
+  tham số**, nên binutils chỉ đi tới thông báo usage. `evaluate_rq56.py --with-args` cho mỗi chương trình một file đầu vào.
+* **Bộ lọc chuỗi stack của FLOSS rất chặt** (mốc 2): chuỗi phải được dựng toàn bộ bằng lệnh ghi hằng, bắt đầu ở đầu
+  một lệnh ghi, và có NUL được ghi ngay sau. Chuỗi stack thật nhưng **không kết thúc bằng NUL** (được truyền kèm độ dài),
+  hoặc được ghép bằng **vòng lặp / XOR**, sẽ bị loại (`stack_bytes_not_constants`). Đây là đánh đổi để có 0 nhiễu
+  trên BinKit `-fla`. Chuỗi giải mã trên stack mà được truyền cho một API vẫn được B3 bắt lại (`test_callargs`).
+* B3/B4 chỉ hỗ trợ x86/x86-64 (SysV, cdecl). Các trường hợp B3 vẫn sai:
+  * **Chuỗi do chương trình biến đổi từ input.** Ví dụ `c++filt` với tham số `_ZN3foo3barEv` in ra `foo::bar()`, nhưng không phải output của `sprintf`, không ghép bằng copy của thư viện, cũng không phải chuỗi con của chuỗi tĩnh.
+  * **Bản sao chuyển qua con trỏ.** Chuỗi giải mã vào heap trong hàm A rồi được hàm B dùng sẽ gắn vào B. Ngoại lệ là khi chuỗi
+    còn có vị trí toàn cục (`has_global_location`).
+  * **Ô stack bị dùng lại.** Một `memcpy` cũ ở cùng địa chỉ có thể làm một chuỗi bị đánh dấu nhầm là `composed`. Lỗi này chỉ làm mất anchor, không thêm nhiễu.
+  * **Chuỗi giải mã tình cờ là chuỗi con của một chuỗi tĩnh** sẽ bị đánh dấu `piece`.
+* Qiling: `connect()` tới socket `AF_UNIX` trả `ENOENT`. Nếu không, Qiling sẽ dừng với "AF_UNIX path too long" khi đường dẫn
+  rootfs dài, như BinKit a2ps. stdout/stderr ảo chịu được `dup`/`fcntl` (BinKit gprof). Trước bản sửa này, 2/10 binary mỗi bộ
+  RQ56 dừng ngay trong lúc khởi động.
 * Hook Windows (`GetProcAddress`) đã viết nhưng chưa kiểm thử: cần rootfs Windows chứa DLL thật.
 
 ## Test
@@ -316,8 +435,16 @@ của obfuscation.
 cd tests
 pytest -q -m "not ghidra and not slow"   # ~20 s: detect, unpack, recover, CFF (+ Qiling)
 pytest -q -m "ghidra or slow" -s         # ~1 min trên 16 nhân: FLOSS + Ghidra end-to-end, in bảng §8.3
-IDA_PATH=/path/to/idat pytest -q -m ida  # ~1 min: IDA + IDA_DG.py + augment_dg + ContextGener (tự skip nếu không có IDA)
+IDA_PATH=/path/to/idat pytest -q -m ida  # ~1,5 min: IDA + IDA_DG.py + augment_dg + ContextGener + name_imports (tự skip nếu không có IDA)
 ```
+
+Mốc 3:
+- `test_callargs.py`: B3/B4. Gồm bảng `INPUT_ARGS`, phân tích format, các nhãn `generated`, quy tắc của adapter, và Qiling trên
+  `test_callargs`/`test_hidden`. Test IDA so context với bản clean ở cả 3 biến thể ablation.
+- `test_name_imports.py`: A5. Đặt tên và gán kiểu, danh sách hàm không đổi, pseudocode hiện tên API, và gần bản clean hơn.
+
+Mẫu mới (`tests/samples/`): `test_callargs.c` (bản clean build bằng `-DCLEAN`) và `test_hidden_clean.c`. Các binary trong
+`tests/bin/` được build bằng `gcc -O0` trên máy không có Docker. `build_samples.sh` build chúng bằng `clang` như các mẫu khác.
 
 `test_cff.py::test_opaque_globals_exclude_real_globals_binkit` là regression test cho lỗi BCF ở trên:
 chạy trên `Data_advance/selected_10_O0/bcf/binutils-2.30_clang-obfus-bcf_x86_64_O0_elfedit.elf`

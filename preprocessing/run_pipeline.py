@@ -53,7 +53,7 @@ def _dump(path: Path, obj) -> None:
 
 def run_stage0(binary_path, output_dir="./output", arch=None, os_type=None, rootfs=None,
                force=False, skip_ghidra=False, unflatten=True, use_floss=True,
-               unpack_method="auto", echo=print) -> dict:
+               unpack_method="auto", echo=print, call_args=True) -> dict:
     """Programmatic version of the CLI; returns the stage-0 report."""
     t0 = time.time()
     binary_path = Path(binary_path)
@@ -93,7 +93,7 @@ def run_stage0(binary_path, output_dir="./output", arch=None, os_type=None, root
     can_emulate = Path(rootfs).is_dir()
     sdet: dict = {}
     strings = recover_strings(normalized, rootfs if can_emulate else None,
-                              use_floss=use_floss, details=sdet)
+                              use_floss=use_floss, details=sdet, call_args=call_args)
     imports: dict = {}
     idet: dict = {}
     imports_status = "disabled"
@@ -119,7 +119,8 @@ def run_stage0(binary_path, output_dir="./output", arch=None, os_type=None, root
                          "dynamic": len(sdet.get("dynamic", [])),
                          "dynamic_status": sdet.get("dynamic_status"),
                          "dynamic_elapsed_s": sdet.get("dynamic_elapsed_s"),
-                         "dynamic_error": sdet.get("dynamic_error")}
+                         "dynamic_error": sdet.get("dynamic_error"),
+                         "call_args": sdet.get("call_args")}
     report["imports"] = {"count": len(imports), "apis": sorted(set(imports.values())),
                          "libraries": idet.get("libraries", []), "status": imports_status,
                          "error": idet.get("error")}
@@ -166,10 +167,13 @@ def run_stage0(binary_path, output_dir="./output", arch=None, os_type=None, root
 @click.option("--no-unflatten", is_flag=True, help="Ghidra export without the CFF/BCF pre-pass")
 @click.option("--no-floss", is_flag=True, help="Do not run FLOSS (faster)")
 @click.option("--unpack-method", type=click.Choice(["auto", "upx", "qiling", "none"]), default="auto")
+@click.option("--no-call-args", is_flag=True,
+              help="Do not record string arguments of library calls (B3, source dynamic_call_arg)")
 def main(binary_path, arch, os_type, rootfs, output_dir, force, skip_ghidra, no_unflatten,
-         no_floss, unpack_method):
+         no_floss, unpack_method, no_call_args):
     run_stage0(binary_path, output_dir, arch, os_type, rootfs, force, skip_ghidra,
-               not no_unflatten, not no_floss, unpack_method, echo=click.echo)
+               not no_unflatten, not no_floss, unpack_method, echo=click.echo,
+               call_args=not no_call_args)
 
 
 if __name__ == "__main__":

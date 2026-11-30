@@ -54,7 +54,10 @@ clang -O0 $OBF -mllvm -sobf -o /out/test_ollvm_sobf test_subject.c
 clang -O0 -o /out/test_hidden test_hidden.c -ldl
 # 4b. same as PIE: checks that recovered addresses are link-time VAs (load base removed)
 clang -O0 -fPIE -pie -o /out/test_hidden_pie test_hidden.c -ldl
+clang -O0 -fno-builtin -o /out/test_hidden_clean test_hidden_clean.c
 clang -O0 -fno-stack-protector -o /out/test_stackstr test_stackstr.c
+clang -O0 -o /out/test_callargs test_callargs.c
+clang -O0 -DCLEAN -o /out/test_callargs_clean test_callargs.c
 # 5. Windows PE variants (detection on PE)
 x86_64-w64-mingw32-gcc -O2 -o /out/test_clean.exe test_subject.c
 x86_64-w64-mingw32-clang -O0 $OBF -o /out/test_ollvm.exe test_subject.c 2>/dev/null \

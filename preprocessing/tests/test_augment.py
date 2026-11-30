@@ -408,3 +408,20 @@ def test_ida_fla_dispatcher_values_dropped(tmp_path, ida_path, rootfs):
     for x, f in stack:
         assert "stack_stores" in f, x["anchor"]["value"]
         assert x["drop"] == "stack_bytes_not_constants", (x["anchor"]["value"], x["drop"])
+
+
+def test_printable_bytes_inside_scalar_variable_dropped():
+    """BinKit as (bcf/fla): run-time integers in a .bss qword whose high bytes
+    happen to be printable ("YD", '"#e3'); a string starting at its variable stays."""
+    anchors = [{"kind": "str", "value": '"#e3', "source": "dynamic_image",
+                "data_addr": "0xb4bcaa", "used_at": [], "size": 4},
+               {"kind": "str", "value": "Hello, hidden world!", "source": "dynamic_image",
+                "data_addr": "0x4050", "used_at": [], "size": 20}]
+    facts = {"init_array_funcs": [], "functions": NAMES, "anchors": [
+        {"i": 0, "range": ["0xb4bca8", "0xb4bcaf"], "item_head": "0xb4bca8", "item_scalar": True,
+         "segment": ".bss", "refs": [ref(MAIN, "R", "0x1010", "0xb4bca8")], "used_at": [], "hints": {}},
+        {"i": 1, "range": ["0x4050", "0x4065"], "item_head": "0x4050", "item_scalar": True,
+         "segment": ".data", "refs": [ref(MAIN, "O", "0x1004")], "used_at": [], "hints": {}}]}
+    att = attach_anchors(anchors, facts)
+    assert att[0]["drop"] == "inside_scalar_variable"
+    assert att[1]["drop"] is None and set(att[1]["users"]) == {MAIN}

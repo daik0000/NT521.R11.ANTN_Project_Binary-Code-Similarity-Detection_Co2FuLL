@@ -10,7 +10,7 @@ gathers facts; deciding which function *uses* an anchor is done outside IDA
 Output:
   {"imagebase", "ptr_size", "init_array_funcs": [...], "functions": {ea: name},
    "anchors": [ {"i": index in anchors, "range": [lo, hi] | null,
-                 "item_head", "item_name", "segment", "fixup": bool,
+                 "item_head", "item_name", "item_scalar", "segment", "fixup": bool,
                  "refs": [{"frm", "func", "type": "R"|"W"|"O"|"other", "to"}],
                  "slot_names": {slot: name},
                  "used_at": [{"ea", "func"}],
@@ -155,6 +155,14 @@ def collect(anchors, ptr_size):
             fact["range"] = [_hex(lo), _hex(hi)]
             fact["item_head"] = _hex(head)
             fact["item_name"] = idc.get_name(head)
+            # a word/dword/qword variable (not a string or array): a printable run
+            # starting inside it is integer / pointer bytes (BinKit as: "YD" in
+            # the high bytes of qword_ADACA8 in .bss)
+            fl = ida_bytes.get_flags(head)
+            fact["item_scalar"] = bool(
+                head != idc.BADADDR and ida_bytes.is_data(fl) and not ida_bytes.is_strlit(fl)
+                and (ida_bytes.is_word(fl) or ida_bytes.is_dword(fl) or ida_bytes.is_qword(fl))
+                and ida_bytes.get_item_size(head) in (2, 4, 8))
             fact["segment"] = _seg_name(data)
             fact["refs"] = _refs_to(lo, hi)
             # a run-time "string" made of relocated pointer bytes (PIE: 0x5555...

@@ -22,7 +22,13 @@ later step can attach each recovered value to the function(s) that use it:
                                   # kept in separate source-specific fields
    ...source-specific fields}
   source: floss_decoded | floss_stack | floss_tight | dynamic_image | dynamic_heap
-          | dlsym | GetProcAddress
+          | dynamic_call_arg | dlsym | GetProcAddress
+  dynamic_call_arg (B3): an input string argument of a library call, read when
+  the call executes; used_at = the call site, plus `api`, `arg`, `region`
+  (stack | heap | image | other). Records of any dynamic source whose value is
+  output of the program carry `generated` (B4: formatted | composed | stdout |
+  argv_env);
+  they are kept, the adapter decides.
 
 Usage:
   python recover_imports.py <binary> [--rootfs DIR] [--os-type linux|windows]
@@ -37,6 +43,7 @@ from pathlib import Path
 
 import config
 from binutil import extract_strings, extract_strings_at, load_binary
+from qiling_scripts.call_args import CallArgHooks, mark_generated
 from qiling_scripts.common import image_layout, new_qiling, run_with_status, staged_in_rootfs
 from qiling_scripts.hook_imports import (recover_dynamic_imports,  # noqa: F401 (design API)
                                          recover_dynamic_imports_detailed)
@@ -256,8 +263,16 @@ def mark_tcache_headers(heap: list, ptr_size: int = 8) -> list:
     return out
 
 
-def recover_strings_dynamic(binary_path, rootfs: str, timeout_us: int | None = None) -> dict:
-    """Emulate the program and harvest strings that only exist at run time."""
+def recover_strings_dynamic(binary_path, rootfs: str, timeout_us: int | None = None,
+                            call_args: bool = True, argv: list | None = None) -> dict:
+    """Emulate the program and harvest strings that only exist at run time.
+
+    call_args (B3): also hook the calls to library APIs and keep their input
+    strings (source dynamic_call_arg, see qiling_scripts/call_args.py). The
+    hooks run in any case: they also tell which strings are output of the
+    program (`generated`, B4).
+    argv: arguments for the program; "{self}" becomes the guest path of the
+    program itself (an input file that is always there)."""
     timeout_us = timeout_us or config.QILING_TIMEOUT_US
     file_bytes = Path(binary_path).read_bytes()
     # same splitting as the run-time scan below (newlines kept), plus the
@@ -266,7 +281,9 @@ def recover_strings_dynamic(binary_path, rootfs: str, timeout_us: int | None = N
         v.strip("\r\n") for _, v in extract_strings_at(file_bytes, MIN_LEN, newlines=True)}
     with staged_in_rootfs(str(binary_path), rootfs) as staged:
         from qiling.const import QL_INTERCEPT
-        ql = new_qiling(staged, rootfs)
+        guest_self = "/" + Path(staged).relative_to(Path(rootfs).resolve()).as_posix()
+        ql = new_qiling(staged, rootfs,
+                        argv_extra=[a.replace("{self}", guest_self) for a in argv or []])
         stdout_chunks: list = []
 
         def on_write(_ql, fd, buf, count, *_rest):
@@ -277,9 +294,14 @@ def recover_strings_dynamic(binary_path, rootfs: str, timeout_us: int | None = N
                     pass
 
         ql.os.set_syscall("write", on_write, QL_INTERCEPT.ENTER)
+        base, lo, hi = image_layout(ql, staged)
+        hooks = CallArgHooks(load_binary(binary_path), rootfs, static, base, lo, hi)
+        hooks.install(ql)
         run = run_with_status(ql, timeout_us)
-
-        base, _lo, _hi = image_layout(ql, staged)
+        argv_env = list(ql.argv or []) + [Path(a).name for a in ql.argv or []] + \
+            [f"{k}={v}" for k, v in (ql.env or {}).items()] + \
+            [str(v) for v in (ql.env or {}).values()] + hooks.host_names + \
+            [staged, str(Path(rootfs).resolve())]           # what /proc/self/exe shows
         ptr_size = ql.arch.pointersize
         image_name = Path(staged).name
         # (runtime address, string); image = decrypted in place in .data/.bss (high
@@ -323,17 +345,26 @@ def recover_strings_dynamic(binary_path, rootfs: str, timeout_us: int | None = N
             seen.add((s, addr))
             records.append(make_anchor("str", s, "dynamic_heap", None, runtime_addr=_hex(addr),
                                        suspect_leftover=leftover))
+    if call_args:
+        records += hooks.records(make_anchor)
+    stdout = b"".join(stdout_chunks).decode("latin-1", errors="replace")
+    # output of the program is marked (`generated`), not dropped (B4)
+    generated = mark_generated(records, hooks.produced, stdout.splitlines(), argv_env,
+                               hooks.input_values(), static)
     # the flat list (recovered_strings.json) leaves out only the strong cases;
     # weak `tail_of` strings stay — they are often real strings
-    found = flat_strings(records)
-    stdout = b"".join(stdout_chunks).decode("latin-1", errors="replace")
+    found = flat_strings([r for r in records if r["source"] != "dynamic_call_arg"])
     return {"strings": found, "records": records, "load_base": _hex(base),
             "stdout": stdout.splitlines(), "status": run["status"], "error": run["error"],
-            "elapsed_s": run["elapsed_s"]}
+            "elapsed_s": run["elapsed_s"],
+            "call_args": {"enabled": call_args, "call_sites_hooked": len(hooks.sites),
+                          "api_calls_seen": hooks.hits, "records": len(hooks.calls),
+                          "generated": len(generated)}}
 
 
 def recover_strings(binary_path, rootfs: str | None = None, use_floss: bool = True,
-                    use_dynamic: bool = True, details: dict | None = None) -> list:
+                    use_dynamic: bool = True, details: dict | None = None,
+                    call_args: bool = True, argv: list | None = None) -> list:
     """Merged FLOSS + run-time strings (order: FLOSS first).
 
     `details` receives, per source, the values, the anchor records
@@ -352,7 +383,7 @@ def recover_strings(binary_path, rootfs: str | None = None, use_floss: bool = Tr
         details["floss_status"] = "disabled"
     if use_dynamic and rootfs:
         try:
-            dyn = recover_strings_dynamic(binary_path, rootfs)
+            dyn = recover_strings_dynamic(binary_path, rootfs, call_args=call_args, argv=argv)
         except Exception as exc:         # Qiling could not even load the binary
             dyn = {"strings": [], "records": [], "stdout": [], "status": "error",
                    "error": f"{type(exc).__name__}: {exc}"}
@@ -362,6 +393,7 @@ def recover_strings(binary_path, rootfs: str | None = None, use_floss: bool = Tr
         # error / timeout still leave what was decrypted so far in the records
         details["dynamic_status"] = dyn["status"]
         details["dynamic_elapsed_s"] = dyn.get("elapsed_s")
+        details["call_args"] = dyn.get("call_args")
         records += dyn["records"]
     else:
         details["dynamic_status"] = "disabled"
@@ -411,12 +443,14 @@ if __name__ == "__main__":
     ap.add_argument("--rootfs", default=None)
     ap.add_argument("--os-type", default=None)
     ap.add_argument("--no-floss", action="store_true")
+    ap.add_argument("--no-call-args", action="store_true")
     a = ap.parse_args()
     info = load_binary(a.binary)
     os_type = a.os_type or info.os_type
     rootfs = a.rootfs or config.default_rootfs(os_type, info.arch)
     sdet: dict = {}
-    strings = recover_strings(a.binary, rootfs, use_floss=not a.no_floss, details=sdet)
+    strings = recover_strings(a.binary, rootfs, use_floss=not a.no_floss, details=sdet,
+                              call_args=not a.no_call_args)
     idet: dict = {}
     imports = recover_imports(a.binary, rootfs, os_type, idet)
     print(json.dumps({"strings": strings, "imports": imports,
