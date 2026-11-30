@@ -2,7 +2,8 @@
 
   0.1 detect  ->  [CLEAN] bypass  |  [OBFUSCATED] continue
   0.2a unpack ->  normalized.bin
-  0.2b recover -> recovered_strings.json, recovered_imports.json
+  0.2b recover -> recovered_strings.json, recovered_imports.json,
+                  recovered_anchors.json (same data + where it lives / is used)
   0.2c deobfuscate (pre-pass + Ghidra) -> clean_pseudocode/<addr>.c
 
 Everything that happened is summarised in <out>/stage0_report.json.
@@ -27,6 +28,23 @@ from deobfuscate_cfg import run_ghidra_deobfuscate
 from detect import analyze_signals
 from recover_imports import recover_imports, recover_strings
 from unpack import unpack_binary
+
+
+def anchor_coverage(anchors: list) -> dict:
+    """Per kind, over *distinct* (kind, value) pairs — the records are not merged
+    across sources, so counting records would count one string several times."""
+    out = {"records": len(anchors)}
+    for kind in ("import", "str"):
+        vals: dict = {}
+        for a in anchors:
+            if a["kind"] == kind:
+                v = vals.setdefault(a["value"], [False, False])
+                v[0] |= a["data_addr"] is not None
+                v[1] |= bool(a["used_at"])
+        out[kind] = {"distinct": len(vals),
+                     "with_data_addr": sum(d for d, _ in vals.values()),
+                     "with_used_at": sum(u for _, u in vals.values())}
+    return out
 
 
 def _dump(path: Path, obj) -> None:
@@ -78,19 +96,37 @@ def run_stage0(binary_path, output_dir="./output", arch=None, os_type=None, root
                               use_floss=use_floss, details=sdet)
     imports: dict = {}
     idet: dict = {}
+    imports_status = "disabled"
     if can_emulate:
         try:
             imports = recover_imports(normalized, rootfs, os_type, idet)
+            imports_status = idet.get("status", "ok")
         except Exception as exc:
             idet["error"] = f"{type(exc).__name__}: {exc}"
+            imports_status = "error"
     _dump(out / "recovered_strings.json", strings)
     _dump(out / "recovered_imports.json", imports)
+    anchors = sdet.get("records", []) + idet.get("anchors", [])
+    _dump(out / "recovered_anchors.json",
+          {"format": 1, "binary": str(normalized), "load_base": idet.get("load_base"),
+           "anchors": anchors})
+    # status per source: ok | missing | timeout | error | disabled — an empty result
+    # is only "nothing hidden" when the status is ok
     report["strings"] = {"count": len(strings), "floss": len(sdet.get("floss", [])),
+                         "floss_status": sdet.get("floss_status"),
+                         "floss_error": sdet.get("floss_error"),
+                         "floss_elapsed_s": sdet.get("floss_elapsed_s"),
                          "dynamic": len(sdet.get("dynamic", [])),
+                         "dynamic_status": sdet.get("dynamic_status"),
+                         "dynamic_elapsed_s": sdet.get("dynamic_elapsed_s"),
                          "dynamic_error": sdet.get("dynamic_error")}
     report["imports"] = {"count": len(imports), "apis": sorted(set(imports.values())),
-                         "libraries": idet.get("libraries", []), "error": idet.get("error")}
-    echo(f"  [0.2b] recovered {len(set(imports.values()))} APIs, {len(strings)} strings")
+                         "libraries": idet.get("libraries", []), "status": imports_status,
+                         "error": idet.get("error")}
+    report["anchors"] = anchor_coverage(anchors)
+    echo(f"  [0.2b] recovered {len(set(imports.values()))} APIs, {len(strings)} strings "
+         f"(floss: {sdet.get('floss_status')}, dynamic: {sdet.get('dynamic_status')}, "
+         f"imports: {imports_status})")
 
     # --- STEP 0.2c: CFG deobfuscation ---------------------------------------
     pseudo_dir = out / "clean_pseudocode"

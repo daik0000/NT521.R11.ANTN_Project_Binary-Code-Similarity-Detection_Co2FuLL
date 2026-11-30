@@ -22,10 +22,10 @@ import sys
 from pathlib import Path
 
 try:
-    from .common import new_qiling, staged_in_rootfs
+    from .common import image_layout, new_qiling, run_with_status, staged_in_rootfs
 except ImportError:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from common import new_qiling, staged_in_rootfs
+    from common import image_layout, new_qiling, run_with_status, staged_in_rootfs
 
 
 def _read_cstr(ql, ptr: int, wide: bool = False, limit: int = 512) -> str:
@@ -67,18 +67,7 @@ def _recover(binary_path, rootfs, os_type, timeout_us, verbose) -> dict:
     from qiling.const import QL_INTERCEPT
 
     ql = new_qiling(binary_path, rootfs, verbose)
-    head = Path(binary_path).read_bytes()[:18]
-    is_dyn = head[:4] == b"\x7fELF" and head[16] == 3          # e_type == ET_DYN (PIE)
-    base = ql.loader.load_address if is_dyn else 0
-    if os_type == "windows":
-        base = 0  # PE is mapped at its preferred ImageBase by Qiling
-
-    # image range (to keep only writes/calls that originate from the program)
-    img_lo, img_hi = None, None
-    for start, end, _perm, _label, image in ql.mem.get_mapinfo():
-        if image and Path(image).name == Path(binary_path).name:
-            img_lo = start if img_lo is None else min(img_lo, start)
-            img_hi = end if img_hi is None else max(img_hi, end)
+    base, img_lo, img_hi = image_layout(ql, binary_path, os_type)
 
     def in_image(a: int) -> bool:
         return img_lo is not None and img_lo <= a < img_hi
@@ -118,6 +107,12 @@ def _recover(binary_path, rootfs, os_type, timeout_us, verbose) -> dict:
         if value not in hooked_values:
             hooked_values.add(value)
             ql.hook_address(on_api_called, value)
+            # the API may already have run (e.g. malloc inside dlopen): its code is
+            # then in unicorn's translation cache and the new hook would never fire
+            try:
+                ql.uc.ctl_remove_cache(value, value + 1)
+            except Exception:
+                pass
 
     # ------------------------------------------------------------- Linux hooks
     def dlopen_enter(_ql, *_):
@@ -188,11 +183,8 @@ def _recover(binary_path, rootfs, os_type, timeout_us, verbose) -> dict:
     if img_lo is not None:
         ql.hook_mem_write(on_value_write, begin=img_lo, end=img_hi - 1)
 
-    error = None
-    try:
-        ql.run(timeout=timeout_us)
-    except Exception as exc:          # keep whatever was recovered so far
-        error = f"{type(exc).__name__}: {exc}"
+    # keeps whatever was recovered so far on error / timeout
+    run = run_with_status(ql, timeout_us, os_type)
 
     imports: dict[str, str] = {}
     for rec in records.values():
@@ -206,7 +198,9 @@ def _recover(binary_path, rootfs, os_type, timeout_us, verbose) -> dict:
                      "call_sites": [hex(c) for c in r["call_sites"]]} for r in records.values()],
         "libraries": sorted(set(libraries.values())),
         "load_base": hex(base),
-        "error": error,
+        "status": run["status"],
+        "error": run["error"],
+        "elapsed_s": run["elapsed_s"],
     }
 
 

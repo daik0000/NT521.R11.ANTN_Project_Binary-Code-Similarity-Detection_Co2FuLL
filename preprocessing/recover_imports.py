@@ -13,6 +13,17 @@ Imports:
   * Qiling hooks on dlopen/dlsym (Linux) or LoadLibrary/GetProcAddress
     (Windows) — see qiling_scripts/hook_imports.py.
 
+Anchor records (recovered_anchors.json) — one format for every source, so a
+later step can attach each recovered value to the function(s) that use it:
+  {"kind": "str" | "import", "value": "...", "source": "<where it came from>",
+   "data_addr": "0x..." | null,   # where the value lives in the image (link-time VA)
+   "used_at":  ["0x...", ...],    # instructions observed *using* it (link-time VA);
+                                  # where it was produced (decoder call, ...) is
+                                  # kept in separate source-specific fields
+   ...source-specific fields}
+  source: floss_decoded | floss_stack | floss_tight | dynamic_image | dynamic_heap
+          | dlsym | GetProcAddress
+
 Usage:
   python recover_imports.py <binary> [--rootfs DIR] [--os-type linux|windows]
 """
@@ -25,30 +36,94 @@ import subprocess
 from pathlib import Path
 
 import config
-from binutil import extract_strings, load_binary
-from qiling_scripts.common import new_qiling, staged_in_rootfs
+from binutil import extract_strings, extract_strings_at, load_binary
+from qiling_scripts.common import image_layout, new_qiling, run_with_status, staged_in_rootfs
 from qiling_scripts.hook_imports import (recover_dynamic_imports,  # noqa: F401 (design API)
                                          recover_dynamic_imports_detailed)
 
 MIN_LEN = 4
 
 
+# =============================================================================== anchors
+def _hex(a):
+    return None if a is None else f"{a:#x}"
+
+
+def make_anchor(kind: str, value: str, source: str, data_addr: int | None = None,
+                used_at=(), **extra) -> dict:
+    """Common record for every recovered string / import (see module docstring)."""
+    used = []
+    for a in used_at:
+        if a is not None and _hex(a) not in used:
+            used.append(_hex(a))
+    return {"kind": kind, "value": value, "source": source, "data_addr": _hex(data_addr),
+            "used_at": used, **extra}
+
+
+def _clean(s: str) -> str | None:
+    s = s.strip("\r\n")
+    return s if len(s) >= MIN_LEN else None
+
+
 # =============================================================================== strings
+FLOSS_KINDS = {"decoded_strings": "floss_decoded", "stack_strings": "floss_stack",
+               "tight_strings": "floss_tight"}
+
+
+def parse_floss_records(stdout: str, link_base: int | None = None) -> list:
+    """FLOSS JSON (-j) -> anchor records that keep FLOSS's location info.
+
+    used_at stays empty: FLOSS only says where a string was *produced*, not
+    where it is used (test_hidden: msg2 is decoded in copy_secret, its copy is
+    printed by main). The location fields are kept as-is for the adapter:
+    decoded: data_addr = `address` (GLOBAL only; STACK/HEAP addresses are
+             emulator addresses), `decoded_at` (the call of the decoder),
+             `decoding_routine`, `address_type`.
+    stack/tight: `function`, `program_counter` (where FLOSS extracted it).
+
+    FLOSS (vivisect) maps PIE images at its own base (`metadata.imagebase`,
+    e.g. 0x2000000); passing the link-time `link_base` converts back.
+    Raises ValueError when stdout is not FLOSS JSON.
+    """
+    try:
+        doc = json.loads(stdout)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"FLOSS output is not JSON: {exc}") from None
+    floss_base = doc.get("metadata", {}).get("imagebase")
+    delta = floss_base - link_base if floss_base is not None and link_base is not None else 0
+
+    def link(a):
+        return None if a is None else a - delta
+
+    out = []
+    for kind, source in FLOSS_KINDS.items():
+        for item in doc.get("strings", {}).get(kind, []):
+            value = _clean(item.get("string", ""))
+            if value is None:
+                continue
+            if kind == "decoded_strings":
+                glob = item.get("address_type") == "GLOBAL"
+                out.append(make_anchor("str", value, source,
+                                       link(item.get("address")) if glob else None, [],
+                                       address_type=item.get("address_type"),
+                                       decoded_at=_hex(link(item.get("decoded_at"))),
+                                       decoding_routine=_hex(link(item.get("decoding_routine")))))
+            else:
+                out.append(make_anchor("str", value, source, None, [],
+                                       function=_hex(link(item.get("function"))),
+                                       program_counter=_hex(link(item.get("program_counter")))))
+    return out
+
+
 def parse_floss_output(stdout: str) -> list:
     """Parse FLOSS JSON (-j) output into a flat, de-duplicated list."""
     try:
-        doc = json.loads(stdout)
-    except json.JSONDecodeError:
+        records = parse_floss_records(stdout)
+    except ValueError:
         # plain-text fallback: one string per line, skip FLOSS banners
         return [ln.strip() for ln in stdout.splitlines()
                 if ln.strip() and not ln.startswith(("FLOSS", "+", "|", "─", "INFO"))]
-    out = []
-    for kind in ("decoded_strings", "stack_strings", "tight_strings"):
-        for item in doc.get("strings", {}).get(kind, []):
-            s = item.get("string", "")
-            if s and s not in out:
-                out.append(s)
-    return out
+    return list(dict.fromkeys(r["value"] for r in records))
 
 
 def _limit_floss_memory():
@@ -63,17 +138,60 @@ def _limit_floss_memory():
     resource.setrlimit(resource.RLIMIT_AS, (cap, cap))
 
 
-def recover_strings_floss(binary_path, timeout: int | None = None) -> list:
-    """Run FLOSS and return its non-static strings (design API)."""
+def recover_strings_floss_detailed(binary_path, timeout: int | None = None) -> dict:
+    """Run FLOSS; {"status", "error", "records", "elapsed_s"}.
+
+    status: ok | missing (not installed) | timeout | error (non-zero exit —
+    including hitting FLOSS_MAX_MEM_GB — or unparsable output). Only "ok" means
+    an empty `records` really is "no hidden strings".
+    """
+    import time
+    t0 = time.time()
+    rep = {"status": "ok", "error": None, "records": [], "elapsed_s": 0.0}
     if shutil.which(config.FLOSS_BIN) is None:
-        return []
+        rep.update(status="missing", error=f"{config.FLOSS_BIN!r} not on PATH")
+        return rep
+    timeout = timeout or config.FLOSS_TIMEOUT
     try:
         r = subprocess.run([config.FLOSS_BIN, "--no", "static", "-j", "-q", "--", str(binary_path)],
-                           capture_output=True, text=True, timeout=timeout or config.FLOSS_TIMEOUT,
+                           capture_output=True, text=True, timeout=timeout,
                            preexec_fn=_limit_floss_memory if os.name == "posix" else None)
     except subprocess.TimeoutExpired:
-        return []
-    return parse_floss_output(r.stdout) if r.returncode == 0 else []
+        rep.update(status="timeout", error=f"FLOSS_TIMEOUT={timeout}s exceeded")
+    except OSError as exc:
+        rep.update(status="error", error=f"{type(exc).__name__}: {exc}")
+    else:
+        if r.returncode != 0:
+            tail = " | ".join(r.stderr.strip().splitlines()[-3:])
+            hint = " (MemoryError: FLOSS_MAX_MEM_GB reached?)" if "MemoryError" in r.stderr else ""
+            rep.update(status="error", error=f"exit code {r.returncode}{hint}: {tail}"[:1000])
+        else:
+            try:
+                rep["records"] = parse_floss_records(r.stdout, load_binary(binary_path).image_base)
+            except ValueError as exc:
+                rep.update(status="error", error=str(exc)[:1000])
+    rep["elapsed_s"] = round(time.time() - t0, 2)
+    return rep
+
+
+def recover_strings_floss(binary_path, timeout: int | None = None) -> list:
+    """Run FLOSS and return its non-static strings (design API)."""
+    recs = recover_strings_floss_detailed(binary_path, timeout)["records"]
+    return list(dict.fromkeys(r["value"] for r in recs))
+
+
+def is_buffer_leftover(s: str, every) -> bool:
+    """Heap string that is only the tail of a longer recovered string.
+
+    Reused / freed buffers leave tails behind ("ecoded" of "secret message
+    decoded"). free() with glibc >= 2.34 tcache overwrites a chunk's first 16
+    bytes with the next pointer and a *random* tcache_key, whose last byte is
+    sometimes printable, so the tail can also start with 1-2 random characters
+    ("&ecoded", "Oecoded", ...): compare without them too.
+    """
+    tails = [s[k:] for k in range(3) if len(s) - k >= MIN_LEN]
+    return any(t != s and len(t) > len(tail) and t.endswith(tail)
+               for t in every for tail in tails)
 
 
 def recover_strings_dynamic(binary_path, rootfs: str, timeout_us: int | None = None) -> dict:
@@ -93,15 +211,14 @@ def recover_strings_dynamic(binary_path, rootfs: str, timeout_us: int | None = N
                     pass
 
         ql.os.set_syscall("write", on_write, QL_INTERCEPT.ENTER)
-        error = None
-        try:
-            ql.run(timeout=timeout_us)
-        except Exception as exc:
-            error = f"{type(exc).__name__}: {exc}"
+        run = run_with_status(ql, timeout_us)
 
+        base, _lo, _hi = image_layout(ql, staged)
         image_name = Path(staged).name
-        from_image: list = []   # decrypted in place in .data/.bss: high confidence
-        from_heap: list = []    # heap: decrypted copies, but also stdio buffers/fragments
+        # (runtime address, string); image = decrypted in place in .data/.bss (high
+        # confidence), heap = decrypted copies, but also stdio buffers/fragments
+        from_image: list = []
+        from_heap: list = []
         for start, end, perm, label, image in ql.mem.get_mapinfo():
             writable = "w" in perm if isinstance(perm, str) else bool(perm & 2)
             in_image = bool(image) and Path(image).name == image_name
@@ -113,52 +230,103 @@ def recover_strings_dynamic(binary_path, rootfs: str, timeout_us: int | None = N
             except Exception:
                 continue
             bucket = from_image if in_image else from_heap
-            for s in extract_strings(blob, MIN_LEN):
-                if s not in static and s not in bucket:
-                    bucket.append(s)
+            for off, raw in extract_strings_at(blob, MIN_LEN):
+                s = _clean(raw)
+                if s is not None and raw not in static:
+                    bucket.append((start + off + raw.index(s), s))
 
-    # heap strings that are only the tail of a longer string are leftovers of
-    # reused buffers ("ecoded" from "secret message decoded") -> drop them
-    every = from_image + from_heap
-    heap_kept = [s for s in from_heap if s not in from_image
-                 and not any(t != s and t.endswith(s) for t in every)]
-    found = from_image + heap_kept
+    image_values = {s for _, s in from_image}
+    every = image_values | {s for _, s in from_heap}
+    heap_kept = [(a, s) for a, s in from_heap
+                 if s not in image_values and not is_buffer_leftover(s, every)]
+
+    records, seen = [], set()
+    for addr, s in from_image:
+        if (s, addr) not in seen:
+            seen.add((s, addr))
+            # data_addr: start of the printable run we scanned; the program may
+            # reference it at a slightly different offset -> match by range later
+            records.append(make_anchor("str", s, "dynamic_image", addr - base,
+                                       size=len(s)))
+    for addr, s in heap_kept:
+        if (s, addr) not in seen:
+            seen.add((s, addr))
+            records.append(make_anchor("str", s, "dynamic_heap", None, runtime_addr=_hex(addr)))
+    found = list(dict.fromkeys(r["value"] for r in records))
     stdout = b"".join(stdout_chunks).decode("latin-1", errors="replace")
-    return {"strings": found, "stdout": stdout.splitlines(), "error": error}
+    return {"strings": found, "records": records, "load_base": _hex(base),
+            "stdout": stdout.splitlines(), "status": run["status"], "error": run["error"],
+            "elapsed_s": run["elapsed_s"]}
 
 
 def recover_strings(binary_path, rootfs: str | None = None, use_floss: bool = True,
                     use_dynamic: bool = True, details: dict | None = None) -> list:
-    """Merged FLOSS + run-time strings (order: FLOSS first)."""
+    """Merged FLOSS + run-time strings (order: FLOSS first).
+
+    `details` receives, per source, the values, the anchor records
+    (details["records"]) and a status: details["floss_status"] /
+    details["dynamic_status"] in ok | missing | timeout | incomplete | error | disabled.
+    """
     details = details if details is not None else {}
-    merged: list = []
+    records: list = []
     if use_floss:
-        fl = recover_strings_floss(binary_path)
-        details["floss"] = fl
-        merged += fl
+        fl = recover_strings_floss_detailed(binary_path)
+        details["floss"] = list(dict.fromkeys(r["value"] for r in fl["records"]))
+        details["floss_status"], details["floss_error"] = fl["status"], fl["error"]
+        details["floss_elapsed_s"] = fl["elapsed_s"]
+        records += fl["records"]
+    else:
+        details["floss_status"] = "disabled"
     if use_dynamic and rootfs:
-        dyn = recover_strings_dynamic(binary_path, rootfs)
+        try:
+            dyn = recover_strings_dynamic(binary_path, rootfs)
+        except Exception as exc:         # Qiling could not even load the binary
+            dyn = {"strings": [], "records": [], "stdout": [], "status": "error",
+                   "error": f"{type(exc).__name__}: {exc}"}
         details["dynamic"] = dyn["strings"]
         details["stdout"] = dyn["stdout"]
         details["dynamic_error"] = dyn["error"]
-        merged += dyn["strings"]
-    seen, out = set(), []
-    for s in merged:
-        s = s.strip("\r\n")
-        if len(s) >= MIN_LEN and s not in seen:
-            seen.add(s)
-            out.append(s)
-    return out
+        # error / timeout still leave what was decrypted so far in the records
+        details["dynamic_status"] = dyn["status"]
+        details["dynamic_elapsed_s"] = dyn.get("elapsed_s")
+        records += dyn["records"]
+    else:
+        details["dynamic_status"] = "disabled"
+    details["records"] = records
+    return list(dict.fromkeys(r["value"] for r in records))
 
 
 # =============================================================================== imports
+def import_anchors(records: list, os_type: str = "linux") -> list:
+    """hook_imports records -> anchor records (kind "import").
+
+    data_addr = first pointer slot, `slots` keeps all of them; used_at = call
+    sites observed at run time (only the paths that actually executed).
+    """
+    source = "GetProcAddress" if os_type == "windows" else "dlsym"
+    out = []
+    for r in records:
+        slots = [int(x, 16) for x in r.get("slots", [])]
+        out.append(make_anchor("import", r["api"], source, slots[0] if slots else None,
+                               [int(x, 16) for x in r.get("call_sites", [])],
+                               library=r.get("library", ""),
+                               slots=[_hex(x) for x in slots],
+                               resolver_call_site=r.get("resolver_call_site"),
+                               resolved_value=r.get("resolved_value")))
+    return out
+
+
 def recover_imports(binary_path, rootfs: str, os_type: str = "linux",
                     details: dict | None = None) -> dict:
-    """{"0x<addr>": "api"} for every recovered pointer slot / call site."""
+    """{"0x<addr>": "api"} for every recovered pointer slot / call site.
+
+    `details` also gets details["anchors"] (see import_anchors).
+    """
     det = recover_dynamic_imports_detailed(str(binary_path), rootfs, os_type,
                                            timeout_us=config.QILING_TIMEOUT_US)
     if details is not None:
         details.update(det)
+        details["anchors"] = import_anchors(det["records"], os_type)
     return det["imports"]
 
 
@@ -179,4 +347,6 @@ if __name__ == "__main__":
     idet: dict = {}
     imports = recover_imports(a.binary, rootfs, os_type, idet)
     print(json.dumps({"strings": strings, "imports": imports,
-                      "libraries": idet.get("libraries")}, indent=2))
+                      "libraries": idet.get("libraries"),
+                      "floss_status": sdet.get("floss_status"),
+                      "anchors": sdet.get("records", []) + idet.get("anchors", [])}, indent=2))

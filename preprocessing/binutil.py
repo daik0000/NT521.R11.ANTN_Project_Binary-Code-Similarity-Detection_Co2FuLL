@@ -244,6 +244,15 @@ def extract_strings(data: bytes, min_len: int = 4) -> list:
     return out
 
 
+def extract_strings_at(data: bytes, min_len: int = 4) -> list:
+    """Like extract_strings, but [(offset_in_data, string), ...] sorted by offset."""
+    out = [(m.start(), m.group().decode("ascii"))
+           for m in re.finditer(rb"[\x20-\x7e\t]{%d,}" % min_len, data)]
+    for m in re.finditer(rb"(?:[\x20-\x7e]\x00){%d,}" % min_len, data):
+        out.append((m.start(), m.group().decode("utf-16le")))
+    return sorted(out)
+
+
 def printable_string_bytes(data: bytes, min_len: int = 4) -> int:
     return sum(len(m.group()) for m in re.finditer(rb"[\x20-\x7e\t]{%d,}" % min_len, data))
 
