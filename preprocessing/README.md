@@ -85,9 +85,32 @@ Output `output/<binary>/`:
 | `normalized.bin` | binary sau unpack (hoặc bản copy nếu không packed) |
 | `recovered_imports.json` | `{"0x4040a0": "puts", ...}` — địa chỉ link-time của **slot con trỏ** và **call site** |
 | `recovered_strings.json` | string FLOSS + string chỉ xuất hiện lúc chạy |
+| `recovered_anchors.json` | cùng dữ liệu, nhưng mỗi string/import là một bản ghi có **vị trí** (xem dưới) |
 | `deobfuscated.bin` | binary đã patch bỏ dispatcher CFF và các lệnh đọc biến opaque BCF (đầu vào của Ghidra, hoặc của IDA) |
 | `clean_pseudocode/0x%08x.c` | pseudocode mỗi hàm (địa chỉ link-time, khớp IDA) + `index.json` (tên, calls) |
-| `stage0_report.json` | toàn bộ signal, phương thức unpack, thống kê unflatten, lỗi nếu có |
+| `stage0_report.json` | toàn bộ signal, phương thức unpack, thống kê unflatten, lỗi nếu có. Mỗi nguồn 0.2b có `status`: `ok` / `missing` / `timeout` / `incomplete` / `error` / `disabled`. Kết quả rỗng chỉ có nghĩa "không có gì bị giấu" khi status là `ok`. Với Qiling, `ok` nghĩa là chương trình **đã gọi exit**. Hết giờ thì Qiling có lúc dừng êm, có lúc ném `UcError`; cả hai đều được ghi là `timeout`. `anchors` đếm trên cặp (kind, value) **duy nhất**, tách import và string |
+
+`recovered_anchors.json` = `{"format": 1, "binary", "load_base", "anchors": [...]}`. Mỗi anchor:
+
+```json
+{"kind": "str", "value": "Hello, hidden world!", "source": "floss_decoded",
+ "data_addr": "0x404020", "used_at": [], "decoded_at": "0x401173", "decoding_routine": "0x401320"}
+```
+
+| `source` | `data_addr` | `used_at` | Trường thêm |
+|---|---|---|---|
+| `floss_decoded` | `address` của FLOSS (chỉ khi `GLOBAL`) | — | `decoded_at` (lệnh gọi hàm giải mã), `decoding_routine`, `address_type` |
+| `floss_stack`, `floss_tight` | — | — | `function`, `program_counter` |
+| `dynamic_image` | đầu đoạn printable quét được trong `.data/.bss` (có thể lệch, nên so theo khoảng) | — (gán ở bước sau) | `size` |
+| `dynamic_heap` | — | — | `runtime_addr` |
+| `dlsym`, `GetProcAddress` (`kind: "import"`) | ô con trỏ đầu tiên | call site **đã chạy tới** | `slots`, `library`, `resolver_call_site` |
+
+`used_at` chỉ chứa nơi **đã quan sát thấy dùng** giá trị. Nơi giá trị được **tạo ra** nằm ở trường riêng
+(`decoded_at`, `function`, ...), vì nơi tạo chưa chắc là nơi dùng: trong `test_hidden`, `msg2` được giải mã
+trong `copy_secret` nhưng bản sao của nó được `main` in ra. FLOSS cũng báo `copy_secret` là một "hàm giải mã" của `msg2`.
+
+Mọi địa chỉ là VA link-time (đã trừ load base của PIE, và base riêng của FLOSS/vivisect), khớp với IDA/Ghidra.
+Các bản ghi **chưa gộp** giữa các nguồn: cùng một chuỗi có thể xuất hiện một lần từ FLOSS và một lần từ Qiling.
 
 ## Cách deobfuscate hoạt động
 
