@@ -36,17 +36,56 @@ def new_qiling(binary_path: str, rootfs: str, verbose: bool = False, argv_extra=
     read it back with `.read()`)."""
     from qiling import Qiling
     from qiling.const import QL_VERBOSE
-    from qiling.extensions import pipe
 
     ql = Qiling([binary_path] + list(argv_extra or []), str(Path(rootfs).resolve()),
                 verbose=QL_VERBOSE.DEFAULT if verbose else QL_VERBOSE.DISABLED,
                 console=verbose)
     if capture_stdout or not verbose:
         # in-memory streams (NullOutStream lacks attributes some syscalls need)
-        ql.os.stdout = pipe.SimpleOutStream(1)
+        ql.os.stdout = _OutStream(1)
         if not verbose:
-            ql.os.stderr = pipe.SimpleOutStream(2)
+            ql.os.stderr = _OutStream(2)
+    _no_unix_sockets(ql)
     return ql
+
+
+def _out_stream_class():
+    from qiling.extensions import pipe
+
+    class OutStream(pipe.SimpleOutStream):
+        """SimpleOutStream that survives dup/dup2 and fcntl (BinKit gprof: dup(1),
+        fcntl -> AttributeError, emulation stopped in its start-up). The duplicate
+        shares the buffer, as a duplicated descriptor shares the open file."""
+        def dup(self):
+            return self
+
+        def fcntl(self, cmd, arg=0):
+            return 1 if cmd == 3 else 0           # F_GETFL: O_WRONLY; others: success
+    return OutStream
+
+
+def _OutStream(fd):
+    return _out_stream_class()(fd)
+
+
+def _no_unix_sockets(ql):
+    """connect() to an AF_UNIX socket (nscd, D-Bus, ...) fails with ENOENT, as on a
+    host without those services. Qiling would map the path into the rootfs and
+    the host refuses it when that is longer than 108 bytes (BinKit a2ps:
+    OSError "AF_UNIX path too long", emulation stopped in the libc start-up)."""
+    from qiling.const import QL_INTERCEPT
+    from qiling.os.posix.syscall.socket import ql_syscall_connect
+
+    def connect(_ql, sockfd, addr, addrlen, *_rest):
+        try:
+            family = _ql.unpack16(_ql.mem.read(addr, 2))
+        except Exception:
+            family = None
+        if family == 1:                                   # AF_UNIX
+            return -2                                     # -ENOENT
+        return ql_syscall_connect(_ql, sockfd, addr, addrlen)
+
+    ql.os.set_syscall("connect", connect, QL_INTERCEPT.CALL)
 
 
 def run_and_capture(binary_path: str, rootfs: str, argv_extra=None,

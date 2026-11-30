@@ -22,7 +22,7 @@ import json
 import pickle
 from pathlib import Path
 
-from augment_dg import context_by_name
+from augment_dg import augment_dg, context_by_name, normalize_api
 
 
 def _load(p):
@@ -38,6 +38,11 @@ def compare(clean_dg, before_dg, after_dg, max_dist: int = 1, functions=None) ->
     # is themselves) and CRT helpers absent from either build
     own = {a["value"] for _, a in clean_dg.nodes(data=True)
            if a.get("type") == "func" and "FUNC_THUNK" not in a.get("tags", [])}
+    # extern entries ("free" next to the thunk ".free") and recovered import
+    # nodes are imports too, not functions of the program
+    own -= {normalize_api(a["value"]) for g in (clean_dg, before_dg, after_dg)
+            for _, a in g.nodes(data=True)
+            if a.get("type") == "func" and {"FUNC_THUNK", "RECOVERED"} & set(a.get("tags", []))}
     names = sorted(functions or (own & set(after_dg_func_names(after_dg))))
     rows, tot = [], {"clean": 0, "before_hit": 0, "after_hit": 0, "added_ok": 0,
                      "added_noise": 0, "kept_noise": 0}
@@ -97,7 +102,7 @@ def run_pair(obf_bin, clean_bin, work, ida=None, **augment_kw) -> dict:
     """IDA -> IDA_DG.py for both builds, stage 0 on the obfuscated one,
     anchor_facts.py, augment_dg -> the three graphs."""
     import shutil
-    from augment_dg import augment_dg, export_dg, make_idb, run_anchor_facts
+    from augment_dg import export_dg, make_idb, run_anchor_facts
     from run_pipeline import run_stage0
     work = Path(work)
     work.mkdir(parents=True, exist_ok=True)
@@ -117,7 +122,23 @@ def run_pair(obf_bin, clean_bin, work, ida=None, **augment_kw) -> dict:
                              **augment_kw)
             dgs["after"] = rep.pop("graph")
             dgs["report"] = rep
+            dgs["inputs"] = {"dg": d / f"{local.name}.dg", "anchors": anchors, "facts": facts}
     return dgs
+
+
+# milestone 3 ablation (RQ5): adapter options, same stage 0 output
+ABLATION = {"B3 off": {"use_call_args": False},
+            "B3 on, B4 off": {"use_call_args": True, "keep_generated": True},
+            "B3 on, B4 on": {"use_call_args": True}}
+
+
+def ablation(g: dict, max_dist: int = 1, variants=ABLATION) -> dict:
+    """{variant: compare(...) totals} from the inputs of one run_pair."""
+    out = {}
+    for name, kw in variants.items():
+        rep = augment_dg(g["inputs"]["dg"], g["inputs"]["anchors"], g["inputs"]["facts"], **kw)
+        out[name] = compare(g["clean"], g["before"], rep["graph"], max_dist)
+    return out
 
 
 if __name__ == "__main__":
@@ -131,10 +152,18 @@ if __name__ == "__main__":
     ap.add_argument("--work", default="output/context_eval")
     ap.add_argument("--max-dist", type=int, default=1)
     ap.add_argument("--json", default=None)
+    ap.add_argument("--ablation", action="store_true",
+                    help="with --run: also the B3/B4 adapter variants (ABLATION), totals only")
     a = ap.parse_args()
     if a.run:
         g = run_pair(a.run, a.clean, a.work)
         clean, before, after = g["clean"], g["before"], g["after"]
+        if a.ablation:
+            for name, r in ablation(g, a.max_dist).items():
+                t = r["totals"]
+                print(f"{name}: recall {t['recall_before']} -> {t['recall_after']} "
+                      f"({t['before_hit']} -> {t['after_hit']} / {t['clean']}), added "
+                      f"{t['added_ok']} ok / {t['added_noise']} noise")
     else:
         clean, before, after = _load(a.clean), _load(a.before), _load(a.after)
     res = compare(clean, before, after, a.max_dist)

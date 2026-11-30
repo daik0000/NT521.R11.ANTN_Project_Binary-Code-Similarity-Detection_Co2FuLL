@@ -21,6 +21,10 @@ it, so this step adds nodes and edges; Co2FuLL itself is not modified.
                          function builds them from constants (dropped
                          otherwise: OLLVM -fla dispatcher values, copied
                          .rodata fragments; see stack_string_from_constants).
+                         dynamic_call_arg (B3): the functions containing
+                         the call sites where the string was passed to an API;
+                         not when the string also lives at a global address
+                         (its xrefs decide; the call only sees a copy).
                          decoded_at (FLOSS decoded strings without a global
                          address) is a hint only, off by default
                          (use_hints): on test_ollvm its only effect was to
@@ -31,7 +35,11 @@ it, so this step adds nodes and edges; Co2FuLL itself is not modified.
                string -> replaces the value of the encrypted string node at the
                          same address if IDA made one, else a new type="str"
                          node; tag RECOVERED; edge user -> node
-               dropped: anchors no function uses, relocated pointers ("UUUU"),
+               dropped: output of the program (`generated` from stage 0, B4:
+                        "value=42"; keep_generated=True keeps it),
+                        anchors no function uses, relocated pointers ("UUUU"),
+                        printable bytes inside a word/dword/qword variable
+                        (run-time integers, BinKit as: "YD" in qword_ADACA8),
                         strings that are an API / library name already
                         recovered as an import ("memset", "libc.so.6").
                `suspect_leftover` alone never drops an anchor: it only matters
@@ -123,9 +131,45 @@ def run_anchor_facts(idb, anchors_path, out_path, ida: str | None = None,
     return json.loads(out_path.read_text())
 
 
+def run_name_imports(idb, anchors_path, mode: str, report_path, ida: str | None = None,
+                     timeout: int = 600) -> dict:
+    """A5: ida_scripts/name_imports.py — name (ptr_<api> | <api>) and type the
+    recovered import slots *in* `idb` (modifies the database; pass a copy)."""
+    ida = ida or ida_bin()
+    report_path = Path(report_path)
+    log = report_path.with_suffix(".ida.log")
+    script = PREPROC_DIR / "ida_scripts" / "name_imports.py"
+    r = subprocess.run([ida, "-A", f"-L{log}",
+                        f"-S{script} {Path(anchors_path).resolve()} {mode} {report_path.resolve()}",
+                        str(idb)], timeout=timeout, capture_output=True, text=True,
+                       env={**os.environ, "TVHEADLESS": "1"})
+    if r.returncode != 0 or not report_path.exists():
+        tail = log.read_text(errors="replace")[-2000:] if log.exists() else r.stderr
+        raise RuntimeError(f"name_imports.py failed ({r.returncode}): {tail}")
+    return json.loads(report_path.read_text())
+
+
+def export_pseudocode(idb, out_json, functions: list, ida: str | None = None,
+                      timeout: int = 1800) -> dict:
+    """The project's IDA_scripts/IDA_code/IDA_code.py: {"0x<ea>": {"pseudo_code", ...}}."""
+    ida = ida or ida_bin()
+    out_json = Path(out_json).resolve()
+    out_json.unlink(missing_ok=True)
+    sel = out_json.with_suffix(".functions.json")
+    sel.write_text(json.dumps({"functions": list(functions)}))
+    script = REPO_ROOT / "IDA_scripts" / "IDA_code" / "IDA_code.py"
+    subprocess.run([ida, "-A", f"-L{out_json}.log", f"-S{script}",
+                    f"-Ocode:{out_json}:{sel}:functions", str(idb)], timeout=timeout,
+                   capture_output=True, env={**os.environ, "TVHEADLESS": "1"})
+    if not out_json.exists():
+        raise RuntimeError(f"IDA_code.py wrote no {out_json} (see {out_json}.log)")
+    return json.loads(out_json.read_text())
+
+
 # ================================================================================ 2. attach
 def attach_anchors(anchors: list, facts: dict, use_hints: bool = False,
-                   max_decoder_strings: int = 2) -> list:
+                   max_decoder_strings: int = 2, use_call_args: bool = True,
+                   keep_generated: bool = False) -> list:
     """Per anchor: {"anchor", "users": {func: {"evidence": [...], "refs": [...]}},
     "excluded": {func: why}, "drop": None | reason}. See module docstring."""
     fa = {f["i"]: f for f in facts["anchors"]}
@@ -146,6 +190,13 @@ def attach_anchors(anchors: list, facts: dict, use_hints: bool = False,
                 if r["func"]:
                     str_refs[r["func"]].add(a["value"])
 
+    # strings that also live at a global address: its static xrefs say who uses
+    # them; a call elsewhere only sees a copy flowing through a pointer
+    # (test_hidden: main puts() the heap copy copy_secret returns)
+    # (inside a segment: FLOSS sometimes calls its emulator heap GLOBAL, 0x94960000)
+    global_values = {a["value"] for i, a in enumerate(anchors)
+                     if a["kind"] == "str" and fa.get(i, {}).get("range")
+                     and fa.get(i, {}).get("segment") and not fa.get(i, {}).get("fixup")}
     out = []
     for i, a in enumerate(anchors):
         f = fa.get(i, {"refs": [], "used_at": [], "hints": {}})
@@ -180,6 +231,8 @@ def attach_anchors(anchors: list, facts: dict, use_hints: bool = False,
         elif f.get("range"):
             if f.get("fixup"):
                 drop = "relocated_pointer"
+            elif f.get("item_scalar") and a.get("data_addr") != f.get("item_head"):
+                drop = "inside_scalar_variable"
             else:
                 cand = {}
                 for func, refs in by_func.items():
@@ -199,6 +252,14 @@ def attach_anchors(anchors: list, facts: dict, use_hints: bool = False,
                             excluded.pop(func, None)
                             for r in refs:
                                 use(func, "decoder_also_user", r["frm"])
+        elif a["source"] == "dynamic_call_arg":
+            if not use_call_args:
+                drop = "call_args_disabled"
+            elif a["value"] in global_values:
+                drop = "has_global_location"
+            else:
+                for u in f.get("used_at", []):
+                    use(u["func"], "call_arg", u["ea"])
         else:
             hints = f.get("hints", {})
             if a["source"] in ("floss_stack", "floss_tight"):
@@ -214,6 +275,8 @@ def attach_anchors(anchors: list, facts: dict, use_hints: bool = False,
                     excluded[h["func"]] = "decoder"
                 else:
                     use(h.get("func"), "decoded_at_hint", h.get("ea"))
+        if drop is None and a.get("generated") and not keep_generated:
+            drop = "program_output"
         if drop is None and not users:
             drop = "unattached"
         out.append({"anchor": a, "users": users, "excluded": excluded, "drop": drop})
@@ -415,13 +478,15 @@ def libc_db_filter(groups: list, db_dir=REPO_ROOT / "DBs") -> dict:
 
 
 def augment_dg(dg_path, anchors_path, facts: dict, out_path=None, use_hints: bool = False,
-               drop_resolver_apis: bool = False, drop_encrypted_api_names: bool = False) -> dict:
+               drop_resolver_apis: bool = False, drop_encrypted_api_names: bool = False,
+               use_call_args: bool = True, keep_generated: bool = False) -> dict:
     """Load .dg + recovered_anchors.json + IDA facts, write the augmented .dg."""
     with open(dg_path, "rb") as f:
         dg = pickle.load(f)
     doc = json.loads(Path(anchors_path).read_text())
     anchors = doc["anchors"] if isinstance(doc, dict) else doc
-    attached = _with_ranges(attach_anchors(anchors, facts, use_hints), facts)
+    attached = _with_ranges(attach_anchors(anchors, facts, use_hints, use_call_args=use_call_args,
+                                           keep_generated=keep_generated), facts)
     groups, dropped = merge_attached(attached)
     rep = augment_graph(dg, groups, facts.get("functions"), drop_resolver_apis, dropped,
                         drop_encrypted_api_names)
@@ -481,6 +546,10 @@ if __name__ == "__main__":
                     help="remove edges to dlopen/dlsym/GetProcAddress/... thunks")
     ap.add_argument("--drop-encrypted-api-names", action="store_true",
                     help="remove encrypted string nodes that decode to a recovered API name")
+    ap.add_argument("--no-call-args", action="store_true",
+                    help="ignore dynamic_call_arg anchors (B3; ablation)")
+    ap.add_argument("--keep-generated", action="store_true",
+                    help="keep anchors marked `generated` (program output, B4; ablation)")
     a = ap.parse_args()
     if a.idb:
         with tempfile.TemporaryDirectory() as td:
@@ -488,7 +557,7 @@ if __name__ == "__main__":
     else:
         facts = json.loads(Path(a.facts).read_text())
     rep = augment_dg(a.dg, a.anchors, facts, a.out, a.use_hints, a.drop_resolver_apis,
-                     a.drop_encrypted_api_names)
+                     a.drop_encrypted_api_names, not a.no_call_args, a.keep_generated)
     rep.pop("graph")
     if a.report:
         Path(a.report).write_text(json.dumps(rep, indent=2, default=str))
