@@ -135,6 +135,10 @@ Các bản ghi **chưa gộp** giữa các nguồn: cùng một chuỗi có th�
 ## Đưa vào Co2FuLL: `augment_dg.py`
 
 Co2FuLL (`core/context.py`) chỉ thấy một anchor khi nó là **node** trong `.dg`, có cạnh **từ hàm dùng nó**.
+
+Phụ thuộc ngoài stage 0: `networkx` và `cptools` (đã có trong `requirements.txt`; `ContextGener` của Co2FuLL
+import `cptools`), và `DBs/libc_functions.json` + `DBs/useless_functions.json` của Co2FuLL (nằm trong bộ dữ liệu
+tải về, bị git-ignore). Thiếu `DBs/` hoặc `cptools` thì các test liên quan **tự skip và ghi rõ lý do**.
 Adapter đọc `recovered_anchors.json` (không dùng `recovered_strings.json`) và chạy IDA trên **chính database đã
 xuất `.dg`**, nên địa chỉ hàm khớp với đồ thị. Co2FuLL không bị sửa.
 
@@ -150,7 +154,7 @@ python augment_dg.py --dg X.dg --idb X.i64 --anchors out/X/recovered_anchors.jso
 |---|---|
 | Import → hàm | hàm **đọc** ô con trỏ (xref tĩnh của IDA, gồm cả nhánh chưa chạy tới: A2) + call site lúc chạy. Hàm chỉ **ghi** ô (resolver) bị loại |
 | String có địa chỉ → hàm | hàm tham chiếu biến (so theo **khoảng** `[item_head, data_addr+size]`), trừ hàm chỉ ghi và **hàm giải mã** (B5): `decoding_routine` của FLOSS và hàm trong `.init_array`. Ngoại lệ: nếu hàm giải mã là hàm duy nhất tham chiếu và chỉ chạm ≤ 2 chuỗi khôi phục thì vẫn là hàm dùng (`copy_secret`) |
-| String không có địa chỉ | stack string của FLOSS → `function`. `decoded_at` chỉ là gợi ý, **tắt mặc định** (`--use-hints`): trên `test_ollvm` nó chỉ gắn rác FLOSS (`"\t3Ibe @"`) vào `main` |
+| String không có địa chỉ | stack string của FLOSS → `function`, **chỉ khi** hàm đó dựng chuỗi từ hằng: mọi byte phải nằm đúng các offset liên tiếp trong frame mà các lệnh ghi hằng tạo ra (`mov [rbp-k], imm`, hoặc `movabs reg, imm` rồi `mov [rbp-k], reg`; IDA thu thập ở `stack_stores`, chỉ trên x86/x86-64). Không khớp thì loại (`stack_bytes_not_constants`): trên OLLVM `-fla`, FLOSS báo các giá trị dispatcher tràn ra stack (`"fG5JZm=Ay"`, `"33jY"`) như chuỗi stack, và byte của chúng không có trong file. Không có dữ kiện (kiến trúc khác) thì không quyết định gì. `decoded_at` chỉ là gợi ý, **tắt mặc định** (`--use-hints`): trên `test_ollvm` nó chỉ gắn rác FLOSS (`"\t3Ibe @"`) vào `main` |
 | Loại | không gắn được vào hàm nào (`value=42`, mảnh `ecoded`), con trỏ đã relocate (IDA có fixup: `UUUU` = `__dso_handle` trên PIE), chuỗi là tên API/thư viện đã khôi phục thành import (`memset`, `libc.so.6`). `suspect_leftover` **không** tự loại anchor |
 | Gộp | theo (kind, value); hợp các hàm dùng và nguồn |
 | Node | import → `type="func"`, `tags=["FUNC_THUNK","RECOVERED"]`, id = ô con trỏ. String → nếu IDA có node chuỗi mã hoá trong khoảng địa chỉ đó thì **thay `value`** (giữ `orig_value`), không thì node `type="str"` mới; tag `RECOVERED` |
@@ -174,7 +178,45 @@ nên không thành anchor; báo cáo của adapter liệt kê chúng ở `db_fil
 không nhận gì. Kiểm tra trên cả bản PIE và không PIE, có đối chiếu tên IDA tại từng địa chỉ (`p_<api>`, `enc_*`).
 
 Chưa làm: binary bị pack (`.dg` của Co2FuLL dựng từ file gốc, còn anchor có địa chỉ của `normalized.bin`),
-PE/Windows, và chưa chạy trên BinKit (cần cả binary lẫn `.i64` tương ứng với `.dg`).
+PE/Windows.
+
+### Trên BinKit RQ5/RQ6 (`python evaluate_rq56.py`)
+
+50 binary của `Data_RQ5_RQ6` (A: sub/bcf/fla/all, B: clean; a2ps + binutils, `clang -O0`, đã strip). Dùng IDB và `.dg`
+có sẵn (`IDBs/RQ56_*`, `DBs/RQ56_*-DGs`, chỉ đọc; IDA chạy trên bản sao), stage 0 với `--force`, không gỡ CFF. Context
+của mỗi hàm được so với bản clean (B), ghép hàm theo `Data_RQ5_RQ6/ground_truth`: 17.182 hàm mỗi bộ; 27.518 cặp
+(hàm, anchor) ở khoảng cách 1 và 340.341 ở mọi khoảng cách.
+
+| Quy tắc chuỗi stack của FLOSS | sub | bcf | fla | all | B (clean) |
+|---|---|---|---|---|---|
+| gắn vào `function` của FLOSS (bản đầu của mốc 2) | 3 | 0 | **4.654** | **2.829** | 2 |
+| + byte phải nằm trong lệnh ghi hằng | 2 | 0 | 64 | 122 | 0 |
+| + bắt đầu ở đầu một lệnh ghi, NUL theo sau, bỏ ô bị ghi nhiều giá trị (**hiện tại**) | **0** | **0** | **0** | **0** | **0** |
+
+(Số anchor nhiễu được thêm ở khoảng cách 1.) Với quy tắc hiện tại, cả 7.811 "chuỗi stack" FLOSS báo trên 50 binary đều bị
+loại (`stack_bytes_not_constants`); 1.355 anchor khác không gắn được vào hàm nào. **Adapter không thêm gì**, đúng hay nhiễu:
+OLLVM sub/bcf/fla không giấu chuỗi hay import, nên recall trước đã là 1,00 (bản `fla`/`all` có thêm `memset` mà bản clean không
+có; adapter không thêm cái đó). Bộ này chỉ đo được **nhiễu**, không đo được lợi ích; muốn đo lợi ích cần binary có mã hoá chuỗi
+hoặc giấu import (như `test_ollvm_sobf`, `test_hidden`). Chuỗi stack thật vẫn được giữ: `tests/samples/test_stackstr.c`
+(dựng từng byte, và `movabs` + `mov qword`), test `test_ida_real_stack_strings_kept`.
+
+### Bản sửa `IDA_scripts/IDA_DG/IDA_DG.py` (`caller.ea` → `caller.start_ea`)
+
+IDA 9 không có `func_t.ea`: script gốc ném `AttributeError` ở cạnh gọi hàm đầu tiên và **không ghi ra `.dg` nào**.
+Bản sửa so `start_ea`, nên nó bỏ đúng các cạnh `caller == callee`, tức **cạnh tự lặp (gọi đệ quy)**. Node callee luôn
+được thêm trước, nên không có gì khác thay đổi. Các `.dg` BinKit của Co2FuLL (2025) **có** cạnh tự lặp, nghĩa là
+trong IDA của tác giả, điều kiện đó không loại đệ quy. Kiểm chứng (`python check_ida_dg_fix.py ...`):
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Script gốc trên IDA 9.4 | `AttributeError: 'func_t' object has no attribute 'ea'`, không có `.dg` |
+| Ngữ nghĩa gốc (bỏ điều kiện) và bản sửa, cùng IDB, 5 binary RQ56 (elfedit/nm fla, a2ps sub/clean/all) | giống hệt nhau (node, tag, cạnh, `called_ea`) **sau khi bỏ cạnh tự lặp**; ví dụ a2ps: 3593 → 3586 cạnh, khác đúng 7 cạnh tự lặp |
+| Bản sửa và 90 `.dg` RQ56 có sẵn | 5/5 giống hệt: các `.dg` RQ56 vốn đã xuất bằng bản sửa |
+| `ContextGener` có và không có cạnh tự lặp, 600 `.dg` (BinKit 2025 + RQ56): 496 file có tổng 3.928 cạnh tự lặp, 649.767 hàm, 5,4 triệu khoảng cách (hàm, anchor) | **0 khác biệt** (Dijkstra không bao giờ đi qua cạnh tự lặp) |
+
+`ContextGener` là nơi duy nhất trong repo đọc `.dg`, nên kết quả context không phụ thuộc vào việc `.dg` được xuất bằng
+script cũ hay mới, và không cần xuất lại 23.228 `.dg` BinKit. Nếu sau này có chỗ dùng bậc của node hoặc cấu trúc
+đồ thị, thì phải xuất lại tất cả bằng cùng một phiên bản.
 
 ## Cách deobfuscate hoạt động
 
@@ -274,7 +316,7 @@ của obfuscation.
 cd tests
 pytest -q -m "not ghidra and not slow"   # ~20 s: detect, unpack, recover, CFF (+ Qiling)
 pytest -q -m "ghidra or slow" -s         # ~1 min trên 16 nhân: FLOSS + Ghidra end-to-end, in bảng §8.3
-IDA_PATH=/path/to/idat pytest -q -m ida  # ~30 s: IDA + IDA_DG.py + augment_dg + ContextGener (tự skip nếu không có IDA)
+IDA_PATH=/path/to/idat pytest -q -m ida  # ~1 min: IDA + IDA_DG.py + augment_dg + ContextGener (tự skip nếu không có IDA)
 ```
 
 `test_cff.py::test_opaque_globals_exclude_real_globals_binkit` là regression test cho lỗi BCF ở trên:

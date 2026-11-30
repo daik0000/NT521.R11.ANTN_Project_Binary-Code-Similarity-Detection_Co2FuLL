@@ -85,6 +85,29 @@ def work_dir(tmp_path_factory) -> Path:
 
 
 @pytest.fixture(scope="session")
+def co2full_dbs() -> Path:
+    """Co2FuLL's DBs/libc_functions.json + useless_functions.json (part of the
+    Co2FuLL dataset download, git-ignored): needed by ContextGener and libc_db_filter."""
+    dbs = PREPROC_DIR.parent / "DBs"
+    missing = [f for f in ("libc_functions.json", "useless_functions.json") if not (dbs / f).is_file()]
+    if missing:
+        pytest.skip(f"Co2FuLL {dbs}/{{{','.join(missing)}}} missing — download the Co2FuLL "
+                    f"dataset (see the repo README)")
+    return dbs
+
+
+@pytest.fixture(scope="session")
+def co2full(co2full_dbs) -> Path:
+    """Co2FuLL's real ContextGener (core/context.py) is importable: needs DBs/ and the
+    `cptools` package, which the stage 0 venv only has if `pip install cptools`."""
+    try:
+        import cptools  # noqa: F401
+    except ImportError as e:
+        pytest.skip(f"Co2FuLL dependency `cptools` not importable ({e}) — pip install cptools")
+    return co2full_dbs
+
+
+@pytest.fixture(scope="session")
 def ida_path() -> str:
     from augment_dg import ida_bin
     ida = ida_bin()

@@ -14,7 +14,11 @@ Output:
                  "refs": [{"frm", "func", "type": "R"|"W"|"O"|"other", "to"}],
                  "slot_names": {slot: name},
                  "used_at": [{"ea", "func"}],
-                 "hints": {field: {"ea", "func"}}} ]}
+                 "hints": {field: {"ea", "func"}},
+                 "stack_stores": [[base_reg, disp, size, value], ...]   (FLOSS stack
+                     strings, x86/x86-64 only: constants the function writes to its
+                     frame, directly or through a register loaded with a constant)
+               } ]}
 """
 import json
 
@@ -26,6 +30,7 @@ import ida_ida
 import ida_nalt
 import ida_pro
 import ida_segment
+import ida_ua
 import ida_xref
 import idautils
 import idc
@@ -74,6 +79,55 @@ def _init_array_funcs(ptr_size):
     return funcs
 
 
+def _signed(v, bits):
+    v &= (1 << bits) - 1
+    return v - (1 << bits) if v >> (bits - 1) else v
+
+
+def stack_stores(func_ea, ptr_size):
+    """Constants a function writes into its stack frame:
+         mov [rbp/rsp/ebp/esp + disp], imm
+         mov reg, imm ; ... ; mov [rbp/... + disp], reg      (movabs + mov qword)
+    -> [[base_reg_name, disp, size, value]]. None when not x86 or no function."""
+    if ida_ida.inf_get_procname().lower() not in ("metapc", "pc"):
+        return None
+    f = ida_funcs.get_func(func_ea)
+    if not f:
+        return None
+    bits = 8 * ptr_size
+    frame_regs = ("rbp", "rsp", "ebp", "esp")
+    regs = {}                              # register number -> constant it holds
+    out = []
+    for ea in idautils.FuncItems(f.start_ea):
+        insn = ida_ua.insn_t()
+        if not ida_ua.decode_insn(insn, ea):
+            continue
+        mnem = insn.get_canon_mnem()
+        op0, op1 = insn.ops[0], insn.ops[1]
+        if mnem == "mov" and op0.type == ida_ua.o_reg and op1.type == ida_ua.o_imm:
+            regs[op0.reg] = op1.value
+            continue
+        if mnem == "mov" and op0.type in (ida_ua.o_displ, ida_ua.o_phrase):
+            # base register from the operand text: with a SIB byte IDA's
+            # op.phrase is not the register number
+            txt = idc.print_operand(ea, 0).lower()
+            base = next((r for r in frame_regs if r in txt), None)
+            if base and "*" not in txt:
+                size = ida_ua.get_dtype_size(op0.dtype)
+                value = op1.value if op1.type == ida_ua.o_imm else \
+                    regs.get(op1.reg) if op1.type == ida_ua.o_reg else None
+                if value is not None:
+                    disp = _signed(op0.addr, bits) if op0.type == ida_ua.o_displ else 0
+                    out.append([base, disp, size, value & ((1 << (8 * size)) - 1)])
+                continue
+        # anything else that writes a register forgets what it held
+        if mnem in ("call", "syscall", "int"):
+            regs.clear()
+        elif op0.type == ida_ua.o_reg:
+            regs.pop(op0.reg, None)
+    return out
+
+
 def _seg_name(ea):
     s = ida_segment.getseg(ea)
     return ida_segment.get_segm_name(s) if s else None
@@ -112,6 +166,10 @@ def collect(anchors, ptr_size):
         for key in ("decoded_at", "decoding_routine", "function", "program_counter"):
             if a.get(key):
                 fact["hints"][key] = {"ea": a[key], "func": _func(_int(a[key]))}
+        if a.get("source") == "floss_stack" and fact["hints"].get("function", {}).get("func"):
+            st = stack_stores(_int(fact["hints"]["function"]["func"]), ptr_size)
+            if st is not None:
+                fact["stack_stores"] = st
         out.append(fact)
     return out
 

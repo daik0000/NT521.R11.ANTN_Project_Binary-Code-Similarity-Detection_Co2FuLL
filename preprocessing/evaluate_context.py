@@ -59,6 +59,16 @@ def compare(clean_dg, before_dg, after_dg, max_dist: int = 1, functions=None) ->
     return {"max_dist": max_dist, "totals": tot, "functions": rows}
 
 
+def relabel(dg, names: dict):
+    """Copy of dg whose function nodes are named from a ground truth {"0x<ea>": name}
+    (stripped binaries: IDA's sub_XXXX differ between builds; thunks keep their names)."""
+    g = dg.copy()
+    for ea, a in g.nodes(data=True):
+        if a.get("type") == "func" and ea in names and "FUNC_THUNK" not in a.get("tags", []):
+            g.nodes[ea]["value"] = names[ea]
+    return g
+
+
 def after_dg_func_names(dg):
     return [a["value"] for _, a in dg.nodes(data=True) if a.get("type") == "func"]
 

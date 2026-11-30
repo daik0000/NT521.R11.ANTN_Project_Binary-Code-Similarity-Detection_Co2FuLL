@@ -15,7 +15,7 @@ import pytest
 
 from augment_dg import (attach_anchors, augment_dg, augment_graph, context_by_name,
                         export_dg, libc_db_filter, make_idb, merge_attached, normalize_api,
-                        run_anchor_facts, _with_ranges)
+                        run_anchor_facts, stack_string_from_constants, _with_ranges)
 from conftest import HIDDEN_APIS, PREPROC_DIR, sample
 
 MAIN, COPY, RESOLVER, DECODE, CTOR, OTHER = "0x1000", "0x1100", "0x1200", "0x1300", "0x1400", "0x1500"
@@ -38,6 +38,12 @@ def make_graph():
     g.add_edge(MAIN, "0x4050", called_ea=["0x1004"])
     g.add_edge(COPY, DECODE, called_ea=["0x1108"])
     return g
+
+
+# movabs rax, "stackstr" ; mov [rbp-0x10], rax ; mov byte [rbp-0x8], 0
+STACKSTR_STORES = [["rbp", -0x10, 8, int.from_bytes(b"stackstr", "little")], ["rbp", -0x8, 1, 0]]
+# what an -fla function stores: state constants (one of them ends in "NDr"), no string
+FLA_STORES = [["rbp", -0x18, 4, 0x0c72444e], ["rbp", -0x18, 4, 0x3a11c2f0], ["rbp", -0x4, 4, 0]]
 
 
 def scenario():
@@ -78,6 +84,13 @@ def scenario():
         # 12: Windows API: kept in the graph, but ContextGener ignores it
         {"kind": "import", "value": "GetTickCount", "source": "GetProcAddress",
          "data_addr": "0x40b0", "used_at": [], "slots": ["0x40b0"]},
+        # 13: FLOSS "stack string" on an OLLVM -fla binary: the dispatcher's spilled
+        #     state differences, not built from constants (BinKit elfedit, fla)
+        {"kind": "str", "value": "6&ojNDr", "source": "floss_stack", "data_addr": None,
+         "used_at": [], "function": "0x1500", "program_counter": "0x1548"},
+        # 14: stack string in a function IDA gave no store facts for (not x86)
+        {"kind": "str", "value": "armstack", "source": "floss_stack", "data_addr": None,
+         "used_at": [], "function": "0x1500", "program_counter": "0x1550"},
     ]
 
     def f(i, refs=(), rng=None, **kw):
@@ -103,8 +116,12 @@ def scenario():
                  f(10, hints={"decoded_at": {"ea": "0x1510", "func": OTHER},
                               "decoding_routine": {"ea": "0x1300", "func": DECODE}}),
                  f(11, hints={"function": {"ea": "0x1500", "func": OTHER},
-                              "program_counter": {"ea": "0x1540", "func": OTHER}}),
+                              "program_counter": {"ea": "0x1540", "func": OTHER}},
+                   stack_stores=STACKSTR_STORES),
                  f(12, [ref(OTHER, "R", "0x1550", "0x40b0")]),
+                 f(13, hints={"function": {"ea": "0x1500", "func": OTHER}},
+                   stack_stores=FLA_STORES),
+                 f(14, hints={"function": {"ea": "0x1500", "func": OTHER}}),
              ]}
     return anchors, facts
 
@@ -138,8 +155,41 @@ def test_attach_rules():
     assert drops[10] is None and users[10] == {OTHER}
     assert att[10]["users"][OTHER]["evidence"] == ["decoded_at_hint"]
     assert users[11] == {OTHER} and att[11]["users"][OTHER]["evidence"] == ["stack_string"]
+    # a FLOSS stack string whose bytes no constant store produces is dropped ...
+    assert drops[13] == "stack_bytes_not_constants" and not users[13]
+    # ... but without store facts nothing is decided
+    assert drops[14] is None and users[14] == {OTHER}
     # by default decoded_at is ignored: the string has no function to go to
     assert attach_anchors(anchors, facts)[10]["drop"] == "unattached"
+
+
+def test_stack_string_from_constants():
+    assert stack_string_from_constants("stackstr", STACKSTR_STORES) is True
+    # byte by byte (mov byte [rbp-k], imm), two dwords, a wide string
+    by_byte = [["rbp", -0x20 + i, 1, c] for i, c in enumerate(b"hello\0")]
+    assert stack_string_from_constants("hello", by_byte) is True
+    dwords = [["rsp", 0x8, 4, int.from_bytes(b"conf", "little")],
+              ["rsp", 0xc, 4, int.from_bytes(b"ig\0\0", "little")]]
+    assert stack_string_from_constants("config", dwords) is True
+    wide = [["rbp", -0x20, 8, int.from_bytes("ab".encode("utf-16le") + b"c\0", "little")],
+            ["rbp", -0x18, 2, 0]]
+    assert stack_string_from_constants("abc", wide) is True
+    # the bytes exist, but not at consecutive offsets of one frame register
+    assert stack_string_from_constants("config", [dwords[0], ["rbp", 0xc, 4, dwords[1][3]]]) is False
+    assert stack_string_from_constants("cnof", dwords) is False
+    # not where a store starts / no NUL after it
+    assert stack_string_from_constants("onfig", dwords) is False
+    assert stack_string_from_constants("conf", [dwords[0]]) is False
+    # -fla: the tail of a state constant; a printable state constant ("jCvV")
+    # in the state slot, which gets several values
+    assert stack_string_from_constants("6&ojNDr", FLA_STORES) is False
+    state = [["rbp", -0x24, 4, int.from_bytes(b"jCvV", "little")], ["rbp", -0x24, 4, 0x1234],
+             ["rbp", -0x20, 4, 0]]
+    assert stack_string_from_constants("jCvV", state) is False
+    # a 64-bit constant whose low bytes happen to be printable ("B7YG", BinKit)
+    assert stack_string_from_constants("B7YG", [["rbp", -0x100, 8, 0xbd9626ca47593742]]) is False
+    assert stack_string_from_constants("33jY", []) is False
+    assert stack_string_from_constants("x", None) is None
 
 
 def test_merge_filters_and_dedups():
@@ -149,16 +199,23 @@ def test_merge_filters_and_dedups():
     by = {(g["kind"], g["value"]): g for g in groups}
     assert set(by) == {("import", "puts"), ("str", "Hello, hidden world!"),
                        ("str", "secret message decoded"), ("str", "heap message"),
-                       ("str", "stackstr"), ("import", "GetTickCount")}
+                       ("str", "stackstr"), ("import", "GetTickCount"), ("str", "armstack")}
     hello = by[("str", "Hello, hidden world!")]
     assert hello["sources"] == ["floss_decoded", "dynamic_image"] and hello["data_addrs"] == ["0x4050"]
     reasons = {(d["value"], d["reason"]) for d in dropped}
     assert ("puts", "api_or_library_name") in reasons            # dlsym name, though main refs it
     assert ("UUUU", "relocated_pointer") in reasons and ("value=42", "unattached") in reasons
-    assert libc_db_filter(groups)["ignored_by_context"] == ["GetTickCount"]
 
 
-def test_augment_graph_structure_and_real_contextgener():
+def test_libc_db_filter(co2full_dbs):
+    anchors, facts = scenario()
+    groups, _ = merge_attached(_with_ranges(attach_anchors(anchors, facts), facts))
+    assert libc_db_filter(groups, co2full_dbs) == {"checked": True,
+                                                   "ignored_by_context": ["GetTickCount"]}
+    assert libc_db_filter(groups, co2full_dbs / "missing") == {"checked": False}
+
+
+def test_augment_graph_structure_and_real_contextgener(co2full):
     anchors, facts = scenario()
     g = make_graph()
     before = context_by_name(g.copy())
@@ -218,7 +275,7 @@ DECODERS = ("decode", "resolve", "resolve_all")
 
 
 @pytest.fixture(scope="module", params=["test_hidden", "test_hidden_pie"])
-def hidden_e2e(request, tmp_path_factory, ida_path, rootfs):
+def hidden_e2e(request, tmp_path_factory, ida_path, rootfs, co2full):
     from run_pipeline import run_stage0
     name = request.param
     work = tmp_path_factory.mktemp(name)
@@ -289,7 +346,7 @@ def test_ida_context_before_after(hidden_e2e):
 @pytest.mark.ida
 @pytest.mark.qiling
 @pytest.mark.parametrize("obf,min_recall_after", [("test_ollvm_sobf", 1.0), ("test_ollvm", 1.0)])
-def test_context_vs_clean_build(tmp_path, ida_path, rootfs, obf, min_recall_after):
+def test_context_vs_clean_build(tmp_path, ida_path, rootfs, co2full, obf, min_recall_after):
     """Same source, clang -O0: the clean build's context is the reference.
     sobf hides every literal (recall before 0.6); plain OLLVM hides nothing and
     the augmentation must not add anything there."""
@@ -302,3 +359,52 @@ def test_context_vs_clean_build(tmp_path, ida_path, rootfs, obf, min_recall_afte
         assert t["recall_after"] >= t["recall_before"]
     if obf == "test_ollvm_sobf":
         assert compare(g["clean"], g["before"], g["after"], 1)["totals"]["recall_before"] < 0.7
+
+
+# ================================================================== FLOSS stack strings, real IDA
+def _stack_anchors(binary, work, ida_path):
+    from run_pipeline import run_stage0
+    idb = make_idb(binary, work / f"{binary.name}.i64", ida_path)
+    run_stage0(binary, work / "stage0", force=True, skip_ghidra=True, unflatten=False,
+               echo=lambda *_: None)
+    anchors_path = work / "stage0" / binary.stem / "recovered_anchors.json"
+    anchors = json.loads(anchors_path.read_text())["anchors"]
+    facts = run_anchor_facts(idb, anchors_path, work / "facts.json", ida_path)
+    att = attach_anchors(anchors, facts)
+    return [(x, facts["anchors"][i]) for i, x in enumerate(att)
+            if x["anchor"]["source"] == "floss_stack"], facts
+
+
+@pytest.mark.ida
+@pytest.mark.qiling
+def test_ida_real_stack_strings_kept(tmp_path, ida_path, rootfs):
+    """gcc -O0: one string stored byte by byte, one with movabs + mov qword."""
+    binary = tmp_path / "test_stackstr"
+    shutil.copy(sample("test_stackstr"), binary)
+    stack, facts = _stack_anchors(binary, tmp_path, ida_path)
+    got = {x["anchor"]["value"]: x for x, _ in stack}
+    assert {"/etc/stk.conf", "stack greeting %s"} <= set(got), list(got)
+    for value, func in (("/etc/stk.conf", "open_config"), ("stack greeting %s", "greet")):
+        x = got[value]
+        assert x["drop"] is None, (value, x["drop"])
+        assert [facts["functions"][f] for f in x["users"]] == [func]
+
+
+BINKIT_FLA = PREPROC_DIR.parent / "Data_RQ5_RQ6" / "A" / "fla" / \
+    "binutils-2.30_clang-obfus-fla_x86_64_O0_elfedit.elf.strip"
+
+
+@pytest.mark.ida
+@pytest.mark.qiling
+@pytest.mark.skipif(not BINKIT_FLA.exists(), reason="BinKit sample not present")
+def test_ida_fla_dispatcher_values_dropped(tmp_path, ida_path, rootfs):
+    """BinKit elfedit, OLLVM -fla, stripped: FLOSS reports ~11 "stack strings"
+    ("fG5JZm=Ay", "33jY", ...) that are spilled dispatcher values; the clean
+    build has none. Every one of them must be dropped, on evidence."""
+    binary = tmp_path / BINKIT_FLA.name
+    shutil.copy(BINKIT_FLA, binary)
+    stack, _ = _stack_anchors(binary, tmp_path, ida_path)
+    assert len(stack) >= 5
+    for x, f in stack:
+        assert "stack_stores" in f, x["anchor"]["value"]
+        assert x["drop"] == "stack_bytes_not_constants", (x["anchor"]["value"], x["drop"])
