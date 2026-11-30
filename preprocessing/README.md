@@ -102,12 +102,21 @@ Output `output/<binary>/`:
 | `floss_decoded` | `address` của FLOSS (chỉ khi `GLOBAL`) | — | `decoded_at` (lệnh gọi hàm giải mã), `decoding_routine`, `address_type` |
 | `floss_stack`, `floss_tight` | — | — | `function`, `program_counter` |
 | `dynamic_image` | đầu đoạn printable quét được trong `.data/.bss` (có thể lệch, nên so theo khoảng) | — (gán ở bước sau) | `size` |
-| `dynamic_heap` | — | — | `runtime_addr` |
+| `dynamic_heap` | — | — | `runtime_addr`, `suspect_leftover` |
 | `dlsym`, `GetProcAddress` (`kind: "import"`) | ô con trỏ đầu tiên | call site **đã chạy tới** | `slots`, `library`, `resolver_call_site` |
 
 `used_at` chỉ chứa nơi **đã quan sát thấy dùng** giá trị. Nơi giá trị được **tạo ra** nằm ở trường riêng
 (`decoded_at`, `function`, ...), vì nơi tạo chưa chắc là nơi dùng: trong `test_hidden`, `msg2` được giải mã
 trong `copy_secret` nhưng bản sao của nó được `main` in ra. FLOSS cũng báo `copy_secret` là một "hàm giải mã" của `msg2`.
+
+`suspect_leftover` đánh dấu chuỗi heap nghi là mảnh của bộ đệm đã `free()`. Chuỗi chỉ bị đánh dấu, không bị xoá
+khỏi anchors: `null`, hoặc `{"reason", "of": <chuỗi gốc>}`.
+
+| `reason` | Điều kiện | Trong `recovered_strings.json` |
+|---|---|---|
+| `tcache_tail` | đúng bằng `≤16 byte rác + orig[16:]`: `free()` ghi đè 2 con trỏ đầu chunk (next + `tcache_key` ngẫu nhiên), mỗi con trỏ 8 byte trên 64-bit, 4 byte trên 32-bit | bỏ ra |
+| `tcache_header` | nằm trọn trong 16 byte header của một chunk `tcache_tail` (byte của key tình cờ in được) | bỏ ra |
+| `tail_of` | chỉ là đuôi của một chuỗi dài hơn, ở vị trí bất kỳ. Thường là chuỗi thật (`password` / `Enter password`) | **giữ** |
 
 Mọi địa chỉ là VA link-time (đã trừ load base của PIE, và base riêng của FLOSS/vivisect), khớp với IDA/Ghidra.
 Các bản ghi **chưa gộp** giữa các nguồn: cùng một chuỗi có thể xuất hiện một lần từ FLOSS và một lần từ Qiling.

@@ -4,7 +4,7 @@ import pytest
 from binutil import extract_strings, load_binary
 from conftest import HIDDEN_APIS, HIDDEN_STRINGS, SUBJECT_LITERALS, sample
 import config as pp_config
-from recover_imports import (is_buffer_leftover, parse_floss_output, parse_floss_records,
+from recover_imports import (buffer_leftover, mark_tcache_headers, parse_floss_output, parse_floss_records,
                              recover_imports, recover_strings, recover_strings_dynamic,
                              recover_strings_floss, recover_strings_floss_detailed)
 
@@ -226,13 +226,60 @@ def test_run_with_status(raises, exits, sleep_s, status):
     assert (rep["error"] is None) == (status == "ok")
 
 
-def test_buffer_leftover_filter():
-    """Tails of freed/reused heap buffers, incl. the random tcache_key byte."""
-    every = {"secret message decoded", "value=42", "ecoded"}
-    for junk in ("ecoded", "&ecoded", "Oecoded", "!=ecoded", "message decoded"):
-        assert is_buffer_leftover(junk, every | {junk}), junk
-    for keep in ("value=42", "secret message decoded", "hello"):
-        assert not is_buffer_leftover(keep, every | {keep}), keep
+MSG = "secret message decoded"                    # 22 chars; tcache keeps MSG[16:] = "ecoded"
+
+
+@pytest.mark.parametrize("frag", ["ecoded", "&ecoded", "Oecoded", "!=ecoded",
+                                  "\x7f" "ABCDEFGHIJKLMNOecoded"[1:]])   # up to 16 junk bytes
+def test_buffer_leftover_tcache_marked(frag):
+    """free() overwrote the first 16 bytes (next + random tcache_key) of MSG."""
+    got = buffer_leftover(frag, {MSG, frag})
+    assert got == {"reason": "tcache_tail", "of": MSG}, got
+
+
+@pytest.mark.parametrize("s,others", [
+    # share an ending with a longer string, but not cut at the 16-byte chunk header
+    ("my.conf", {"/etc/app.conf"}),
+    ("GetValue", {"SetDefaultValue"}),
+    ("mypassword", {"Enter password"}),
+    ("mypassword", {"Please enter your password"}),       # long, but rest = "r password"
+    ("my_config_value", {"SetDefaultValue"}),
+    ("value=42", {MSG}),
+    (MSG, {MSG}),
+    ("hello", set()),
+    # more than 16 junk bytes in front of MSG[16:] is not a tcache leftover
+    ("0123456789abcdefXecoded", {MSG}),
+])
+def test_buffer_leftover_keeps_real_strings(s, others):
+    got = buffer_leftover(s, others | {s})
+    assert got is None or got["reason"] != "tcache_tail", got
+
+
+def test_tcache_header_junk_marked_by_address():
+    """Random tcache_key bytes forming their own printable run, seen in a real
+    run: ".w#(4" at 0x4092ea, then "ecoded" at 0x4092f0 (chunk data 0x4092e0)."""
+    tail = {"reason": "tcache_tail", "of": MSG}
+    heap = [(0x4072FC, "value=42", None), (0x4092EA, ".w#(4", None),
+            (0x4092F0, "ecoded", tail),
+            (0x4092D0, "abcd", None),            # before the chunk: kept
+            (0x4092EC, "w#(4ecoded", None)]       # crosses the header end: not header junk
+    got = {s: lo for _, s, lo in mark_tcache_headers(heap)}
+    assert got[".w#(4"] == {"reason": "tcache_header", "of": MSG}
+    assert got["value=42"] is None and got["abcd"] is None and got["w#(4ecoded"] is None
+    assert got["ecoded"] == tail
+    # junk in front of the tail moves the chunk start back accordingly
+    got = mark_tcache_headers([(0x4092E2, "1234", None), (0x4092EE, "{(ecoded", tail)])
+    assert got[0][2] == {"reason": "tcache_header", "of": MSG}
+
+
+def test_buffer_leftover_weak_tail_is_only_a_hint():
+    # proper suffix at another offset: marked as weak, never as tcache_tail
+    assert buffer_leftover("password", {"Enter password"}) == \
+        {"reason": "tail_of", "of": "Enter password"}
+    assert buffer_leftover("ecoded", {MSG}, ptr_size=4) == {"reason": "tail_of", "of": MSG}
+    # 32-bit: the header is 8 bytes -> MSG[8:] = "essage decoded"
+    assert buffer_leftover("essage decoded", {MSG}, ptr_size=4)["reason"] == "tcache_tail"
+    assert buffer_leftover("sage decoded", {MSG}, ptr_size=4)["reason"] == "tail_of"
 
 
 @pytest.mark.qiling
@@ -262,7 +309,16 @@ def test_dynamic_strings_hidden(rootfs, name):
     assert all(ANCHOR_KEYS <= set(r) for r in rep["records"])
     assert HIDDEN_APIS <= set(rep["strings"])          # decoded API names too
     assert "Hello, hidden world!" in rep["stdout"]
-    assert not any(s.endswith("ecoded") and s != "secret message decoded" for s in rep["strings"])
+    # tcache fragments ("?ecoded", nondeterministic) are left out of the flat list
+    # but kept, marked, in the records
+    assert not any(s.endswith("ecoded") and s != MSG for s in rep["strings"])
+    for r in rep["records"]:
+        if r["value"].endswith("ecoded") and r["value"] != MSG:
+            assert r["suspect_leftover"] == {"reason": "tcache_tail", "of": MSG}, r
+    # what is left in the flat list from the heap is exactly the snprintf output
+    heap_values = {r["value"] for r in rep["records"] if r["source"] == "dynamic_heap"}
+    assert heap_values & set(rep["strings"]) == {"value=42"}, rep["records"]
+    assert all("suspect_leftover" in r for r in rep["records"] if r["source"] == "dynamic_heap")
 
 
 @pytest.mark.slow
