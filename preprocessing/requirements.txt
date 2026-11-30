@@ -10,3 +10,9 @@ z3-solver>=4.12.0
 click>=8.1.0
 tqdm>=4.65.0
 pytest>=7.0
+# augment_dg.py / evaluate_context.py (Stage 0 -> Co2FuLL .dg) — the .dg files are
+# pickled networkx graphs, and Co2FuLL's ContextGener imports cptools. They also
+# need Co2FuLL's DBs/libc_functions.json + DBs/useless_functions.json (dataset
+# download, git-ignored); tests that need them are skipped when absent.
+networkx>=2.8
+cptools>=2.0

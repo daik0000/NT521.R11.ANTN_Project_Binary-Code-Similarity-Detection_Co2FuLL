@@ -17,7 +17,10 @@ it, so this step adds nodes and edges; Co2FuLL itself is not modified.
                          constructors — unless a decoder is the only function
                          referencing it and touches at most a couple of
                          recovered strings (copy_secret in test_hidden).
-                         FLOSS stack strings go to their `function`.
+                         FLOSS stack strings go to their `function` if the
+                         function builds them from constants (dropped
+                         otherwise: OLLVM -fla dispatcher values, copied
+                         .rodata fragments; see stack_string_from_constants).
                          decoded_at (FLOSS decoded strings without a global
                          address) is a hint only, off by default
                          (use_hints): on test_ollvm its only effect was to
@@ -200,7 +203,11 @@ def attach_anchors(anchors: list, facts: dict, use_hints: bool = False,
             hints = f.get("hints", {})
             if a["source"] in ("floss_stack", "floss_tight"):
                 h = hints.get("function") or hints.get("program_counter") or {}
-                use(h.get("func"), "stack_string", h.get("ea"))
+                if a["source"] == "floss_stack" and \
+                        stack_string_from_constants(a["value"], f.get("stack_stores")) is False:
+                    drop = "stack_bytes_not_constants"
+                else:
+                    use(h.get("func"), "stack_string", h.get("ea"))
             elif a["source"] == "floss_decoded" and use_hints:
                 h = hints.get("decoded_at") or {}
                 if h.get("func") in decoders:
@@ -211,6 +218,47 @@ def attach_anchors(anchors: list, facts: dict, use_hints: bool = False,
             drop = "unattached"
         out.append({"anchor": a, "users": users, "excluded": excluded, "drop": drop})
     return out
+
+
+def stack_string_from_constants(value: str, stores) -> bool | None:
+    """Did the function build this FLOSS stack string from constants?
+
+    A C string built on the stack (char-by-char, or movabs reg, imm + mov
+    [rbp-k], reg) is: written by constant stores, starts where a store starts,
+    every byte at consecutive frame offsets, and followed by a stored NUL. Each
+    slot of the buffer is written with one value.
+    What FLOSS also reports as "stack strings" on BinKit (RQ5/RQ6, 0 of 7811
+    pass):
+      - OLLVM -fla dispatcher: spilled `state - case` values (computed: in no
+        constant, "fG5JZm=Ay") and the state constants themselves (printable
+        dwords, "jCvV"), stored to a state slot with many values or to slots
+        not followed by a NUL;
+      - fragments of .rodata strings copied into a buffer ("tFILPHABETS");
+      - random 64-bit constants ("B7YG" inside 0xbd9626ca47593742).
+    Tries latin-1 and UTF-16LE bytes. True / False, or None when there are no
+    facts (not x86, no function): then nothing is decided."""
+    if stores is None:
+        return None
+    if not value:
+        return None
+    per_slot = defaultdict(set)
+    for base, disp, size, v in stores:
+        per_slot[(base, disp, size)].add(v)
+    at = defaultdict(set)                       # (base, offset) -> bytes stored there
+    starts = set()
+    for base, disp, size, v in stores:
+        if len(per_slot[(base, disp, size)]) > 1:   # a variable, not a buffer
+            continue
+        starts.add((base, disp))
+        for k in range(size):
+            at[(base, disp + k)].add((v >> (8 * k)) & 0xFF)
+    for enc in ("latin-1", "utf-16le"):
+        data = value.encode(enc, "replace")
+        for base, off in starts:
+            if all(data[i] in at.get((base, off + i), ()) for i in range(len(data))) \
+                    and 0 in at.get((base, off + len(data)), ()):
+                return True
+    return False
 
 
 # =============================================================================== 3. augment
