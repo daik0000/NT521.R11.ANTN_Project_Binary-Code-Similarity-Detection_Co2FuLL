@@ -8,6 +8,7 @@ Markers:
   qiling  — emulation (≈5–30 s each)
   ghidra  — Ghidra headless (≈15 s per test binary, mostly JVM start-up)
   slow    — FLOSS / full pipeline
+  ida     — IDA Pro headless (IDA_PATH=/path/to/idat), ≈5 s per database
 Run fast tests only:  pytest -m "not ghidra and not slow"
 """
 from __future__ import annotations
@@ -37,7 +38,7 @@ FLATTENED_FUNCS = {"greet", "classify", "duplicate_message"}
 
 
 def pytest_configure(config):
-    for m in ("qiling", "ghidra", "slow"):
+    for m in ("qiling", "ghidra", "slow", "ida"):
         config.addinivalue_line("markers", f"{m}: see tests/conftest.py")
 
 
@@ -81,3 +82,12 @@ def upx_bin() -> str:
 @pytest.fixture(scope="session")
 def work_dir(tmp_path_factory) -> Path:
     return tmp_path_factory.mktemp("stage0")
+
+
+@pytest.fixture(scope="session")
+def ida_path() -> str:
+    from augment_dg import ida_bin
+    ida = ida_bin()
+    if not ida or not Path(ida).exists():
+        pytest.skip("IDA not found — export IDA_PATH=/path/to/idat")
+    return ida

@@ -227,18 +227,29 @@ def test_run_with_status(raises, exits, sleep_s, status):
 
 
 MSG = "secret message decoded"                    # 22 chars; tcache keeps MSG[16:] = "ecoded"
+CHUNK = 0x4092E0                                  # malloc'd data (16-aligned), as in a real run
+TAIL = CHUNK + 16                                 # where MSG[16:] stays after free()
 
 
-@pytest.mark.parametrize("frag", ["ecoded", "&ecoded", "Oecoded", "!=ecoded",
-                                  "\x7f" "ABCDEFGHIJKLMNOecoded"[1:]])   # up to 16 junk bytes
+@pytest.mark.parametrize("frag", ["ecoded", "&ecoded", "Oecoded", "!=ecoded", "U\"M)Q;@Oecoded"])
 def test_buffer_leftover_tcache_marked(frag):
-    """free() overwrote the first 16 bytes (next + random tcache_key) of MSG."""
-    got = buffer_leftover(frag, {MSG, frag})
+    """free() overwrote next + random tcache_key (seen: up to 8 printable key bytes)."""
+    addr = TAIL - (len(frag) - len("ecoded"))
+    got = buffer_leftover(frag, {MSG, frag}, addr=addr)
     assert got == {"reason": "tcache_tail", "of": MSG}, got
 
 
+def _keep(s, others, addr):
+    got = buffer_leftover(s, others | {s}, addr=addr)
+    return got is None or got["reason"] != "tcache_tail"
+
+
+MOD_A = "Error: module A failed to open file"
+MOD_B = "Error: module B failed to open file"
+
+
 @pytest.mark.parametrize("s,others", [
-    # share an ending with a longer string, but not cut at the 16-byte chunk header
+    # share an ending with a longer string, not a tcache cut
     ("my.conf", {"/etc/app.conf"}),
     ("GetValue", {"SetDefaultValue"}),
     ("mypassword", {"Enter password"}),
@@ -247,12 +258,37 @@ def test_buffer_leftover_tcache_marked(frag):
     ("value=42", {MSG}),
     (MSG, {MSG}),
     ("hello", set()),
-    # more than 16 junk bytes in front of MSG[16:] is not a tcache leftover
-    ("0123456789abcdefXecoded", {MSG}),
+    # messages that differ in a few leading characters: neither is junk of the other
+    (MOD_A, {MOD_B}),
+    (MOD_B, {MOD_A}),
+    ("/home/user/data/input.txt", {"/var/cache/data0/input.txt"}),
+    ("/tmp/config.json", {"/usr/local/share/config.json"}),
+    # more than 8 junk bytes in front of MSG[16:] cannot come from the key
+    ("0123456789Xecoded", {MSG}),
 ])
-def test_buffer_leftover_keeps_real_strings(s, others):
-    got = buffer_leftover(s, others | {s})
-    assert got is None or got["reason"] != "tcache_tail", got
+@pytest.mark.parametrize("addr", [CHUNK, CHUNK + 0x40, CHUNK + 4, CHUNK + 8])
+def test_buffer_leftover_keeps_real_strings(s, others, addr):
+    """At malloc-aligned addresses (where a heap string returned by malloc lives)
+    and a few others. Known limit: see test_buffer_leftover_rules_are_both_needed."""
+    assert _keep(s, others, addr)
+
+
+def test_buffer_leftover_rules_are_both_needed():
+    # "/tmp" (4 chars) fits in the key, so only alignment separates it: at a
+    # malloc-aligned address the implied chunk start (addr + 4 - 16) is not aligned
+    s, orig = "/tmp/config.json", "/usr/local/share/config.json"
+    assert _keep(s, {orig}, CHUNK)
+    # KNOWN LIMIT: at addr = 12 mod 16 (e.g. inside a struct or a stdio buffer;
+    # "value=42" sat at 0x4072fc in a real run) it looks exactly like a cut
+    assert not _keep(s, {orig}, CHUNK + 12)
+    assert not _keep(s, {orig}, 0x4072FC)
+    # MOD_A vs MOD_B: 16 differing leading chars > 8 junk bytes, at any alignment
+    for addr in range(CHUNK, CHUNK + 16):
+        assert _keep(MOD_A, {MOD_B}, addr)
+    # misaligned cut of a real fragment is not tcache
+    assert _keep("&ecoded", {MSG}, TAIL - 1 + 3)
+    # no address -> never tcache_tail
+    assert _keep("ecoded", {MSG}, None)
 
 
 def test_tcache_header_junk_marked_by_address():
@@ -274,12 +310,14 @@ def test_tcache_header_junk_marked_by_address():
 
 def test_buffer_leftover_weak_tail_is_only_a_hint():
     # proper suffix at another offset: marked as weak, never as tcache_tail
-    assert buffer_leftover("password", {"Enter password"}) == \
+    assert buffer_leftover("password", {"Enter password"}, addr=CHUNK) == \
         {"reason": "tail_of", "of": "Enter password"}
-    assert buffer_leftover("ecoded", {MSG}, ptr_size=4) == {"reason": "tail_of", "of": MSG}
+    assert buffer_leftover("ecoded", {MSG}, ptr_size=4, addr=TAIL) == \
+        {"reason": "tail_of", "of": MSG}
     # 32-bit: the header is 8 bytes -> MSG[8:] = "essage decoded"
-    assert buffer_leftover("essage decoded", {MSG}, ptr_size=4)["reason"] == "tcache_tail"
-    assert buffer_leftover("sage decoded", {MSG}, ptr_size=4)["reason"] == "tail_of"
+    assert buffer_leftover("essage decoded", {MSG}, ptr_size=4, addr=CHUNK + 8)["reason"] \
+        == "tcache_tail"
+    assert buffer_leftover("sage decoded", {MSG}, ptr_size=4, addr=CHUNK + 8)["reason"] == "tail_of"
 
 
 @pytest.mark.qiling
@@ -339,4 +377,8 @@ def test_recover_strings_merged(rootfs):
     assert set(HIDDEN_STRINGS) <= set(merged)
     assert details["floss_status"] in ("ok", "missing")
     assert details["dynamic_status"] == "ok"
-    assert {r["value"] for r in details["records"]} == set(merged)
+    # the flat list = every record except strong freed-buffer leftovers
+    strong = {r["value"] for r in details["records"]
+              if (r.get("suspect_leftover") or {}).get("reason") in ("tcache_tail", "tcache_header")}
+    assert set(merged) == {r["value"] for r in details["records"]} - strong
+    assert not any(s.endswith("ecoded") and s != MSG for s in merged), merged

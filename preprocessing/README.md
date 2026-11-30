@@ -9,13 +9,16 @@ recover_imports.py   0.2b FLOSS + Qiling run-time string scan, dlsym/GetProcAddr
 cff_unflatten.py     0.2c pre-pass: gỡ OLLVM control-flow flattening, tìm biến opaque của BCF
 deobfuscate_cfg.py   0.2c Ghidra headless wrapper
 run_pipeline.py      entry point (CLI)
-inject_context.py    §6.1 merge imports/strings vào features của Co2FuLL
+augment_dg.py        §6.1 (mốc 2) thêm import/string khôi phục được vào đồ thị .dg của Co2FuLL
+evaluate_context.py  context Co2FuLL trước/sau so với bản clean cùng mã nguồn (recall, nhiễu)
+inject_context.py    (cũ, không còn dùng) merge danh sách phẳng vào một dict features
 inject_pseudocode.py §6.2 ưu tiên pseudocode đã deobfuscate cho LLM
 evaluate.py          tự điền bảng tiêu chí §8.3
 config.py            đường dẫn Ghidra/rootfs, ngưỡng detection
 ghidra_scripts/deobfuscate_headless.py   Jython: BCF read-only, label import, export pseudocode
 qiling_scripts/dump_unpacked.py          OEP detection + dump
 qiling_scripts/hook_imports.py           hook dlopen/dlsym, LoadLibrary/GetProcAddress
+ida_scripts/anchor_facts.py              IDAPython: xref/fixup/tên cho từng anchor (cho augment_dg.py)
 tests/                                   pytest + mẫu C + script build mẫu OLLVM
 ```
 
@@ -114,12 +117,64 @@ khỏi anchors: `null`, hoặc `{"reason", "of": <chuỗi gốc>}`.
 
 | `reason` | Điều kiện | Trong `recovered_strings.json` |
 |---|---|---|
-| `tcache_tail` | đúng bằng `≤16 byte rác + orig[16:]`: `free()` ghi đè 2 con trỏ đầu chunk (next + `tcache_key` ngẫu nhiên), mỗi con trỏ 8 byte trên 64-bit, 4 byte trên 32-bit | bỏ ra |
+| `tcache_tail` | `free()` ghi đè 2 word đầu chunk (`next`, rồi `tcache_key` ngẫu nhiên; 8 byte/word trên 64-bit). Cần **cả ba**: chuỗi = `rác + orig[16:]`; rác **≤ 8 byte**, vì `next` là con trỏ có byte cao bằng 0 nên chuỗi in được chỉ có thể bắt đầu trong key; và đầu chunk suy ra (`addr + len(rác) − 16`) **căn lề 16 byte** như kết quả của `malloc` | bỏ ra |
 | `tcache_header` | nằm trọn trong 16 byte header của một chunk `tcache_tail` (byte của key tình cờ in được) | bỏ ra |
 | `tail_of` | chỉ là đuôi của một chuỗi dài hơn, ở vị trí bất kỳ. Thường là chuỗi thật (`password` / `Enter password`) | **giữ** |
 
+Giới hạn còn lại: một chuỗi thật nằm ở địa chỉ ≡ 12 (mod 16), tức không phải đầu một vùng `malloc` (bên trong struct,
+bộ đệm stdio), mà lại có đuôi trùng `orig[16:]` của chuỗi khác và ≤ 8 ký tự khác ở đầu
+(`/tmp/config.json` / `/usr/local/share/config.json`), vẫn bị coi là `tcache_tail`. Có test ghi lại trường hợp này.
+Adapter (dưới đây) không loại anchor chỉ vì nhãn này.
+
+Giá trị anchor giữ **nguyên văn**, kể cả `\n` cuối (`"sum=%d, product=%d\n"`), như IDA và bản clean.
+`recovered_strings.json` vẫn cắt `\r\n` ở hai đầu như trước.
+
 Mọi địa chỉ là VA link-time (đã trừ load base của PIE, và base riêng của FLOSS/vivisect), khớp với IDA/Ghidra.
 Các bản ghi **chưa gộp** giữa các nguồn: cùng một chuỗi có thể xuất hiện một lần từ FLOSS và một lần từ Qiling.
+
+## Đưa vào Co2FuLL: `augment_dg.py`
+
+Co2FuLL (`core/context.py`) chỉ thấy một anchor khi nó là **node** trong `.dg`, có cạnh **từ hàm dùng nó**.
+Adapter đọc `recovered_anchors.json` (không dùng `recovered_strings.json`) và chạy IDA trên **chính database đã
+xuất `.dg`**, nên địa chỉ hàm khớp với đồ thị. Co2FuLL không bị sửa.
+
+```bash
+export IDA_PATH=/path/to/idat            # IDA 9: idat (bản 7.x: idat64)
+# .dg như pipeline gốc: IDA_scripts/cli_idbs.py rồi IDA_scripts/IDA_DG/cli_DG.py
+python run_pipeline.py X.elf --force --skip-ghidra --output-dir out
+python augment_dg.py --dg X.dg --idb X.i64 --anchors out/X/recovered_anchors.json \
+                     --out X.recovered.dg --report X.recovered.json
+```
+
+| Bước | Quy tắc |
+|---|---|
+| Import → hàm | hàm **đọc** ô con trỏ (xref tĩnh của IDA, gồm cả nhánh chưa chạy tới: A2) + call site lúc chạy. Hàm chỉ **ghi** ô (resolver) bị loại |
+| String có địa chỉ → hàm | hàm tham chiếu biến (so theo **khoảng** `[item_head, data_addr+size]`), trừ hàm chỉ ghi và **hàm giải mã** (B5): `decoding_routine` của FLOSS và hàm trong `.init_array`. Ngoại lệ: nếu hàm giải mã là hàm duy nhất tham chiếu và chỉ chạm ≤ 2 chuỗi khôi phục thì vẫn là hàm dùng (`copy_secret`) |
+| String không có địa chỉ | stack string của FLOSS → `function`. `decoded_at` chỉ là gợi ý, **tắt mặc định** (`--use-hints`): trên `test_ollvm` nó chỉ gắn rác FLOSS (`"\t3Ibe @"`) vào `main` |
+| Loại | không gắn được vào hàm nào (`value=42`, mảnh `ecoded`), con trỏ đã relocate (IDA có fixup: `UUUU` = `__dso_handle` trên PIE), chuỗi là tên API/thư viện đã khôi phục thành import (`memset`, `libc.so.6`). `suspect_leftover` **không** tự loại anchor |
+| Gộp | theo (kind, value); hợp các hàm dùng và nguồn |
+| Node | import → `type="func"`, `tags=["FUNC_THUNK","RECOVERED"]`, id = ô con trỏ. String → nếu IDA có node chuỗi mã hoá trong khoảng địa chỉ đó thì **thay `value`** (giữ `orig_value`), không thì node `type="str"` mới; tag `RECOVERED` |
+| Tuỳ chọn | `--drop-resolver-apis` (bỏ cạnh tới thunk `dlopen`/`dlsym`/…), `--drop-encrypted-api-names` (bỏ node chuỗi mã hoá của tên API, vd `')4*(34.<Z'` = `snprintf`). Cả hai sửa node/cạnh có sẵn nên tắt mặc định |
+
+`context.py` chỉ nhận API có trong `DBs/libc_functions.json`: `dlopen`/`dlsym` và API Windows không có trong đó
+nên không thành anchor; báo cáo của adapter liệt kê chúng ở `db_filter.ignored_by_context`.
+
+**Context trước/sau so với bản clean** (`python evaluate_context.py --run <obf> --clean <clean>`), cùng
+`test_subject.c`, `clang -O0`, ContextGener thật:
+
+| Mẫu | Khoảng cách | Recall trước → sau | Anchor thêm: đúng / nhiễu |
+|---|---|---|---|
+| `test_ollvm_sobf` (OLLVM + mã hoá chuỗi) | 1 | 0.60 → **1.00** (12 → 20 / 20) | 8 / **0** |
+| `test_ollvm_sobf` | mọi | 0.58 → **1.00** (18 → 31 / 31) | 13 / **0** |
+| `test_ollvm` (không giấu gì) | 1 | 1.00 → 1.00 | 0 / **0** |
+
+`test_hidden` không có bản clean; test kiểm tra theo mã nguồn: `main` nhận `puts`, `snprintf`, `free`,
+`"Hello, hidden world!"`, `"value=%d"`, còn `copy_secret` nhận `strlen`, `malloc`, `memset`, `strcpy`,
+`"secret message decoded"`, ở khoảng cách 1. Không thêm gì khác ở khoảng cách 1, và `decode`/`resolve`/`resolve_all`
+không nhận gì. Kiểm tra trên cả bản PIE và không PIE, có đối chiếu tên IDA tại từng địa chỉ (`p_<api>`, `enc_*`).
+
+Chưa làm: binary bị pack (`.dg` của Co2FuLL dựng từ file gốc, còn anchor có địa chỉ của `normalized.bin`),
+PE/Windows, và chưa chạy trên BinKit (cần cả binary lẫn `.i64` tương ứng với `.dg`).
 
 ## Cách deobfuscate hoạt động
 
@@ -218,7 +273,8 @@ của obfuscation.
 ```bash
 cd tests
 pytest -q -m "not ghidra and not slow"   # ~20 s: detect, unpack, recover, CFF (+ Qiling)
-pytest -q -m "ghidra or slow" -s         # ~6–8 min: FLOSS + Ghidra end-to-end, in bảng §8.3
+pytest -q -m "ghidra or slow" -s         # ~1 min trên 16 nhân: FLOSS + Ghidra end-to-end, in bảng §8.3
+IDA_PATH=/path/to/idat pytest -q -m ida  # ~30 s: IDA + IDA_DG.py + augment_dg + ContextGener (tự skip nếu không có IDA)
 ```
 
 `test_cff.py::test_opaque_globals_exclude_real_globals_binkit` là regression test cho lỗi BCF ở trên:

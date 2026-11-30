@@ -33,6 +33,14 @@ def test_cli_obfuscated_without_ghidra(tmp_path, rootfs):
     out = tmp_path / "test_hidden"
     imports = json.loads((out / "recovered_imports.json").read_text())
     assert set(imports.values()) == HIDDEN_APIS
+    # what the pipeline writes, not only what recover_strings_dynamic returns:
+    # strong freed-buffer leftovers stay in the anchors (marked) but not in the list
+    strings = json.loads((out / "recovered_strings.json").read_text())
+    anchors = json.loads((out / "recovered_anchors.json").read_text())["anchors"]
+    heap = [a for a in anchors if a["source"] == "dynamic_heap"]
+    assert any((a["suspect_leftover"] or {}).get("reason") == "tcache_tail" for a in heap), heap
+    assert not any(s.endswith("ecoded") and s != "secret message decoded" for s in strings)
+    assert "secret message decoded" in strings
 
 
 # ---------------------------------------------------------------- full evaluation
