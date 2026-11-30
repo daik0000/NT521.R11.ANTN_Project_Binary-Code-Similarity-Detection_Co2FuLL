@@ -1,7 +1,9 @@
-"""Design 6.1 — merge recovered imports / strings into Co2FuLL's feature dict.
+"""SUPERSEDED by augment_dg.py — kept only for the old evaluation tests.
 
-Co2FuLL itself is not modified: call `merge_recovered_data` on the features
-dict produced by the IDA scripts *before* the dependency graph is built.
+Design 6.1 first imagined a "features dict" with flat `imports`/`strings`
+lists; Co2FuLL has no such dict: its context comes from the dependency graph
+(.dg), where an anchor counts only as a node with an edge from the function
+that uses it. augment_dg.py does that from recovered_anchors.json.
 """
 from __future__ import annotations
 
