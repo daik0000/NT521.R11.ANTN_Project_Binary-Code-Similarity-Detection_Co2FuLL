@@ -2,7 +2,7 @@
  "input": "A/sub/binutils-2.30_clang-obfus-sub_x86_64_O0_nm.elf.strip",
  "arch": "x86_64",
  "os_type": "linux",
- "rootfs": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_glibc236",
+ "rootfs": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host",
  "forced": true,
  "detection": {
   "path": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/Data_RQ5_RQ6/A/sub/binutils-2.30_clang-obfus-sub_x86_64_O0_nm.elf.strip",
@@ -256,16 +256,77 @@
   "code_scan_supported": true
  },
  "strings": {
-  "count": 0,
+  "count": 24,
   "floss": 0,
-  "dynamic": 0,
-  "dynamic_error": null
+  "floss_status": "missing",
+  "floss_error": "'floss' not on PATH",
+  "floss_elapsed_s": 0.0,
+  "floss_types": [
+   "stack",
+   "tight",
+   "decoded"
+  ],
+  "floss_by_type": {
+   "stack": 0,
+   "tight": 0,
+   "decoded": 0
+  },
+  "floss_cache": null,
+  "dynamic": 8,
+  "dynamic_status": "ok",
+  "dynamic_elapsed_s": 0.91,
+  "dynamic_error": null,
+  "call_args": {
+   "enabled": true,
+   "call_sites_hooked": 5315,
+   "api_calls_seen": 94,
+   "records": 41,
+   "generated": 2
+  },
+  "runs": [
+   {
+    "run": 0,
+    "argv": [],
+    "stdin_bytes": 0,
+    "status": "ok",
+    "error": null,
+    "elapsed_s": 0.91,
+    "wall_s": 4.28,
+    "strings": 8,
+    "records": 50,
+    "call_targets": 0
+   }
+  ],
+  "image_diff": {
+   "enabled": true,
+   "snapshot": true,
+   "snapshot_bytes": 40960,
+   "changed_strings": 0,
+   "static_duplicates": 0,
+   "code_duplicates": 0,
+   "pointer_bytes": 0
+  }
  },
  "imports": {
   "count": 0,
   "apis": [],
   "libraries": [],
-  "error": null
+  "status": "ok",
+  "error": null,
+  "call_targets": []
+ },
+ "anchors": {
+  "records": 49,
+  "import": {
+   "distinct": 0,
+   "with_data_addr": 0,
+   "with_used_at": 0
+  },
+  "str": {
+   "distinct": 24,
+   "with_data_addr": 0,
+   "with_used_at": 20
+  }
  },
  "deobfuscation": {
   "unflatten": {
@@ -279,5 +340,5 @@
   "decompiler": "none (pseudocode: IDA, done by the team)"
  },
  "status": "normalized",
- "elapsed_s": 626.2
+ "elapsed_s": 31.6
 }

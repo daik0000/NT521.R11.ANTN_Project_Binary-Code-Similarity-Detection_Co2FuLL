@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "binary": "/tmp/rq56_64p2fr45/binutils-2.30_clang-obfus-all_x86_64_O0_elfedit.elf/normalized.bin",
+  "load_base": "0x0",
+  "anchors": [
+    {
+      "kind": "str",
+      "value": "Mtils.mo",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x6250ef",
+      "suspect_leftover": null,
+      "runs": [
+        0
+      ]
+    }
+  ]
+}

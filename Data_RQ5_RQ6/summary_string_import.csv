@@ -1,0 +1,11 @@
+set,variant,binary,detected_without_force,signals,unpack,recovered_apis,recovered_strings,strings_runtime_only,flattened_funcs,flattened_fully_patched,cff_patches,opaque_globals,opaque_loads_patched,seconds,status
+C,string_import,a2ps-4.14_clang-obfus-strimp_x86_64_O0_a2ps.elf.strip,False,,none,1,30,27,0,0,0,0,0,8.7,skipped (done)
+C,string_import,a2ps-4.14_clang-obfus-strimp_x86_64_O0_fixnt.elf.strip,True,low_strings,none,1,29,29,0,0,0,0,0,1.0,skipped (done)
+C,string_import,binutils-2.30_clang-obfus-strimp_x86_64_O0_addr2line.elf.strip,False,,none,1,12,11,0,0,0,0,0,25.8,skipped (done)
+C,string_import,binutils-2.30_clang-obfus-strimp_x86_64_O0_ar.elf.strip,False,,none,1,9,6,0,0,0,0,0,26.5,skipped (done)
+C,string_import,binutils-2.30_clang-obfus-strimp_x86_64_O0_as.elf.strip,False,,none,1,73,66,0,0,0,0,0,41.8,skipped (done)
+C,string_import,binutils-2.30_clang-obfus-strimp_x86_64_O0_c++filt.elf.strip,False,,none,1,14,12,0,0,0,0,0,26.0,skipped (done)
+C,string_import,binutils-2.30_clang-obfus-strimp_x86_64_O0_elfedit.elf.strip,False,,none,1,18,18,0,0,0,0,0,1.2,skipped (done)
+C,string_import,binutils-2.30_clang-obfus-strimp_x86_64_O0_gprof.elf.strip,False,,none,1,16,13,0,0,0,0,0,27.2,skipped (done)
+C,string_import,binutils-2.30_clang-obfus-strimp_x86_64_O0_nm.elf.strip,False,,none,1,36,19,0,0,0,0,0,27.1,skipped (done)
+C,string_import,binutils-2.30_clang-obfus-strimp_x86_64_O0_objcopy.elf.strip,False,,none,1,65,62,0,0,0,0,0,36.7,skipped (done)

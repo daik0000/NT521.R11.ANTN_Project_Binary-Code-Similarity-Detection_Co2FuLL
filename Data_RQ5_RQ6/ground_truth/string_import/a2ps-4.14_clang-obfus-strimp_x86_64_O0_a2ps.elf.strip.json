@@ -1,0 +1,3998 @@
+{
+ "0x4620": {
+  "name": "deregister_tm_clones",
+  "size": 0
+ },
+ "0x4650": {
+  "name": "register_tm_clones",
+  "size": 0
+ },
+ "0x4690": {
+  "name": "__do_global_dtors_aux",
+  "size": 0
+ },
+ "0x46e0": {
+  "name": "frame_dummy",
+  "size": 0
+ },
+ "0x72a0": {
+  "name": "usage",
+  "size": 668
+ },
+ "0x7540": {
+  "name": "exit_handler",
+  "size": 56
+ },
+ "0x7580": {
+  "name": "signal_handler",
+  "size": 57
+ },
+ "0x75c0": {
+  "name": "handle_a2ps_option",
+  "size": 728
+ },
+ "0x78a0": {
+  "name": "spy_user",
+  "size": 727
+ },
+ "0x7b80": {
+  "name": "list_options",
+  "size": 2960
+ },
+ "0x8710": {
+  "name": "list_features",
+  "size": 250
+ },
+ "0x88c0": {
+  "name": "get_highlight_level",
+  "size": 89
+ },
+ "0x8860": {
+  "name": "highlight_level_to_string",
+  "size": 92
+ },
+ "0x8990": {
+  "name": "plain_getc",
+  "size": 1475
+ },
+ "0x9870": {
+  "name": "token_new",
+  "size": 100
+ },
+ "0x98e0": {
+  "name": "rhs_plain_new",
+  "size": 27
+ },
+ "0x9900": {
+  "name": "ssh_get_token",
+  "size": 783
+ },
+ "0x9c10": {
+  "name": "match_operator",
+  "size": 563
+ },
+ "0x9e50": {
+  "name": "match_sequence",
+  "size": 671
+ },
+ "0xa0f0": {
+  "name": "match_keyword",
+  "size": 623
+ },
+ "0xa360": {
+  "name": "match_word",
+  "size": 209
+ },
+ "0xa600": {
+  "name": "faced_string_self_print",
+  "size": 101
+ },
+ "0xa7f0": {
+  "name": "rule_new_internal_regexp",
+  "size": 249
+ },
+ "0xa8f0": {
+  "name": "rule_new_internal_word",
+  "size": 75
+ },
+ "0xaaf0": {
+  "name": "rule_self_print",
+  "size": 102
+ },
+ "0xab60": {
+  "name": "rule_cmp",
+  "size": 41
+ },
+ "0xabe0": {
+  "name": "free_rule",
+  "size": 108
+ },
+ "0xcd80": {
+  "name": "faced_string_free",
+  "size": 51
+ },
+ "0xacf0": {
+  "name": "rules_set_no_faces",
+  "size": 83
+ },
+ "0xaec0": {
+  "name": "rule_set_no_face",
+  "size": 39
+ },
+ "0xadb0": {
+  "name": "words_erase",
+  "size": 52
+ },
+ "0xaef0": {
+  "name": "words_finalize",
+  "size": 208
+ },
+ "0xcdc0": {
+  "name": "rhs_set_no_face",
+  "size": 181
+ },
+ "0xb130": {
+  "name": "new_C_exceptions",
+  "size": 349
+ },
+ "0xb310": {
+  "name": "words_self_print",
+  "size": 84
+ },
+ "0xb490": {
+  "name": "ancestors_new",
+  "size": 43
+ },
+ "0xb6d0": {
+  "name": "ancestors_finalize",
+  "size": 497
+ },
+ "0xbac0": {
+  "name": "style_sheet_check",
+  "size": 58
+ },
+ "0xbb00": {
+  "name": "alphabet_self_print",
+  "size": 137
+ },
+ "0xce80": {
+  "name": "check_doubles",
+  "size": 137
+ },
+ "0xcf10": {
+  "name": "check_sensitivity",
+  "size": 217
+ },
+ "0xbcb0": {
+  "name": "sheet_name_cmp",
+  "size": 61
+ },
+ "0xbe10": {
+  "name": "style_sheet_print_signature",
+  "size": 383
+ },
+ "0xcae0": {
+  "name": "style_sheet_mixed_new",
+  "size": 453
+ },
+ "0xccb0": {
+  "name": "require_style_sheet",
+  "size": 200
+ },
+ "0xc330": {
+  "name": "style_sheets_versions",
+  "size": 163
+ },
+ "0xc3e0": {
+  "name": "style_sheet_html_print_signature",
+  "size": 558
+ },
+ "0xc750": {
+  "name": "style_sheet_texinfo_print_signature",
+  "size": 451
+ },
+ "0xc970": {
+  "name": "sheet_hash_1",
+  "size": 100
+ },
+ "0xc9e0": {
+  "name": "sheet_hash_2",
+  "size": 100
+ },
+ "0xca50": {
+  "name": "sheet_hash_cmp",
+  "size": 144
+ },
+ "0xd320": {
+  "name": "load_style_sheet",
+  "size": 396
+ },
+ "0xcff0": {
+  "name": "check_words_doubles",
+  "size": 77
+ },
+ "0xd0f0": {
+  "name": "check_words_lower_case",
+  "size": 77
+ },
+ "0xd140": {
+  "name": "check_sequences_lower_case",
+  "size": 126
+ },
+ "0xd040": {
+  "name": "check_rules_doubles",
+  "size": 170
+ },
+ "0xd1c0": {
+  "name": "check_rules_lower_case",
+  "size": 147
+ },
+ "0xd260": {
+  "name": "check_sequence_lower_case",
+  "size": 185
+ },
+ "0xd5c0": {
+  "name": "pattern_rule_self_print",
+  "size": 113
+ },
+ "0xd9f0": {
+  "name": "sheets_map_load_main",
+  "size": 140
+ },
+ "0xda80": {
+  "name": "file_verdict_on",
+  "size": 943
+ },
+ "0xe570": {
+  "name": "input_new",
+  "size": 958
+ },
+ "0xe930": {
+  "name": "string_to_style_kind",
+  "size": 154
+ },
+ "0xe9d0": {
+  "name": "msg_file_pages_printed",
+  "size": 522
+ },
+ "0xebe0": {
+  "name": "input_end",
+  "size": 95
+ },
+ "0xed30": {
+  "name": "delegate_hash_1",
+  "size": 101
+ },
+ "0xeda0": {
+  "name": "delegate_hash_2",
+  "size": 101
+ },
+ "0xee10": {
+  "name": "delegate_hash_cmp",
+  "size": 146
+ },
+ "0xeee0": {
+  "name": "delegate_free",
+  "size": 65
+ },
+ "0xfa10": {
+  "name": "delegate_hash_qcmp",
+  "size": 150
+ },
+ "0xfab0": {
+  "name": "dump_contract",
+  "size": 147
+ },
+ "0xfbd0": {
+  "name": "delegate_name_len",
+  "size": 30
+ },
+ "0xfbf0": {
+  "name": "delegate_name_fputs",
+  "size": 38
+ },
+ "0x107d0": {
+  "name": "re_match_2_internal",
+  "size": 16268
+ },
+ "0x19aa0": {
+  "name": "group_match_null_string_p",
+  "size": 549
+ },
+ "0x19cd0": {
+  "name": "bcmp_translate",
+  "size": 129
+ },
+ "0x148a0": {
+  "name": "regex_compile",
+  "size": 19489
+ },
+ "0x1a060": {
+  "name": "at_begline_loc_p",
+  "size": 193
+ },
+ "0x1a130": {
+  "name": "at_endline_loc_p",
+  "size": 275
+ },
+ "0x1a250": {
+  "name": "store_op1",
+  "size": 59
+ },
+ "0x1a290": {
+  "name": "insert_op1",
+  "size": 111
+ },
+ "0x1a300": {
+  "name": "compile_range",
+  "size": 310
+ },
+ "0x1a440": {
+  "name": "insert_op2",
+  "size": 117
+ },
+ "0x1a4c0": {
+  "name": "store_op2",
+  "size": 96
+ },
+ "0x1a520": {
+  "name": "group_in_compile_stack",
+  "size": 81
+ },
+ "0x19d60": {
+  "name": "alt_match_null_string_p",
+  "size": 216
+ },
+ "0x19e40": {
+  "name": "common_op_match_null_string_p",
+  "size": 541
+ },
+ "0x1a6a0": {
+  "name": "buffer_internal_set",
+  "size": 227
+ },
+ "0x1ac40": {
+  "name": "buffer_string_get_line",
+  "size": 942
+ },
+ "0x1aff0": {
+  "name": "buffer_stream_get_line",
+  "size": 596
+ },
+ "0x1de70": {
+  "name": "yy_symbol_print",
+  "size": 133
+ },
+ "0x1df00": {
+  "name": "yy_reduce_print",
+  "size": 248
+ },
+ "0x1e000": {
+  "name": "yy_stack_print",
+  "size": 125
+ },
+ "0x1e080": {
+  "name": "yysyntax_error",
+  "size": 1151
+ },
+ "0x1e540": {
+  "name": "yydestruct",
+  "size": 132
+ },
+ "0x1e700": {
+  "name": "yy_symbol_value_print",
+  "size": 73
+ },
+ "0x1e820": {
+  "name": "yytnamerr",
+  "size": 266
+ },
+ "0x1e930": {
+  "name": "yystpcpy",
+  "size": 82
+ },
+ "0x1e750": {
+  "name": "yyprint",
+  "size": 207
+ },
+ "0x21740": {
+  "name": "sshensure_buffer_stack",
+  "size": 222
+ },
+ "0x218b0": {
+  "name": "ssh_load_buffer_state",
+  "size": 112
+ },
+ "0x21920": {
+  "name": "yy_get_previous_state",
+  "size": 286
+ },
+ "0x21a40": {
+  "name": "yy_try_NUL_trans",
+  "size": 233
+ },
+ "0x21b30": {
+  "name": "yy_get_next_buffer",
+  "size": 1312
+ },
+ "0x22110": {
+  "name": "yy_fatal_error",
+  "size": 50
+ },
+ "0x22150": {
+  "name": "ssh_init_buffer",
+  "size": 220
+ },
+ "0x22a10": {
+  "name": "yy_init_globals",
+  "size": 104
+ },
+ "0x231a0": {
+  "name": "psensure_buffer_stack",
+  "size": 222
+ },
+ "0x23310": {
+  "name": "ps_load_buffer_state",
+  "size": 112
+ },
+ "0x23380": {
+  "name": "yy_get_previous_state",
+  "size": 310
+ },
+ "0x234c0": {
+  "name": "yy_try_NUL_trans",
+  "size": 227
+ },
+ "0x235b0": {
+  "name": "yy_get_next_buffer",
+  "size": 1312
+ },
+ "0x23b90": {
+  "name": "yy_fatal_error",
+  "size": 50
+ },
+ "0x23bd0": {
+  "name": "ps_init_buffer",
+  "size": 220
+ },
+ "0x24490": {
+  "name": "yy_init_globals",
+  "size": 94
+ },
+ "0x25850": {
+  "name": "smapensure_buffer_stack",
+  "size": 222
+ },
+ "0x259c0": {
+  "name": "smap_load_buffer_state",
+  "size": 112
+ },
+ "0x25a30": {
+  "name": "yy_include_push",
+  "size": 288
+ },
+ "0x25b50": {
+  "name": "yy_include_pop",
+  "size": 198
+ },
+ "0x25c20": {
+  "name": "obstack_octal_grow",
+  "size": 159
+ },
+ "0x25cc0": {
+  "name": "obstack_hexa_grow",
+  "size": 273
+ },
+ "0x25de0": {
+  "name": "yy_get_previous_state",
+  "size": 283
+ },
+ "0x25f00": {
+  "name": "yy_try_NUL_trans",
+  "size": 227
+ },
+ "0x25ff0": {
+  "name": "yy_get_next_buffer",
+  "size": 1312
+ },
+ "0x265d0": {
+  "name": "yy_fatal_error",
+  "size": 50
+ },
+ "0x26610": {
+  "name": "smap_init_buffer",
+  "size": 220
+ },
+ "0x26ed0": {
+  "name": "yy_init_globals",
+  "size": 104
+ },
+ "0x270f0": {
+  "name": "yy_open",
+  "size": 63
+ },
+ "0x27130": {
+  "name": "yy_close",
+  "size": 30
+ },
+ "0x27210": {
+  "name": "load_encodings_map",
+  "size": 42
+ },
+ "0x275b0": {
+  "name": "encoding_print_signature",
+  "size": 179
+ },
+ "0x27670": {
+  "name": "font_table_self_print",
+  "size": 123
+ },
+ "0x276f0": {
+  "name": "wx_self_print",
+  "size": 267
+ },
+ "0x289e0": {
+  "name": "font_entry_hash_qcmp",
+  "size": 150
+ },
+ "0x28a80": {
+  "name": "font_entry_self_print",
+  "size": 120
+ },
+ "0x278c0": {
+  "name": "encoding_hash_1",
+  "size": 100
+ },
+ "0x27930": {
+  "name": "encoding_hash_2",
+  "size": 100
+ },
+ "0x279a0": {
+  "name": "encoding_hash_cmp",
+  "size": 144
+ },
+ "0x27a60": {
+  "name": "encoding_free",
+  "size": 299
+ },
+ "0x28b00": {
+  "name": "font_table_free",
+  "size": 43
+ },
+ "0x27cf0": {
+  "name": "encodings_map_resolve_alias",
+  "size": 35
+ },
+ "0x27d20": {
+  "name": "encoding_get",
+  "size": 200
+ },
+ "0x28b60": {
+  "name": "encoding_add",
+  "size": 131
+ },
+ "0x27e70": {
+  "name": "encoding_hash_qcmp",
+  "size": 150
+ },
+ "0x27f10": {
+  "name": "dump_encoding_setup",
+  "size": 415
+ },
+ "0x28880": {
+  "name": "da_encoding_name_cmp",
+  "size": 73
+ },
+ "0x28980": {
+  "name": "encoding_texinfo_print_signature",
+  "size": 95
+ },
+ "0x28b30": {
+  "name": "font_entry_free",
+  "size": 39
+ },
+ "0x28bf0": {
+  "name": "encoding_new",
+  "size": 293
+ },
+ "0x28d20": {
+  "name": "encoding_setup",
+  "size": 183
+ },
+ "0x28de0": {
+  "name": "font_table_new",
+  "size": 67
+ },
+ "0x28e30": {
+  "name": "wx_new",
+  "size": 74
+ },
+ "0x28ff0": {
+  "name": "load_encoding_description_file",
+  "size": 2294
+ },
+ "0x298f0": {
+  "name": "encoding_output_ps_vector",
+  "size": 240
+ },
+ "0x28e80": {
+  "name": "font_entry_hash_1",
+  "size": 100
+ },
+ "0x28ef0": {
+  "name": "font_entry_hash_2",
+  "size": 100
+ },
+ "0x28f60": {
+  "name": "font_entry_hash_cmp",
+  "size": 144
+ },
+ "0x299e0": {
+  "name": "encoding_add_font_substitute",
+  "size": 47
+ },
+ "0x29b00": {
+  "name": "medium_hash_1",
+  "size": 126
+ },
+ "0x29b80": {
+  "name": "medium_hash_2",
+  "size": 100
+ },
+ "0x29bf0": {
+  "name": "medium_hash_cmp",
+  "size": 186
+ },
+ "0x29ce0": {
+  "name": "hash_free_medium",
+  "size": 39
+ },
+ "0x29fa0": {
+  "name": "medium_hash_qcmp",
+  "size": 192
+ },
+ "0x2a0e0": {
+  "name": "medium_name_len",
+  "size": 30
+ },
+ "0x2a100": {
+  "name": "medium_name_fputs",
+  "size": 38
+ },
+ "0x2a740": {
+  "name": "a2ps_job_register_user",
+  "size": 218
+ },
+ "0x2a820": {
+  "name": "tmpfiles_reset",
+  "size": 59
+ },
+ "0x2ac40": {
+  "name": "tmpfiles_free",
+  "size": 93
+ },
+ "0x2ad40": {
+  "name": "derivation_self_print",
+  "size": 272
+ },
+ "0x2b0c0": {
+  "name": "new_derivation",
+  "size": 44
+ },
+ "0x2bfa0": {
+  "name": "underivation",
+  "size": 169
+ },
+ "0x2c1e0": {
+  "name": "_strncpylc",
+  "size": 104
+ },
+ "0x2c3a0": {
+  "name": "_xfopen",
+  "size": 178
+ },
+ "0x2c4f0": {
+  "name": "_xpopen",
+  "size": 154
+ },
+ "0x2c620": {
+  "name": "_streams_copy",
+  "size": 145
+ },
+ "0x2c960": {
+  "name": "ps_internal_switch_encoding",
+  "size": 124
+ },
+ "0x2ca20": {
+  "name": "page_end",
+  "size": 871
+ },
+ "0x2e830": {
+  "name": "ps_push_encoding",
+  "size": 57
+ },
+ "0x2e870": {
+  "name": "output_marker",
+  "size": 807
+ },
+ "0x2d7f0": {
+  "name": "virtual_begin",
+  "size": 497
+ },
+ "0x2d9f0": {
+  "name": "end_of_line",
+  "size": 213
+ },
+ "0x2dad0": {
+  "name": "virtual_end",
+  "size": 681
+ },
+ "0x2dd80": {
+  "name": "fold_line",
+  "size": 247
+ },
+ "0x2de80": {
+  "name": "ps_escape_char",
+  "size": 1307
+ },
+ "0x2eba0": {
+  "name": "page_begin",
+  "size": 962
+ },
+ "0x2ef70": {
+  "name": "ps_pop_encoding",
+  "size": 38
+ },
+ "0x2e550": {
+  "name": "virtual_empty_output",
+  "size": 138
+ },
+ "0x2e5e0": {
+  "name": "sheet_flush",
+  "size": 82
+ },
+ "0x2e640": {
+  "name": "page_empty_output",
+  "size": 122
+ },
+ "0x2e790": {
+  "name": "check_binary_file",
+  "size": 156
+ },
+ "0x2f040": {
+  "name": "prologues_list_long_internal",
+  "size": 143
+ },
+ "0x30510": {
+  "name": "prologue_print_signature",
+  "size": 651
+ },
+ "0x2f820": {
+  "name": "output_prolog",
+  "size": 230
+ },
+ "0x2f910": {
+  "name": "output_document_setup",
+  "size": 2862
+ },
+ "0x307a0": {
+  "name": "dump_prolog_comments",
+  "size": 648
+ },
+ "0x30a30": {
+  "name": "dump_encodings",
+  "size": 42
+ },
+ "0x30480": {
+  "name": "end_document",
+  "size": 140
+ },
+ "0x30b10": {
+  "name": "_face_to_string",
+  "size": 121
+ },
+ "0x30fb0": {
+  "name": "hash",
+  "size": 39
+ },
+ "0x32010": {
+  "name": "printer_table_new",
+  "size": 67
+ },
+ "0x32060": {
+  "name": "printer_create",
+  "size": 65
+ },
+ "0x32ed0": {
+  "name": "printer_hash_1",
+  "size": 100
+ },
+ "0x32f40": {
+  "name": "printer_hash_2",
+  "size": 100
+ },
+ "0x32fb0": {
+  "name": "printer_hash_cmp",
+  "size": 144
+ },
+ "0x32170": {
+  "name": "printer_table_free",
+  "size": 43
+ },
+ "0x321a0": {
+  "name": "printer_free",
+  "size": 98
+ },
+ "0x32260": {
+  "name": "destination_to_string",
+  "size": 188
+ },
+ "0x323e0": {
+  "name": "a2ps_printers_ppdkey_get",
+  "size": 112
+ },
+ "0x33040": {
+  "name": "printer_table_find",
+  "size": 87
+ },
+ "0x32590": {
+  "name": "printer_set",
+  "size": 204
+ },
+ "0x32660": {
+  "name": "printer_table_add",
+  "size": 97
+ },
+ "0x330a0": {
+  "name": "printer_new",
+  "size": 49
+ },
+ "0x32990": {
+  "name": "printer_table_short_self_print",
+  "size": 129
+ },
+ "0x330e0": {
+  "name": "printer_hash_qcmp",
+  "size": 47
+ },
+ "0x33110": {
+  "name": "printer_key_len",
+  "size": 30
+ },
+ "0x33130": {
+  "name": "printer_key_fputs",
+  "size": 38
+ },
+ "0x32ab0": {
+  "name": "printer_self_print",
+  "size": 142
+ },
+ "0x32b40": {
+  "name": "printer_table_self_print",
+  "size": 49
+ },
+ "0x32dc0": {
+  "name": "a2ps_printers_command_get",
+  "size": 215
+ },
+ "0x33220": {
+  "name": "new_dict_entry_table",
+  "size": 68
+ },
+ "0x33a50": {
+  "name": "key_hash_1",
+  "size": 100
+ },
+ "0x33ac0": {
+  "name": "key_hash_2",
+  "size": 100
+ },
+ "0x33b30": {
+  "name": "key_hash_cmp",
+  "size": 144
+ },
+ "0x332f0": {
+  "name": "free_dict_entry_table",
+  "size": 43
+ },
+ "0x33bc0": {
+  "name": "free_dict_entry",
+  "size": 52
+ },
+ "0x336e0": {
+  "name": "dict_entry_add",
+  "size": 105
+ },
+ "0x33780": {
+  "name": "dict_entry_remove",
+  "size": 68
+ },
+ "0x33c00": {
+  "name": "dict_entry_get",
+  "size": 87
+ },
+ "0x33800": {
+  "name": "dict_entry_table_dump",
+  "size": 119
+ },
+ "0x33c60": {
+  "name": "dict_entry_print",
+  "size": 108
+ },
+ "0x34480": {
+  "name": "grow_user_string_obstack",
+  "size": 56397
+ },
+ "0x438b0": {
+  "name": "mv_key_hash_1",
+  "size": 100
+ },
+ "0x43920": {
+  "name": "mv_key_hash_2",
+  "size": 100
+ },
+ "0x43990": {
+  "name": "mv_key_hash_cmp",
+  "size": 144
+ },
+ "0x43a50": {
+  "name": "multivalued_entry_free",
+  "size": 52
+ },
+ "0x43ae0": {
+  "name": "multivalued_entry_get_sub_item",
+  "size": 81
+ },
+ "0x43f50": {
+  "name": "multivalued_entry_get_sub_table",
+  "size": 72
+ },
+ "0x43b80": {
+  "name": "multivalued_entry_add_couple",
+  "size": 93
+ },
+ "0x44100": {
+  "name": "multivalued_entry_get",
+  "size": 63
+ },
+ "0x44140": {
+  "name": "multivalued_entry_new",
+  "size": 71
+ },
+ "0x44190": {
+  "name": "multivalued_entry_add",
+  "size": 71
+ },
+ "0x43c70": {
+  "name": "multivalued_entry_dump",
+  "size": 177
+ },
+ "0x44030": {
+  "name": "needed_resource_get",
+  "size": 54
+ },
+ "0x44260": {
+  "name": "load_fonts_map",
+  "size": 42
+ },
+ "0x44980": {
+  "name": "afmensure_buffer_stack",
+  "size": 222
+ },
+ "0x44af0": {
+  "name": "afm_load_buffer_state",
+  "size": 112
+ },
+ "0x44b60": {
+  "name": "wx_entry_add",
+  "size": 164
+ },
+ "0x44c10": {
+  "name": "yy_get_previous_state",
+  "size": 283
+ },
+ "0x44d30": {
+  "name": "yy_try_NUL_trans",
+  "size": 227
+ },
+ "0x44e20": {
+  "name": "yy_get_next_buffer",
+  "size": 1312
+ },
+ "0x45400": {
+  "name": "yy_fatal_error",
+  "size": 50
+ },
+ "0x45440": {
+  "name": "afm_init_buffer",
+  "size": 220
+ },
+ "0x45d00": {
+  "name": "yy_init_globals",
+  "size": 104
+ },
+ "0x45df0": {
+  "name": "font_info_hash_1",
+  "size": 100
+ },
+ "0x45e60": {
+  "name": "font_info_hash_2",
+  "size": 100
+ },
+ "0x45ed0": {
+  "name": "font_info_hash_cmp",
+  "size": 144
+ },
+ "0x45f90": {
+  "name": "hash_free_font_info",
+  "size": 52
+ },
+ "0x46870": {
+  "name": "wx_entry_table_free",
+  "size": 43
+ },
+ "0x46030": {
+  "name": "font_info_new",
+  "size": 71
+ },
+ "0x46080": {
+  "name": "font_info_finalize",
+  "size": 192
+ },
+ "0x468d0": {
+  "name": "wx_entry_table_new",
+  "size": 67
+ },
+ "0x46450": {
+  "name": "fonts_map_resolve_alias",
+  "size": 68
+ },
+ "0x462b0": {
+  "name": "font_info_get",
+  "size": 146
+ },
+ "0x46350": {
+  "name": "wx_entry_get_wx",
+  "size": 118
+ },
+ "0x463d0": {
+  "name": "wx_entry_get_in_index_order",
+  "size": 38
+ },
+ "0x46a90": {
+  "name": "wx_entry_hash_index_qcmp",
+  "size": 34
+ },
+ "0x46810": {
+  "name": "internal_font_file_dump",
+  "size": 96
+ },
+ "0x46ac0": {
+  "name": "binary_font_dump",
+  "size": 79
+ },
+ "0x468a0": {
+  "name": "hash_free_wx_entry",
+  "size": 39
+ },
+ "0x46920": {
+  "name": "wx_entry_hash_1",
+  "size": 100
+ },
+ "0x46990": {
+  "name": "wx_entry_hash_2",
+  "size": 100
+ },
+ "0x46a00": {
+  "name": "wx_entry_hash_cmp",
+  "size": 144
+ },
+ "0x46b10": {
+  "name": "binary_font_dump_segment",
+  "size": 952
+ },
+ "0x47190": {
+  "name": "ppd_self_print",
+  "size": 246
+ },
+ "0x472f0": {
+  "name": "interval_self_print",
+  "size": 136
+ },
+ "0x47460": {
+  "name": "interval_applies_above",
+  "size": 53
+ },
+ "0x474a0": {
+  "name": "interval_to_buffer",
+  "size": 288
+ },
+ "0x478e0": {
+  "name": "page_range_reset",
+  "size": 45
+ },
+ "0x47910": {
+  "name": "add_pages_interval",
+  "size": 98
+ },
+ "0x47b70": {
+  "name": "interval_new",
+  "size": 57
+ },
+ "0x479b0": {
+  "name": "page_range_self_print",
+  "size": 38
+ },
+ "0x47ae0": {
+  "name": "interval_is_in",
+  "size": 132
+ },
+ "0x47be0": {
+  "name": "_stream_ropen",
+  "size": 152
+ },
+ "0x47cc0": {
+  "name": "_stream_wopen",
+  "size": 158
+ },
+ "0x47fc0": {
+  "name": "authors_print",
+  "size": 411
+ },
+ "0x49e40": {
+  "name": "yy_symbol_print",
+  "size": 133
+ },
+ "0x49ed0": {
+  "name": "yy_reduce_print",
+  "size": 248
+ },
+ "0x49fd0": {
+  "name": "yy_stack_print",
+  "size": 125
+ },
+ "0x4a050": {
+  "name": "yysyntax_error",
+  "size": 1148
+ },
+ "0x4a510": {
+  "name": "yydestruct",
+  "size": 132
+ },
+ "0x4a680": {
+  "name": "yy_symbol_value_print",
+  "size": 73
+ },
+ "0x4a760": {
+  "name": "yytnamerr",
+  "size": 266
+ },
+ "0x4a870": {
+  "name": "yystpcpy",
+  "size": 82
+ },
+ "0x4a6d0": {
+  "name": "yyprint",
+  "size": 134
+ },
+ "0x4a8d0": {
+  "name": "__argmatch_die",
+  "size": 14
+ },
+ "0x4a920": {
+  "name": "__argmatch_internal",
+  "size": 316
+ },
+ "0x4b460": {
+  "name": "max_backup_version",
+  "size": 193
+ },
+ "0x4b610": {
+  "name": "version_number",
+  "size": 198
+ },
+ "0x4b8a0": {
+  "name": "round_up_2",
+  "size": 49
+ },
+ "0x4bba0": {
+  "name": "hash_rehash",
+  "size": 229
+ },
+ "0x4c690": {
+  "name": "quotearg_buffer_restyled",
+  "size": 2223
+ },
+ "0x4cf70": {
+  "name": "quotearg_n_options",
+  "size": 362
+ },
+ "0x4d5b0": {
+  "name": "init_sig",
+  "size": 104
+ },
+ "0x4e2a0": {
+  "name": "getshstr",
+  "size": 809
+ },
+ "0x4e7a0": {
+  "name": "pw_internal_string_to_path",
+  "size": 421
+ },
+ "0x4e9d0": {
+  "name": "pw_path_length",
+  "size": 70
+ },
+ "0x4ea20": {
+  "name": "pw_path_concat",
+  "size": 132
+ },
+ "0x4ec30": {
+  "name": "pw_find_file_index",
+  "size": 745
+ },
+ "0x4ef50": {
+  "name": "_pw_find_file",
+  "size": 324
+ },
+ "0x4f830": {
+  "name": "pw_filter_fnmatch",
+  "size": 51
+ },
+ "0x4f870": {
+  "name": "pw_filter_da_append",
+  "size": 55
+ },
+ "0x4f7d0": {
+  "name": "pw_filterdir",
+  "size": 86
+ },
+ "0x4f8f0": {
+  "name": "pw_filter_print",
+  "size": 57
+ },
+ "0x4fa00": {
+  "name": "da_str_cut_suffix",
+  "size": 35
+ },
+ "0x4fbd0": {
+  "name": "_da_erase",
+  "size": 62
+ },
+ "0x4fc40": {
+  "name": "_da_free_content",
+  "size": 101
+ },
+ "0x51f90": {
+  "name": "int_printflen",
+  "size": 892
+ },
+ "0x52430": {
+  "name": "pair_hash_1",
+  "size": 100
+ },
+ "0x524a0": {
+  "name": "pair_hash_2",
+  "size": 100
+ },
+ "0x52510": {
+  "name": "pair_hash_cmp",
+  "size": 144
+ },
+ "0x525d0": {
+  "name": "pair_free",
+  "size": 90
+ },
+ "0x528d0": {
+  "name": "pair_hash_qcmp",
+  "size": 150
+ },
+ "0x529d0": {
+  "name": "pair_key_len",
+  "size": 30
+ },
+ "0x529f0": {
+  "name": "pair_key_fputs",
+  "size": 38
+ },
+ "0x52f00": {
+  "name": "string_hash_1",
+  "size": 97
+ },
+ "0x52f70": {
+  "name": "string_hash_2",
+  "size": 97
+ },
+ "0x52fe0": {
+  "name": "string_hash_cmp",
+  "size": 138
+ },
+ "0x531b0": {
+  "name": "string_hash_qcmp",
+  "size": 144
+ },
+ "0x53ca0": {
+  "name": "get_float_in_range",
+  "size": 1261
+ },
+ "0x54650": {
+  "name": "init_worlds",
+  "size": 375
+ },
+ "0x547d0": {
+  "name": "lister_vertical_format",
+  "size": 597
+ },
+ "0x54dc0": {
+  "name": "lister_horizontal_format",
+  "size": 567
+ },
+ "0x57650": {
+  "name": "ppdensure_buffer_stack",
+  "size": 222
+ },
+ "0x577c0": {
+  "name": "ppd_load_buffer_state",
+  "size": 112
+ },
+ "0x579b0": {
+  "name": "yy_get_previous_state",
+  "size": 283
+ },
+ "0x57ad0": {
+  "name": "yy_try_NUL_trans",
+  "size": 227
+ },
+ "0x57bc0": {
+  "name": "yy_get_next_buffer",
+  "size": 1312
+ },
+ "0x581a0": {
+  "name": "yy_fatal_error",
+  "size": 50
+ },
+ "0x581e0": {
+  "name": "ppd_init_buffer",
+  "size": 220
+ },
+ "0x58920": {
+  "name": "yy_init_globals",
+  "size": 104
+ },
+ "0x58fe0": {
+  "name": "bkm_scale",
+  "size": 98
+ },
+ "0x59050": {
+  "name": "bkm_scale_by_power",
+  "size": 78
+ },
+ "0x590a0": {
+  "name": "atexit",
+  "size": 19
+ },
+ "0x33750": {
+  "name": "delpagedevice",
+  "size": 46
+ },
+ "0x52630": {
+  "name": "pair_add",
+  "size": 207
+ },
+ "0x51550": {
+  "name": "ds_erase",
+  "size": 40
+ },
+ "0x45610": {
+  "name": "afmalloc",
+  "size": 27
+ },
+ "0x30df0": {
+  "name": "init_face_eo_font",
+  "size": 54
+ },
+ "0x26b40": {
+  "name": "smap_scan_buffer",
+  "size": 249
+ },
+ "0x26df0": {
+  "name": "smapset_debug",
+  "size": 18
+ },
+ "0x2c7f0": {
+  "name": "ps_end_encoding",
+  "size": 124
+ },
+ "0x8828": {
+  "name": "job_i$nit",
+  "size": 6
+ },
+ "0x22680": {
+  "name": "ssh_scan_buffer",
+  "size": 249
+ },
+ "0x4f0a0": {
+  "name": "xpw_find_file",
+  "size": 292
+ },
+ "0x24230": {
+  "name": "ps_scan_bytes",
+  "size": 188
+ },
+ "0x29a10": {
+  "name": "add_medium",
+  "size": 152
+ },
+ "0x503e0": {
+  "name": "da_concat",
+  "size": 191
+ },
+ "0x8850": {
+  "name": "encodeStrings_litStr1_i$nit",
+  "size": 6
+ },
+ "0x24320": {
+  "name": "psget_leng",
+  "size": 12
+ },
+ "0x45b70": {
+  "name": "afmget_in",
+  "size": 13
+ },
+ "0xd590": {
+  "name": "sheets_map_new",
+  "size": 45
+ },
+ "0x48af0": {
+  "name": "file_job_synchronize_sheets",
+  "size": 114
+ },
+ "0x6850": {
+  "name": "sheets_map_i$nit",
+  "size": 6
+ },
+ "0x517a0": {
+  "name": "ds_is_full",
+  "size": 37
+ },
+ "0x55530": {
+  "name": "lister_print_separated",
+  "size": 101
+ },
+ "0x27800": {
+  "name": "encoding_get_name",
+  "size": 18
+ },
+ "0x328f0": {
+  "name": "a2ps_printers_flag_output_is_printer_get",
+  "size": 23
+ },
+ "0x6638": {
+  "name": "encodeStrings_litStr4_i$nit",
+  "size": 6
+ },
+ "0x4f930": {
+  "name": "pw_glob_on_suffix",
+  "size": 202
+ },
+ "0x52700": {
+  "name": "pair_delete",
+  "size": 112
+ },
+ "0x1b310": {
+  "name": "buffer_save",
+  "size": 144
+ },
+ "0x2c6c0": {
+  "name": "stream_dump",
+  "size": 106
+ },
+ "0x27840": {
+  "name": "encoding_char_exists",
+  "size": 41
+ },
+ "0x2c780": {
+  "name": "ps_set_encoding",
+  "size": 99
+ },
+ "0x4840": {
+  "name": "delegate_p_i$nit",
+  "size": 13
+ },
+ "0x22920": {
+  "name": "sshget_debug",
+  "size": 12
+ },
+ "0x26d30": {
+  "name": "smapget_lineno",
+  "size": 12
+ },
+ "0x530a0": {
+  "name": "string_htable_add",
+  "size": 70
+ },
+ "0x1a600": {
+  "name": "option_string_to_eol",
+  "size": 85
+ },
+ "0x47f40": {
+  "name": "stream_close",
+  "size": 64
+ },
+ "0x45350": {
+  "name": "afmrestart",
+  "size": 162
+ },
+ "0x1b3a0": {
+  "name": "version_set_to_null",
+  "size": 54
+ },
+ "0x45970": {
+  "name": "afm_scan_buffer",
+  "size": 249
+ },
+ "0x31d90": {
+  "name": "a2ps_open_output_session",
+  "size": 51
+ },
+ "0x34110": {
+  "name": "macro_meta_sequence_delete",
+  "size": 42
+ },
+ "0x24020": {
+  "name": "pspop_buffer_state",
+  "size": 217
+ },
+ "0x45f0": {
+  "name": "_start",
+  "size": 38
+ },
+ "0x2a960": {
+  "name": "a2ps_job_free",
+  "size": 724
+ },
+ "0x334e0": {
+  "name": "pagedevice_dump",
+  "size": 257
+ },
+ "0x4d100": {
+  "name": "quotearg_n_style",
+  "size": 101
+ },
+ "0x22ab0": {
+  "name": "sshlex_initialize",
+  "size": 55
+ },
+ "0x243a0": {
+  "name": "psget_debug",
+  "size": 12
+ },
+ "0x46f0": {
+  "name": "highlight_level_i$nit",
+  "size": 16
+ },
+ "0x23f20": {
+  "name": "pspush_buffer_state",
+  "size": 243
+ },
+ "0x4d0e0": {
+  "name": "quotearg",
+  "size": 29
+ },
+ "0x580e0": {
+  "name": "ppdwrap",
+  "size": 11
+ },
+ "0x196e0": {
+  "name": "regexec",
+  "size": 621
+ },
+ "0x27150": {
+  "name": "encodings_map_new",
+  "size": 11
+ },
+ "0x27c80": {
+  "name": "get_encoding_by_alias",
+  "size": 100
+ },
+ "0x4f1d0": {
+  "name": "xpw_find_included_file",
+  "size": 513
+ },
+ "0x26510": {
+  "name": "smapwrap",
+  "size": 11
+ },
+ "0x266f0": {
+  "name": "smap_switch_to_buffer",
+  "size": 229
+ },
+ "0x29ab0": {
+  "name": "new_medium_table",
+  "size": 67
+ },
+ "0x4b980": {
+  "name": "hash_find_slot",
+  "size": 313
+ },
+ "0x2e3a0": {
+  "name": "ps_print_string",
+  "size": 66
+ },
+ "0x30e30": {
+  "name": "face_eo_font_free",
+  "size": 80
+ },
+ "0x43a90": {
+  "name": "exist_resource",
+  "size": 66
+ },
+ "0x52b00": {
+  "name": "pair_table_self_print",
+  "size": 212
+ },
+ "0x27160": {
+  "name": "encodings_map_free",
+  "size": 27
+ },
+ "0x4e950": {
+  "name": "pw_append_string_to_path",
+  "size": 119
+ },
+ "0x22320": {
+  "name": "sshalloc",
+  "size": 27
+ },
+ "0xafc0": {
+  "name": "free_sequence",
+  "size": 65
+ },
+ "0x2b210": {
+  "name": "output_file",
+  "size": 3156
+ },
+ "0x22a80": {
+  "name": "sshrealloc",
+  "size": 35
+ },
+ "0x57920": {
+  "name": "ppd_delete_buffer",
+  "size": 144
+ },
+ "0x26e10": {
+  "name": "smaplex_destroy",
+  "size": 181
+ },
+ "0x4c170": {
+  "name": "hash_dump_select",
+  "size": 349
+ },
+ "0x273d0": {
+  "name": "encoding_self_print",
+  "size": 477
+ },
+ "0x8858": {
+  "name": "encodeStrings_litStr0_i$nit",
+  "size": 6
+ },
+ "0x1a990": {
+  "name": "buffer_get",
+  "size": 687
+ },
+ "0x47a0": {
+  "name": "encodeStrings_litStr12_i$nit",
+  "size": 6
+ },
+ "0x1a930": {
+  "name": "buffer_release",
+  "size": 41
+ },
+ "0x473b0": {
+  "name": "page_range_to_buffer",
+  "size": 172
+ },
+ "0x43d30": {
+  "name": "add_needed_resource",
+  "size": 54
+ },
+ "0x51d40": {
+  "name": "ds_unsafe_cat_sprintf",
+  "size": 187
+ },
+ "0x46400": {
+  "name": "font_exists",
+  "size": 70
+ },
+ "0x58990": {
+  "name": "ppdrealloc",
+  "size": 35
+ },
+ "0x481a0": {
+  "name": "authors_print_texinfo",
+  "size": 106
+ },
+ "0x48c90": {
+  "name": "file_name_cmp",
+  "size": 41
+ },
+ "0xa500": {
+  "name": "style_sheet_set_version",
+  "size": 39
+ },
+ "0xd640": {
+  "name": "sheets_map_add",
+  "size": 87
+ },
+ "0x24300": {
+  "name": "psget_in",
+  "size": 13
+ },
+ "0x488a0": {
+  "name": "_a2ps_file_job_new",
+  "size": 254
+ },
+ "0x243d0": {
+  "name": "pslex_destroy",
+  "size": 181
+ },
+ "0x32760": {
+  "name": "a2ps_printers_request_ppdkey_get",
+  "size": 18
+ },
+ "0x4acb0": {
+  "name": "argmatch_to_argument",
+  "size": 132
+ },
+ "0x29dd0": {
+  "name": "a2ps_get_medium_name",
+  "size": 46
+ },
+ "0x29e00": {
+  "name": "a2ps_medium_libpaper_p",
+  "size": 61
+ },
+ "0x504a0": {
+  "name": "da_prefix",
+  "size": 264
+ },
+ "0x27bd0": {
+  "name": "encoding_build_faces_wx",
+  "size": 172
+ },
+ "0x24380": {
+  "name": "psset_out",
+  "size": 21
+ },
+ "0x2c320": {
+  "name": "strsub",
+  "size": 67
+ },
+ "0x25930": {
+  "name": "smap_create_buffer",
+  "size": 141
+ },
+ "0x1e500": {
+  "name": "ssherror",
+  "size": 55
+ },
+ "0x26f40": {
+  "name": "smaprealloc",
+  "size": 35
+ },
+ "0x31ea0": {
+  "name": "a2ps_close_input_session",
+  "size": 51
+ },
+ "0x4850": {
+  "name": "end_of_line_i$nit",
+  "size": 16
+ },
+ "0x4aa60": {
+  "name": "argcasematch",
+  "size": 54
+ },
+ "0x590b4": {
+  "name": "_fini",
+  "size": 0
+ },
+ "0x27870": {
+  "name": "encodings_table_new",
+  "size": 67
+ },
+ "0x58790": {
+  "name": "ppdget_in",
+  "size": 13
+ },
+ "0x51440": {
+  "name": "da_str_printnl",
+  "size": 49
+ },
+ "0x33cd0": {
+  "name": "unprintable_format_to_string",
+  "size": 161
+ },
+ "0x267e0": {
+  "name": "smapalloc",
+  "size": 27
+ },
+ "0x2c5c0": {
+  "name": "xwpopen",
+  "size": 41
+ },
+ "0x33320": {
+  "name": "initialize_ps_status",
+  "size": 159
+ },
+ "0x51280": {
+  "name": "da_self_print",
+  "size": 169
+ },
+ "0x1e5d0": {
+  "name": "parse_style_sheet",
+  "size": 299
+ },
+ "0x52dc0": {
+  "name": "filterdir",
+  "size": 238
+ },
+ "0x2c140": {
+  "name": "is_strlower",
+  "size": 97
+ },
+ "0x4890": {
+  "name": "_3_stringEncoder",
+  "size": 7190
+ },
+ "0x2f130": {
+  "name": "ps_begin",
+  "size": 1764
+ },
+ "0x52970": {
+  "name": "pair_table_list_short",
+  "size": 93
+ },
+ "0x54aa0": {
+  "name": "lister_fprint_horizontal",
+  "size": 795
+ },
+ "0x4fbb0": {
+  "name": "da_erase",
+  "size": 27
+ },
+ "0xaa20": {
+  "name": "words_new",
+  "size": 203
+ },
+ "0x6640": {
+  "name": "behavior_args_i$nit",
+  "size": 521
+ },
+ "0x51410": {
+  "name": "da_str_print",
+  "size": 35
+ },
+ "0x580f0": {
+  "name": "ppdrestart",
+  "size": 162
+ },
+ "0x23cb0": {
+  "name": "ps_switch_to_buffer",
+  "size": 229
+ },
+ "0x23e70": {
+  "name": "ps_flush_buffer",
+  "size": 170
+ },
+ "0x4b5b0": {
+  "name": "xget_version",
+  "size": 92
+ },
+ "0x26c70": {
+  "name": "smap_scan_bytes",
+  "size": 188
+ },
+ "0x475c0": {
+  "name": "page_range_applies_above",
+  "size": 148
+ },
+ "0x244f0": {
+  "name": "psrealloc",
+  "size": 35
+ },
+ "0xc920": {
+  "name": "new_style_sheets",
+  "size": 67
+ },
+ "0x52a20": {
+  "name": "pair_table_list_long",
+  "size": 212
+ },
+ "0x55e10": {
+  "name": "ppdlex",
+  "size": 6203
+ },
+ "0x55c80": {
+  "name": "xgethostname",
+  "size": 211
+ },
+ "0x48a00": {
+  "name": "file_job_self_print",
+  "size": 237
+ },
+ "0x45a70": {
+  "name": "afm_scan_string",
+  "size": 46
+ },
+ "0x30da0": {
+  "name": "face_eo_font_is_set",
+  "size": 72
+ },
+ "0x27180": {
+  "name": "load_main_encodings_map",
+  "size": 140
+ },
+ "0x32210": {
+  "name": "a2ps_flag_destination_to_string",
+  "size": 77
+ },
+ "0x280b0": {
+  "name": "char_WX",
+  "size": 1596
+ },
+ "0x22880": {
+  "name": "sshget_in",
+  "size": 13
+ },
+ "0x542e0": {
+  "name": "lister_fprint_vertical",
+  "size": 872
+ },
+ "0x4af50": {
+  "name": "buildargv_argc",
+  "size": 884
+ },
+ "0x4708": {
+  "name": "toc_i$nit",
+  "size": 6
+ },
+ "0x30440": {
+  "name": "ps_end",
+  "size": 54
+ },
+ "0x1b950": {
+  "name": "parse_long_options",
+  "size": 213
+ },
+ "0x4bac0": {
+  "name": "hash_find_item",
+  "size": 88
+ },
+ "0x26960": {
+  "name": "smappush_buffer_state",
+  "size": 243
+ },
+ "0x2a860": {
+  "name": "a2ps_job_finalize",
+  "size": 249
+ },
+ "0xb4c0": {
+  "name": "style_sheet_finalize",
+  "size": 528
+ },
+ "0x26c40": {
+  "name": "smap_scan_string",
+  "size": 46
+ },
+ "0xfc50": {
+  "name": "re_compile_fastmap",
+  "size": 1741
+ },
+ "0x2be70": {
+  "name": "output_self_print",
+  "size": 57
+ },
+ "0x1a820": {
+  "name": "buffer_buffer_set",
+  "size": 57
+ },
+ "0x33270": {
+  "name": "ps_status_free",
+  "size": 118
+ },
+ "0x32be0": {
+  "name": "a2ps_open_output_stream",
+  "size": 470
+ },
+ "0x22060": {
+  "name": "sshrestart",
+  "size": 162
+ },
+ "0x525a0": {
+  "name": "pair_table_free",
+  "size": 43
+ },
+ "0x1a960": {
+  "name": "buffer_set_lower_case",
+  "size": 35
+ },
+ "0x51380": {
+  "name": "da_maparg",
+  "size": 88
+ },
+ "0x288d0": {
+  "name": "list_texinfo_encodings_long",
+  "size": 170
+ },
+ "0x48e80": {
+  "name": "file_align_argmatch",
+  "size": 114
+ },
+ "0x26d40": {
+  "name": "smapget_in",
+  "size": 13
+ },
+ "0x2efa0": {
+  "name": "prologues_list_short",
+  "size": 76
+ },
+ "0x6628": {
+  "name": "encodeStrings_litStr7_i$nit",
+  "size": 6
+ },
+ "0x2cd90": {
+  "name": "require_fresh_page",
+  "size": 40
+ },
+ "0x48f00": {
+  "name": "file_align_to_string",
+  "size": 140
+ },
+ "0xbf90": {
+  "name": "list_style_sheets_html",
+  "size": 927
+ },
+ "0x22340": {
+  "name": "ssh_delete_buffer",
+  "size": 144
+ },
+ "0x26d70": {
+  "name": "smapget_text",
+  "size": 13
+ },
+ "0x44210": {
+  "name": "load_main_fonts_map",
+  "size": 73
+ },
+ "0x523e0": {
+  "name": "pair_table_new",
+  "size": 67
+ },
+ "0x43d70": {
+  "name": "dump_needed_resources",
+  "size": 216
+ },
+ "0xa5c0": {
+  "name": "rhs_new",
+  "size": 59
+ },
+ "0x4868": {
+  "name": "encodeStrings_litStr5_i$nit",
+  "size": 6
+ },
+ "0x21820": {
+  "name": "ssh_create_buffer",
+  "size": 141
+ },
+ "0x31f50": {
+  "name": "a2ps_printers_new",
+  "size": 190
+ },
+ "0x43b40": {
+  "name": "add_supplied_resource",
+  "size": 54
+ },
+ "0x26520": {
+  "name": "smaprestart",
+  "size": 162
+ },
+ "0x4beb0": {
+  "name": "hash_map",
+  "size": 124
+ },
+ "0x4d170": {
+  "name": "quotearg_style",
+  "size": 35
+ },
+ "0x4b6e0": {
+  "name": "dir_name",
+  "size": 213
+ },
+ "0x1a790": {
+  "name": "buffer_pipe_set",
+  "size": 55
+ },
+ "0x4ec00": {
+  "name": "pw_file_exists_p",
+  "size": 43
+ },
+ "0x1a660": {
+  "name": "buffer_stream_set",
+  "size": 52
+ },
+ "0x268b0": {
+  "name": "smap_flush_buffer",
+  "size": 170
+ },
+ "0x1b4b0": {
+  "name": "version_cpy",
+  "size": 34
+ },
+ "0x34050": {
+  "name": "macro_meta_sequence_table_new",
+  "size": 11
+ },
+ "0x14810": {
+  "name": "re_compile_pattern",
+  "size": 140
+ },
+ "0x23280": {
+  "name": "ps_create_buffer",
+  "size": 141
+ },
+ "0x582e0": {
+  "name": "ppdfree",
+  "size": 27
+ },
+ "0x333c0": {
+  "name": "output_pagedevice",
+  "size": 282
+ },
+ "0xad50": {
+  "name": "words_merge_rules_unique",
+  "size": 95
+ },
+ "0x32ea0": {
+  "name": "a2ps_close_output_stream",
+  "size": 34
+ },
+ "0x4870": {
+  "name": "style_request_i$nit",
+  "size": 6
+ },
+ "0x22950": {
+  "name": "sshlex_destroy",
+  "size": 181
+ },
+ "0x45790": {
+  "name": "afmpush_buffer_state",
+  "size": 243
+ },
+ "0x6858": {
+  "name": "encodeStrings_litStr11_i$nit",
+  "size": 6
+ },
+ "0x30af0": {
+  "name": "face_to_string",
+  "size": 25
+ },
+ "0x4fef0": {
+  "name": "da_clone",
+  "size": 122
+ },
+ "0x55000": {
+  "name": "lister_print_horizontal",
+  "size": 101
+ },
+ "0x45520": {
+  "name": "afm_switch_to_buffer",
+  "size": 229
+ },
+ "0xece0": {
+  "name": "delegation_table_new",
+  "size": 67
+ },
+ "0x541f0": {
+  "name": "lister_tterm_set",
+  "size": 78
+ },
+ "0xd4b0": {
+  "name": "set_requested_style",
+  "size": 112
+ },
+ "0x27b90": {
+  "name": "encoding_add_font_name_used",
+  "size": 58
+ },
+ "0x53270": {
+  "name": "title",
+  "size": 522
+ },
+ "0x45c10": {
+  "name": "afmget_debug",
+  "size": 12
+ },
+ "0x2c370": {
+  "name": "xfopen",
+  "size": 43
+ },
+ "0x338f0": {
+  "name": "output_statusdict",
+  "size": 299
+ },
+ "0x2c730": {
+  "name": "unlink2",
+  "size": 80
+ },
+ "0x52310": {
+  "name": "printflen",
+  "size": 204
+ },
+ "0x45da0": {
+  "name": "font_info_table_new",
+  "size": 67
+ },
+ "0x51ef0": {
+  "name": "ds_getline",
+  "size": 40
+ },
+ "0x8848": {
+  "name": "encodeStrings_litStr16_i$nit",
+  "size": 6
+ },
+ "0x534d0": {
+  "name": "create_file_for_backup",
+  "size": 413
+ },
+ "0x287b0": {
+  "name": "list_encodings_long",
+  "size": 204
+ },
+ "0x4830": {
+  "name": "encodeStrings_litStr3_i$nit",
+  "size": 6
+ },
+ "0x4bdd0": {
+  "name": "hash_delete_items",
+  "size": 126
+ },
+ "0x326f0": {
+  "name": "a2ps_printers_default_ppdkey_set",
+  "size": 110
+ },
+ "0x4b7c0": {
+  "name": "hash_init",
+  "size": 215
+ },
+ "0x26800": {
+  "name": "smap_delete_buffer",
+  "size": 144
+ },
+ "0x8920": {
+  "name": "plain_print_postscript",
+  "size": 103
+ },
+ "0x23dc0": {
+  "name": "ps_delete_buffer",
+  "size": 144
+ },
+ "0x26d60": {
+  "name": "smapget_leng",
+  "size": 12
+ },
+ "0x8810": {
+  "name": "encodeStrings_litStr8_i$nit",
+  "size": 6
+ },
+ "0x24310": {
+  "name": "psget_out",
+  "size": 13
+ },
+ "0x4b330": {
+  "name": "find_backup_file_name",
+  "size": 304
+ },
+ "0xa670": {
+  "name": "rhs_new_single",
+  "size": 106
+ },
+ "0x6630": {
+  "name": "program_name_i$nit",
+  "size": 6
+ },
+ "0x223d0": {
+  "name": "sshfree",
+  "size": 27
+ },
+ "0x51c00": {
+  "name": "ds_unsafe_sprintf",
+  "size": 187
+ },
+ "0x4eba0": {
+  "name": "pw_fprintf_path",
+  "size": 83
+ },
+ "0x1b550": {
+  "name": "version_length",
+  "size": 134
+ },
+ "0x45b80": {
+  "name": "afmget_out",
+  "size": 13
+ },
+ "0x27df0": {
+  "name": "dump_encodings_setup",
+  "size": 120
+ },
+ "0x34080": {
+  "name": "macro_meta_sequence_add",
+  "size": 130
+ },
+ "0x587c0": {
+  "name": "ppdget_text",
+  "size": 13
+ },
+ "0x53930": {
+  "name": "get_integer_in_range",
+  "size": 782
+ },
+ "0x47080": {
+  "name": "_a2ps_ppd_list_short",
+  "size": 72
+ },
+ "0x4eb30": {
+  "name": "pw_free_path",
+  "size": 97
+ },
+ "0xa940": {
+  "name": "keyword_rule_new",
+  "size": 217
+ },
+ "0x1b5e0": {
+  "name": "version_add",
+  "size": 63
+ },
+ "0x45aa0": {
+  "name": "afm_scan_bytes",
+  "size": 188
+ },
+ "0x45d70": {
+  "name": "afmrealloc",
+  "size": 35
+ },
+ "0x30a60": {
+  "name": "string_to_face",
+  "size": 133
+ },
+ "0xeeb0": {
+  "name": "delegation_table_free",
+  "size": 43
+ },
+ "0x58a10": {
+  "name": "tterm_width_set",
+  "size": 80
+ },
+ "0x103b0": {
+  "name": "re_search",
+  "size": 87
+ },
+ "0x4d1a0": {
+  "name": "quotearg_char",
+  "size": 136
+ },
+ "0x4c2d0": {
+  "name": "hash_maparg",
+  "size": 109
+ },
+ "0x51bb0": {
+  "name": "ds_unsafe_vsprintf",
+  "size": 70
+ },
+ "0x58830": {
+  "name": "ppdget_debug",
+  "size": 12
+ },
+ "0x58810": {
+  "name": "ppdset_out",
+  "size": 21
+ },
+ "0x584b0": {
+  "name": "ppdpop_buffer_state",
+  "size": 217
+ },
+ "0x6620": {
+  "name": "style_sheets_i$nit",
+  "size": 6
+ },
+ "0x4bcd0": {
+  "name": "hash_delete_at",
+  "size": 97
+ },
+ "0x31c70": {
+  "name": "a2ps_print_char",
+  "size": 63
+ },
+ "0x44290": {
+  "name": "afmlex",
+  "size": 1761
+ },
+ "0x26890": {
+  "name": "smapfree",
+  "size": 27
+ },
+ "0x24560": {
+  "name": "smaplex",
+  "size": 4836
+ },
+ "0x53120": {
+  "name": "string_htable_self_print",
+  "size": 132
+ },
+ "0x4cf40": {
+  "name": "quotearg_n",
+  "size": 40
+ },
+ "0x34220": {
+  "name": "expand_user_string",
+  "size": 594
+ },
+ "0x48ce0": {
+  "name": "a2ps_common_new",
+  "size": 41
+ },
+ "0x53c40": {
+  "name": "get_length",
+  "size": 84
+ },
+ "0x2c460": {
+  "name": "xrfopen",
+  "size": 41
+ },
+ "0x23da0": {
+  "name": "psalloc",
+  "size": 27
+ },
+ "0x27820": {
+  "name": "encoding_get_key",
+  "size": 17
+ },
+ "0xb370": {
+  "name": "new_style_sheet",
+  "size": 277
+ },
+ "0xb010": {
+  "name": "new_C_string_sequence",
+  "size": 281
+ },
+ "0x1b430": {
+  "name": "version_cmp",
+  "size": 118
+ },
+ "0x31b20": {
+  "name": "user_options_table_free",
+  "size": 27
+ },
+ "0x582c0": {
+  "name": "ppdalloc",
+  "size": 27
+ },
+ "0x501a0": {
+  "name": "da_includes",
+  "size": 46
+ },
+ "0x1e990": {
+  "name": "sshlex",
+  "size": 11682
+ },
+ "0x47660": {
+  "name": "a2ps_page_range_set_string",
+  "size": 628
+ },
+ "0x52eb0": {
+  "name": "string_htable_new",
+  "size": 67
+ },
+ "0x26a60": {
+  "name": "smappop_buffer_state",
+  "size": 217
+ },
+ "0xdfd0": {
+  "name": "msg_nothing_printed",
+  "size": 51
+ },
+ "0x4a8e0": {
+  "name": "argmatch",
+  "size": 57
+ },
+ "0x4c550": {
+  "name": "set_quoting_style",
+  "size": 58
+ },
+ "0x47290": {
+  "name": "page_range_new",
+  "size": 89
+ },
+ "0xf150": {
+  "name": "get_subcontract",
+  "size": 161
+ },
+ "0x48dd0": {
+  "name": "madir_argmatch",
+  "size": 85
+ },
+ "0x464a0": {
+  "name": "font_info_table_dump_special_font_setup",
+  "size": 161
+ },
+ "0x58aa0": {
+  "name": "tterm_tabsize_set",
+  "size": 78
+ },
+ "0x516b0": {
+  "name": "ds_resize",
+  "size": 83
+ },
+ "0x28760": {
+  "name": "list_encodings_short",
+  "size": 76
+ },
+ "0x29cb0": {
+  "name": "free_medium_table",
+  "size": 43
+ },
+ "0x10410": {
+  "name": "re_search_2",
+  "size": 958
+ },
+ "0x30cb0": {
+  "name": "check_face_eo_font",
+  "size": 234
+ },
+ "0x58780": {
+  "name": "ppdget_lineno",
+  "size": 12
+ },
+ "0x4ab10": {
+  "name": "argmatch_valid",
+  "size": 260
+ },
+ "0x341c0": {
+  "name": "macro_meta_sequences_list_long",
+  "size": 84
+ },
+ "0x4faa0": {
+  "name": "da_new",
+  "size": 257
+ },
+ "0x2b050": {
+  "name": "output_delayed_routine",
+  "size": 104
+ },
+ "0x47c80": {
+  "name": "stream_wopen",
+  "size": 50
+ },
+ "0x44a60": {
+  "name": "afm_create_buffer",
+  "size": 141
+ },
+ "0xab90": {
+  "name": "words_free",
+  "size": 66
+ },
+ "0x420d0": {
+  "name": "a2ps_get_bool",
+  "size": 91
+ },
+ "0x327f0": {
+  "name": "a2ps_printers_flag_output_set",
+  "size": 214
+ },
+ "0x4c620": {
+  "name": "quotearg_buffer",
+  "size": 104
+ },
+ "0x58840": {
+  "name": "ppdset_debug",
+  "size": 18
+ },
+ "0x4b8e0": {
+  "name": "hash_load",
+  "size": 86
+ },
+ "0x4e070": {
+  "name": "vstrrpl",
+  "size": 464
+ },
+ "0x505b0": {
+  "name": "da_qsort",
+  "size": 1277
+ },
+ "0x587d0": {
+  "name": "ppdset_lineno",
+  "size": 18
+ },
+ "0x29d10": {
+  "name": "a2ps_get_medium",
+  "size": 184
+ },
+ "0x24330": {
+  "name": "psget_text",
+  "size": 13
+ },
+ "0x30b90": {
+  "name": "face_self_print",
+  "size": 41
+ },
+ "0x54290": {
+  "name": "lister_after_set",
+  "size": 80
+ },
+ "0x23e50": {
+  "name": "psfree",
+  "size": 27
+ },
+ "0x147b0": {
+  "name": "re_match_2",
+  "size": 93
+ },
+ "0x32780": {
+  "name": "a2ps_printers_request_ppdkey_set",
+  "size": 110
+ },
+ "0x489a0": {
+  "name": "file_job_free",
+  "size": 81
+ },
+ "0xde30": {
+  "name": "msg_job_pages_printed",
+  "size": 413
+ },
+ "0x50080": {
+  "name": "da_cmp_equal",
+  "size": 153
+ },
+ "0x4818": {
+  "name": "_1_main__externalFunctionPtrArray_i$nit",
+  "size": 6
+ },
+ "0x4ff70": {
+  "name": "da_is_sorted",
+  "size": 126
+ },
+ "0x22870": {
+  "name": "sshget_lineno",
+  "size": 12
+ },
+ "0x45c20": {
+  "name": "afmset_debug",
+  "size": 18
+ },
+ "0x4de80": {
+  "name": "xvstrrpl",
+  "size": 488
+ },
+ "0x2ae90": {
+  "name": "output_report",
+  "size": 81
+ },
+ "0x456c0": {
+  "name": "afmfree",
+  "size": 27
+ },
+ "0x47380": {
+  "name": "page_range_free",
+  "size": 46
+ },
+ "0x33d80": {
+  "name": "escape_unprintable",
+  "size": 708
+ },
+ "0x199f0": {
+  "name": "regfree",
+  "size": 163
+ },
+ "0x45890": {
+  "name": "afmpop_buffer_state",
+  "size": 217
+ },
+ "0x58af0": {
+  "name": "tterm_tabsize",
+  "size": 55
+ },
+ "0x32450": {
+  "name": "a2ps_printers_add",
+  "size": 305
+ },
+ "0x51f20": {
+  "name": "vprintflen",
+  "size": 102
+ },
+ "0x26f70": {
+  "name": "sheets_map_load",
+  "size": 382
+ },
+ "0x48f90": {
+  "name": "ppdparse",
+  "size": 3750
+ },
+ "0x45bf0": {
+  "name": "afmset_out",
+  "size": 21
+ },
+ "0x4700": {
+  "name": "encodeStrings_litStr10_i$nit",
+  "size": 6
+ },
+ "0x2e3f0": {
+  "name": "ps_print_buffer",
+  "size": 90
+ },
+ "0x51840": {
+  "name": "ds_strncat",
+  "size": 117
+ },
+ "0x2b0f0": {
+  "name": "output_delayed_chunk",
+  "size": 88
+ },
+ "0x4db60": {
+  "name": "msg_verbosity_argmatch",
+  "size": 209
+ },
+ "0x1b890": {
+  "name": "version_etc",
+  "size": 181
+ },
+ "0x34060": {
+  "name": "macro_meta_sequence_table_free",
+  "size": 27
+ },
+ "0x58a60": {
+  "name": "tterm_width",
+  "size": 56
+ },
+ "0x1b4e0": {
+  "name": "version_self_print",
+  "size": 104
+ },
+ "0x53240": {
+  "name": "string_htable_dump_sorted",
+  "size": 38
+ },
+ "0x2c2d0": {
+  "name": "strcnt",
+  "size": 75
+ },
+ "0x336a0": {
+  "name": "setpagedevice",
+  "size": 56
+ },
+ "0x22930": {
+  "name": "sshset_debug",
+  "size": 18
+ },
+ "0x2c1b0": {
+  "name": "strnlower",
+  "size": 39
+ },
+ "0x55620": {
+  "name": "userdata_get",
+  "size": 917
+ },
+ "0x513e0": {
+  "name": "da_str_cmp",
+  "size": 35
+ },
+ "0x51e00": {
+  "name": "ds_getdelim",
+  "size": 232
+ },
+ "0x4dc40": {
+  "name": "xstrrpl",
+  "size": 490
+ },
+ "0xe010": {
+  "name": "print_toc",
+  "size": 406
+ },
+ "0x26d50": {
+  "name": "smapget_out",
+  "size": 13
+ },
+ "0x22890": {
+  "name": "sshget_out",
+  "size": 13
+ },
+ "0x58690": {
+  "name": "ppd_scan_string",
+  "size": 46
+ },
+ "0x22780": {
+  "name": "ssh_scan_string",
+  "size": 46
+ },
+ "0x30fe0": {
+  "name": "a2_read_config",
+  "size": 2722
+ },
+ "0x64b0": {
+  "name": "behavior_types_i$nit",
+  "size": 366
+ },
+ "0x4e240": {
+  "name": "getshline_numbered",
+  "size": 91
+ },
+ "0x22230": {
+  "name": "ssh_switch_to_buffer",
+  "size": 229
+ },
+ "0xbb90": {
+  "name": "list_style_sheets_short",
+  "size": 78
+ },
+ "0x48470": {
+  "name": "documentation_print_html",
+  "size": 690
+ },
+ "0x47980": {
+  "name": "report_pages_to_print",
+  "size": 42
+ },
+ "0x223f0": {
+  "name": "ssh_flush_buffer",
+  "size": 170
+ },
+ "0x47020": {
+  "name": "_a2ps_ppd_get",
+  "size": 95
+ },
+ "0x4f700": {
+  "name": "pw_glob",
+  "size": 198
+ },
+ "0x55070": {
+  "name": "lister_fprint_separated",
+  "size": 1216
+ },
+ "0x8f60": {
+  "name": "ssh_print_postscript",
+  "size": 2313
+ },
+ "0x1b3e0": {
+  "name": "version_null_p",
+  "size": 70
+ },
+ "0x1a860": {
+  "name": "buffer_self_print",
+  "size": 202
+ },
+ "0x4d9f0": {
+  "name": "xalloc_die",
+  "size": 59
+ },
+ "0x1b250": {
+  "name": "buffer_sample_get",
+  "size": 180
+ },
+ "0x4b940": {
+  "name": "hash_insert",
+  "size": 56
+ },
+ "0xb290": {
+  "name": "sequence_self_print",
+  "size": 121
+ },
+ "0x1b620": {
+  "name": "string_to_version",
+  "size": 178
+ },
+ "0x51a60": {
+  "name": "ds_cat_vsprintf",
+  "size": 139
+ },
+ "0x2b1b0": {
+  "name": "output_delayed_string",
+  "size": 88
+ },
+ "0x31dd0": {
+  "name": "a2ps_open_input_session",
+  "size": 196
+ },
+ "0x51cc0": {
+  "name": "ds_unsafe_cat_vsprintf",
+  "size": 123
+ },
+ "0x47d60": {
+  "name": "stream_wopen_backup",
+  "size": 54
+ },
+ "0x555a0": {
+  "name": "userdata_free",
+  "size": 126
+ },
+ "0x4ae70": {
+  "name": "freeargv",
+  "size": 78
+ },
+ "0x320b0": {
+  "name": "a2ps_printers_free",
+  "size": 187
+ },
+ "0x4bb20": {
+  "name": "hash_insert_at",
+  "size": 123
+ },
+ "0x4c340": {
+  "name": "path_concat",
+  "size": 319
+ },
+ "0x527f0": {
+  "name": "pair_table_map",
+  "size": 210
+ },
+ "0xd6a0": {
+  "name": "shell_escape",
+  "size": 306
+ },
+ "0x48e30": {
+  "name": "madir_to_string",
+  "size": 74
+ },
+ "0x2eff0": {
+  "name": "prologues_list_long",
+  "size": 79
+ },
+ "0x30e80": {
+  "name": "face_set_font",
+  "size": 95
+ },
+ "0x243b0": {
+  "name": "psset_debug",
+  "size": 18
+ },
+ "0x4fcb0": {
+  "name": "da_free",
+  "size": 44
+ },
+ "0x4c590": {
+  "name": "set_char_quoting",
+  "size": 137
+ },
+ "0x43e90": {
+  "name": "dump_process_color",
+  "size": 185
+ },
+ "0x45c40": {
+  "name": "afmlex_destroy",
+  "size": 181
+ },
+ "0x42130": {
+  "name": "a2ps_handle_options",
+  "size": 5620
+ },
+ "0x19950": {
+  "name": "regerror",
+  "size": 148
+ },
+ "0x4de30": {
+  "name": "strrpl",
+  "size": 65
+ },
+ "0x2b010": {
+  "name": "output_char",
+  "size": 53
+ },
+ "0x517d0": {
+  "name": "ds_strcat",
+  "size": 99
+ },
+ "0x24340": {
+  "name": "psset_lineno",
+  "size": 18
+ },
+ "0x4b530": {
+  "name": "get_version",
+  "size": 122
+ },
+ "0x501d0": {
+  "name": "da_append",
+  "size": 88
+ },
+ "0xec40": {
+  "name": "guess",
+  "size": 158
+ },
+ "0x2b150": {
+  "name": "output_delayed_int",
+  "size": 88
+ },
+ "0x4ef20": {
+  "name": "pw_find_file",
+  "size": 43
+ },
+ "0x31ee0": {
+  "name": "a2ps_close_output_session",
+  "size": 51
+ },
+ "0x46f00": {
+  "name": "ppd_font_known_p",
+  "size": 51
+ },
+ "0x441f0": {
+  "name": "fonts_map_free",
+  "size": 27
+ },
+ "0x2a1a0": {
+  "name": "a2ps_job_new",
+  "size": 1428
+ },
+ "0x55b90": {
+  "name": "xgetcwd",
+  "size": 225
+ },
+ "0xadf0": {
+  "name": "sequence_new",
+  "size": 196
+ },
+ "0x4a4d0": {
+  "name": "ppderror",
+  "size": 55
+ },
+ "0xfb50": {
+  "name": "delegations_list_short",
+  "size": 123
+ },
+ "0x4f3e0": {
+  "name": "pw_paste_file",
+  "size": 799
+ },
+ "0x1ba30": {
+  "name": "sshparse",
+  "size": 9272
+ },
+ "0x26d80": {
+  "name": "smapset_lineno",
+  "size": 18
+ },
+ "0x71e0": {
+  "name": "megaInit",
+  "size": 186
+ },
+ "0x4d230": {
+  "name": "quotearg_colon",
+  "size": 32
+ },
+ "0x46550": {
+  "name": "dump_fonts",
+  "size": 694
+ },
+ "0x45b60": {
+  "name": "afmget_lineno",
+  "size": 12
+ },
+ "0x54240": {
+  "name": "lister_before_set",
+  "size": 80
+ },
+ "0x54a30": {
+  "name": "lister_print_vertical",
+  "size": 101
+ },
+ "0x48730": {
+  "name": "documentation_print_texinfo",
+  "size": 353
+ },
+ "0x52be0": {
+  "name": "pair_table_load",
+  "size": 470
+ },
+ "0x2aef0": {
+  "name": "output_to_void",
+  "size": 23
+ },
+ "0x45630": {
+  "name": "afm_delete_buffer",
+  "size": 144
+ },
+ "0x52770": {
+  "name": "pair_get",
+  "size": 124
+ },
+ "0x8838": {
+  "name": "encodeStrings_litStr13_i$nit",
+  "size": 6
+ },
+ "0x43be0": {
+  "name": "dump_supplied_resources",
+  "size": 142
+ },
+ "0x31d10": {
+  "name": "a2ps_print_buffer",
+  "size": 114
+ },
+ "0x4860": {
+  "name": "program_invocation_name_i$nit",
+  "size": 6
+ },
+ "0x286f0": {
+  "name": "string_WX",
+  "size": 77
+ },
+ "0x57830": {
+  "name": "ppd_switch_to_buffer",
+  "size": 229
+ },
+ "0x48160": {
+  "name": "authors_print_html",
+  "size": 64
+ },
+ "0x45340": {
+  "name": "afmwrap",
+  "size": 11
+ },
+ "0x27a30": {
+  "name": "encodings_table_free",
+  "size": 43
+ },
+ "0x4d620": {
+  "name": "sig_abbrev",
+  "size": 127
+ },
+ "0x530f0": {
+  "name": "string_htable_get",
+  "size": 35
+ },
+ "0xa6e0": {
+  "name": "rhs_add",
+  "size": 35
+ },
+ "0x2a130": {
+  "name": "a2ps_job_unlink_tmpfiles",
+  "size": 112
+ },
+ "0x2e6c0": {
+  "name": "ps_end_file",
+  "size": 195
+ },
+ "0x2c5f0": {
+  "name": "streams_copy",
+  "size": 35
+ },
+ "0x2af10": {
+  "name": "output_is_to_void",
+  "size": 17
+ },
+ "0x4c4c0": {
+  "name": "clone_quoting_options",
+  "size": 92
+ },
+ "0x46180": {
+  "name": "font_info_get_wx_for_vector",
+  "size": 291
+ },
+ "0x2aca0": {
+  "name": "output_new",
+  "size": 147
+ },
+ "0x587a0": {
+  "name": "ppdget_out",
+  "size": 13
+ },
+ "0x58860": {
+  "name": "ppdlex_destroy",
+  "size": 181
+ },
+ "0x4bf30": {
+  "name": "hash_print_stats",
+  "size": 330
+ },
+ "0x54190": {
+  "name": "lister_initialize",
+  "size": 85
+ },
+ "0x4b2d0": {
+  "name": "buildargv",
+  "size": 82
+ },
+ "0x45bd0": {
+  "name": "afmset_in",
+  "size": 21
+ },
+ "0x586c0": {
+  "name": "ppd_scan_bytes",
+  "size": 188
+ },
+ "0x44070": {
+  "name": "required_fonts_get",
+  "size": 83
+ },
+ "0x2c490": {
+  "name": "xwfopen",
+  "size": 41
+ },
+ "0x519a0": {
+  "name": "ds_sprintf",
+  "size": 187
+ },
+ "0x22050": {
+  "name": "sshwrap",
+  "size": 11
+ },
+ "0x225a0": {
+  "name": "sshpop_buffer_state",
+  "size": 217
+ },
+ "0x48d30": {
+  "name": "a2ps_common_finalize",
+  "size": 156
+ },
+ "0xd7e0": {
+  "name": "get_command",
+  "size": 520
+ },
+ "0xf200": {
+  "name": "get_delegate_command",
+  "size": 87
+ },
+ "0x4fc10": {
+  "name": "da_free_content",
+  "size": 35
+ },
+ "0x224a0": {
+  "name": "sshpush_buffer_state",
+  "size": 243
+ },
+ "0x45b90": {
+  "name": "afmget_leng",
+  "size": 12
+ },
+ "0x1a580": {
+  "name": "eol_to_string",
+  "size": 124
+ },
+ "0x51480": {
+  "name": "ds_new",
+  "size": 207
+ },
+ "0x46ed0": {
+  "name": "ppd_font_add",
+  "size": 39
+ },
+ "0xac50": {
+  "name": "words_add_string",
+  "size": 38
+ },
+ "0x228e0": {
+  "name": "sshset_in",
+  "size": 21
+ },
+ "0x53480": {
+  "name": "xfind_backup_file_name",
+  "size": 69
+ },
+ "0x34140": {
+  "name": "macro_meta_sequence_get",
+  "size": 42
+ },
+ "0x23ae0": {
+  "name": "psrestart",
+  "size": 162
+ },
+ "0x47b0": {
+  "name": "highlight_level_types_i$nit",
+  "size": 96
+ },
+ "0x50120": {
+  "name": "da_where",
+  "size": 114
+ },
+ "0xf970": {
+  "name": "delegations_list_long",
+  "size": 153
+ },
+ "0x328d0": {
+  "name": "a2ps_printers_flag_output_name_get",
+  "size": 18
+ },
+ "0x31bd0": {
+  "name": "user_options_list_short",
+  "size": 69
+ },
+ "0x4db50": {
+  "name": "close_stdout",
+  "size": 16
+ },
+ "0xa440": {
+  "name": "new_pattern",
+  "size": 63
+ },
+ "0x4dae0": {
+  "name": "close_stdout_status",
+  "size": 106
+ },
+ "0x518c0": {
+  "name": "ds_strccat",
+  "size": 104
+ },
+ "0x194d0": {
+  "name": "regcomp",
+  "size": 514
+ },
+ "0x24520": {
+  "name": "pslex_dump",
+  "size": 54
+ },
+ "0x48c40": {
+  "name": "file_job_unlink_tmpfile",
+  "size": 66
+ },
+ "0xa480": {
+  "name": "faced_string_new",
+  "size": 120
+ },
+ "0x338c0": {
+  "name": "delstatusdict",
+  "size": 46
+ },
+ "0x33880": {
+  "name": "setstatusdict",
+  "size": 60
+ },
+ "0x4fa30": {
+  "name": "pw_lister_on_suffix",
+  "size": 102
+ },
+ "0x2ae50": {
+  "name": "output_free",
+  "size": 60
+ },
+ "0x47da0": {
+  "name": "stream_perl_open_backup",
+  "size": 410
+ },
+ "0x51710": {
+  "name": "ds_grow",
+  "size": 135
+ },
+ "0x2c100": {
+  "name": "ustrccat",
+  "size": 63
+ },
+ "0x4d250": {
+  "name": "signame_init",
+  "size": 852
+ },
+ "0x456e0": {
+  "name": "afm_flush_buffer",
+  "size": 170
+ },
+ "0x335f0": {
+  "name": "dump_requirements",
+  "size": 170
+ },
+ "0x29e40": {
+  "name": "list_media_long",
+  "size": 352
+ },
+ "0x45fd0": {
+  "name": "font_info_add",
+  "size": 81
+ },
+ "0x1b7c0": {
+  "name": "fface_self_print",
+  "size": 205
+ },
+ "0x4aec0": {
+  "name": "freeargv_from",
+  "size": 140
+ },
+ "0x32320": {
+  "name": "a2ps_destination_to_string",
+  "size": 62
+ },
+ "0x4bc90": {
+  "name": "hash_delete",
+  "size": 52
+ },
+ "0x26de0": {
+  "name": "smapget_debug",
+  "size": 12
+ },
+ "0x24200": {
+  "name": "ps_scan_string",
+  "size": 46
+ },
+ "0x26dc0": {
+  "name": "smapset_out",
+  "size": 21
+ },
+ "0xe1b0": {
+  "name": "print",
+  "size": 955
+ },
+ "0x46f40": {
+  "name": "ppd_new",
+  "size": 83
+ },
+ "0x32a20": {
+  "name": "a2ps_printers_list_long",
+  "size": 136
+ },
+ "0x4da30": {
+  "name": "xmalloc",
+  "size": 47
+ },
+ "0x55d60": {
+  "name": "xstrdup",
+  "size": 51
+ },
+ "0x4e5d0": {
+  "name": "getshline",
+  "size": 123
+ },
+ "0x43fa0": {
+  "name": "add_required_font",
+  "size": 144
+ },
+ "0x4fce0": {
+  "name": "da_print_stats",
+  "size": 282
+ },
+ "0xbbe0": {
+  "name": "list_style_sheets_long",
+  "size": 204
+ },
+ "0x50310": {
+  "name": "da_remove_at",
+  "size": 206
+ },
+ "0x242f0": {
+  "name": "psget_lineno",
+  "size": 12
+ },
+ "0x34170": {
+  "name": "macro_meta_sequences_list_short",
+  "size": 74
+ },
+ "0x46fa0": {
+  "name": "ppd_free",
+  "size": 127
+ },
+ "0x2af30": {
+  "name": "output",
+  "size": 210
+ },
+ "0x55da0": {
+  "name": "xstrndup",
+  "size": 103
+ },
+ "0x53670": {
+  "name": "fopen_backup",
+  "size": 695
+ },
+ "0x479e0": {
+  "name": "print_page",
+  "size": 255
+ },
+ "0xbcf0": {
+  "name": "get_style_sheet",
+  "size": 283
+ },
+ "0x10320": {
+  "name": "re_set_registers",
+  "size": 132
+ },
+ "0xa710": {
+  "name": "rhs_self_print",
+  "size": 111
+ },
+ "0x47f80": {
+  "name": "authors_print_plain",
+  "size": 64
+ },
+ "0x587f0": {
+  "name": "ppdset_in",
+  "size": 21
+ },
+ "0x8840": {
+  "name": "encodeStrings_litStr14_i$nit",
+  "size": 6
+ },
+ "0x8830": {
+  "name": "encodeStrings_litStr15_i$nit",
+  "size": 6
+ },
+ "0xa780": {
+  "name": "rule_new",
+  "size": 106
+ },
+ "0x589c0": {
+  "name": "ppdlex_initialize",
+  "size": 65
+ },
+ "0x27240": {
+  "name": "encoding_resolve_font_substitute",
+  "size": 386
+ },
+ "0x31b40": {
+  "name": "user_option_add",
+  "size": 47
+ },
+ "0x31f20": {
+  "name": "output_format_to_key",
+  "size": 39
+ },
+ "0x22900": {
+  "name": "sshset_out",
+  "size": 21
+ },
+ "0x31c20": {
+  "name": "user_options_list_long",
+  "size": 69
+ },
+ "0x4e750": {
+  "name": "pw_string_to_path",
+  "size": 80
+ },
+ "0x51330": {
+  "name": "da_map",
+  "size": 80
+ },
+ "0x8820": {
+  "name": "encodeStrings_litStr2_i$nit",
+  "size": 6
+ },
+ "0x43730": {
+  "name": "a2ps_handle_string_options",
+  "size": 299
+ },
+ "0x32360": {
+  "name": "a2ps_printers_finalize",
+  "size": 120
+ },
+ "0x32b80": {
+  "name": "a2ps_ppd_list_short",
+  "size": 39
+ },
+ "0x53070": {
+  "name": "string_htable_free",
+  "size": 43
+ },
+ "0x228b0": {
+  "name": "sshget_text",
+  "size": 13
+ },
+ "0x2f0d0": {
+  "name": "prologues_list_texinfo",
+  "size": 81
+ },
+ "0x33a20": {
+  "name": "list_statusdict",
+  "size": 46
+ },
+ "0x23ad0": {
+  "name": "pswrap",
+  "size": 11
+ },
+ "0x26da0": {
+  "name": "smapset_in",
+  "size": 21
+ },
+ "0x2c290": {
+  "name": "strcpylc",
+  "size": 63
+ },
+ "0x22af0": {
+  "name": "pslex",
+  "size": 1699
+ },
+ "0x228c0": {
+  "name": "sshset_lineno",
+  "size": 18
+ },
+ "0x4c480": {
+  "name": "xpath_concat",
+  "size": 63
+ },
+ "0x4ad40": {
+  "name": "dupargv",
+  "size": 299
+ },
+ "0x51930": {
+  "name": "ds_vsprintf",
+  "size": 99
+ },
+ "0x2c0a0": {
+  "name": "string_to_array",
+  "size": 93
+ },
+ "0x51af0": {
+  "name": "ds_cat_sprintf",
+  "size": 187
+ },
+ "0x441e0": {
+  "name": "fonts_map_new",
+  "size": 11
+ },
+ "0x4fff0": {
+  "name": "da_equal",
+  "size": 132
+ },
+ "0x43a20": {
+  "name": "multivalued_table_free",
+  "size": 43
+ },
+ "0x2cdc0": {
+  "name": "ps_print_char",
+  "size": 2600
+ },
+ "0x4828": {
+  "name": "encodeStrings_litStr6_i$nit",
+  "size": 6
+ },
+ "0x43860": {
+  "name": "multivalued_table_new",
+  "size": 68
+ },
+ "0x55a70": {
+  "name": "base_name",
+  "size": 141
+ },
+ "0x559c0": {
+  "name": "addext",
+  "size": 171
+ },
+ "0x58300": {
+  "name": "ppd_flush_buffer",
+  "size": 170
+ },
+ "0x587b0": {
+  "name": "ppdget_leng",
+  "size": 12
+ },
+ "0x48b70": {
+  "name": "file_job_synchronize_pages",
+  "size": 195
+ },
+ "0x227b0": {
+  "name": "ssh_scan_bytes",
+  "size": 188
+ },
+ "0x30ee0": {
+  "name": "in_word_set",
+  "size": 203
+ },
+ "0x4daa0": {
+  "name": "xcalloc",
+  "size": 55
+ },
+ "0x4d780": {
+  "name": "strverscmp",
+  "size": 622
+ },
+ "0x4710": {
+  "name": "highlight_level_args_i$nit",
+  "size": 143
+ },
+ "0x4bd40": {
+  "name": "hash_free_items",
+  "size": 144
+ },
+ "0x1b6e0": {
+  "name": "fflag_self_print",
+  "size": 219
+ },
+ "0x1a7d0": {
+  "name": "buffer_string_set",
+  "size": 77
+ },
+ "0x4ac20": {
+  "name": "__xargmatch_internal",
+  "size": 130
+ },
+ "0xac80": {
+  "name": "words_add_regex",
+  "size": 39
+ },
+ "0x14760": {
+  "name": "re_match",
+  "size": 80
+ },
+ "0x55b00": {
+  "name": "isdir",
+  "size": 143
+ },
+ "0x2c250": {
+  "name": "strlower",
+  "size": 59
+ },
+ "0x4d6a0": {
+  "name": "sig_number",
+  "size": 220
+ },
+ "0x4878": {
+  "name": "encodeStrings_litStr9_i$nit",
+  "size": 6
+ },
+ "0x50fc0": {
+  "name": "da_unique",
+  "size": 128
+ },
+ "0x32910": {
+  "name": "a2ps_printers_font_known_p",
+  "size": 39
+ },
+ "0x32bb0": {
+  "name": "a2ps_ppd_list_long",
+  "size": 39
+ },
+ "0x4fe00": {
+  "name": "da_resize",
+  "size": 88
+ },
+ "0x4880": {
+  "name": "behavior_i$nit",
+  "size": 6
+ },
+ "0x4f8b0": {
+  "name": "pw_glob_print",
+  "size": 57
+ },
+ "0x57730": {
+  "name": "ppd_create_buffer",
+  "size": 141
+ },
+ "0x4be50": {
+  "name": "hash_free",
+  "size": 89
+ },
+ "0x30bc0": {
+  "name": "face_eo_ps",
+  "size": 226
+ },
+ "0x2beb0": {
+  "name": "output_dump",
+  "size": 225
+ },
+ "0x46140": {
+  "name": "font_is_to_reencode",
+  "size": 51
+ },
+ "0x31b10": {
+  "name": "user_options_table_new",
+  "size": 11
+ },
+ "0x2c050": {
+  "name": "undivert",
+  "size": 67
+ },
+ "0x470d0": {
+  "name": "_a2ps_ppd_list_long",
+  "size": 187
+ },
+ "0xf260": {
+  "name": "subcontract",
+  "size": 1803
+ },
+ "0x24360": {
+  "name": "psset_in",
+  "size": 21
+ },
+ "0x48d10": {
+  "name": "a2ps_common_free",
+  "size": 30
+ },
+ "0x2c870": {
+  "name": "ps_switch_encoding",
+  "size": 235
+ },
+ "0x4da60": {
+  "name": "xrealloc",
+  "size": 55
+ },
+ "0x326d0": {
+  "name": "a2ps_printers_default_ppdkey_get",
+  "size": 18
+ },
+ "0x2c4c0": {
+  "name": "xpopen",
+  "size": 43
+ },
+ "0x48210": {
+  "name": "documentation_print_plain",
+  "size": 600
+ },
+ "0x583b0": {
+  "name": "ppdpush_buffer_state",
+  "size": 243
+ },
+ "0x4aaa0": {
+  "name": "argmatch_invalid",
+  "size": 97
+ },
+ "0x4820": {
+  "name": "delegation_table_i$nit",
+  "size": 6
+ },
+ "0xb8d0": {
+  "name": "style_sheet_self_print",
+  "size": 489
+ },
+ "0x24100": {
+  "name": "ps_scan_buffer",
+  "size": 249
+ },
+ "0x58b30": {
+  "name": "tterm_initialize",
+  "size": 375
+ },
+ "0x45bb0": {
+  "name": "afmset_lineno",
+  "size": 18
+ },
+ "0x45ba0": {
+  "name": "afmget_text",
+  "size": 13
+ },
+ "0x228a0": {
+  "name": "sshget_leng",
+  "size": 12
+ },
+ "0xacb0": {
+  "name": "words_set_no_face",
+  "size": 55
+ },
+ "0xc610": {
+  "name": "list_style_sheets_texinfo",
+  "size": 306
+ },
+ "0x43e50": {
+  "name": "add_process_color",
+  "size": 53
+ },
+ "0xd520": {
+  "name": "pattern_rule_new",
+  "size": 100
+ },
+ "0x4fe60": {
+  "name": "da_grow",
+  "size": 142
+ },
+ "0x50ab0": {
+  "name": "da_qsort_with_arg",
+  "size": 1285
+ },
+ "0x50230": {
+  "name": "da_insert_at",
+  "size": 224
+ },
+ "0x2c590": {
+  "name": "xrpopen",
+  "size": 41
+ },
+ "0x337d0": {
+  "name": "list_pagedevice",
+  "size": 46
+ },
+ "0x33160": {
+  "name": "new_ps_status",
+  "size": 188
+ },
+ "0x4a5a0": {
+  "name": "a2ps_ppd_parse",
+  "size": 219
+ },
+ "0x4810": {
+  "name": "strip_level_i$nit",
+  "size": 6
+ },
+ "0x4e650": {
+  "name": "getshdelim_numbered",
+  "size": 107
+ },
+ "0x4e6c0": {
+  "name": "getshdelim",
+  "size": 130
+ },
+ "0x47bb0": {
+  "name": "stream_ropen",
+  "size": 48
+ },
+ "0x31cb0": {
+  "name": "a2ps_print_string",
+  "size": 92
+ },
+ "0x4c520": {
+  "name": "get_quoting_style",
+  "size": 46
+ },
+ "0x440d0": {
+  "name": "dump_setup",
+  "size": 46
+ },
+ "0x28740": {
+  "name": "set_encoding",
+  "size": 29
+ },
+ "0x2c9e0": {
+  "name": "page_flush",
+  "size": 58
+ },
+ "0x4eab0": {
+  "name": "pw_prepend_string_to_path",
+  "size": 119
+ },
+ "0x6860": {
+  "name": "main",
+  "size": 2419
+ },
+ "0x4000": {
+  "name": "_init",
+  "size": 0
+ },
+ "0x51580": {
+  "name": "ds_print_stats",
+  "size": 291
+ },
+ "0xa530": {
+  "name": "style_sheet_set_requirement",
+  "size": 138
+ },
+ "0x58cb0": {
+  "name": "xstrtol",
+  "size": 814
+ },
+ "0x2a060": {
+  "name": "list_media_short",
+  "size": 127
+ },
+ "0x8818": {
+  "name": "re_syntax_table_i$nit",
+  "size": 6
+ },
+ "0x58590": {
+  "name": "ppd_scan_buffer",
+  "size": 249
+ },
+ "0xfc20": {
+  "name": "re_set_syntax",
+  "size": 36
+ },
+ "0x48cc0": {
+  "name": "a2ps_common_reset",
+  "size": 21
+ },
+ "0x2e450": {
+  "name": "ps_begin_file",
+  "size": 249
+ },
+ "0x31b70": {
+  "name": "user_option_get",
+  "size": 87
+ },
+ "0x32940": {
+  "name": "a2ps_printers_list_short",
+  "size": 76
+ },
+ "0x45f60": {
+  "name": "font_info_table_free",
+  "size": 43
+ },
+ "0x31a90": {
+  "name": "a2_read_sys_config",
+  "size": 117
+ },
+ "0x4c080": {
+  "name": "hash_dump",
+  "size": 228
+ },
+ "0xef30": {
+  "name": "add_delegation",
+  "size": 537
+ },
+ "0x51040": {
+  "name": "da_merge",
+  "size": 561
+ }
+}

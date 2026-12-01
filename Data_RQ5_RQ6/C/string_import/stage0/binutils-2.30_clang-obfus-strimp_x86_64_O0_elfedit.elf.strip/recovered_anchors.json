@@ -1,0 +1,436 @@
+{
+  "format": 1,
+  "binary": "/tmp/rq56_9k80ni0n/binutils-2.30_clang-obfus-strimp_x86_64_O0_elfedit.elf/normalized.bin",
+  "load_base": "0x555555554000",
+  "anchors": [
+    {
+      "kind": "str",
+      "value": " Update the ELF header of ELF files\n",
+      "source": "dynamic_image",
+      "data_addr": "0xe4c0",
+      "used_at": [],
+      "size": 36,
+      "runs": [
+        0,
+        1,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "  --input-mach <machine>      Set input machine type to <machine>\n  --output-mach <machine>     Set output machine type to <machine>\n  --input-type <type>         Set input file type to <type>\n  --output-type <type>        Set output file type to <type>\n  --input-osabi <osabi>       Set input OSABI to <osabi>\n  --output-osabi <osabi>      Set output OSABI to <osabi>\n  -h --help                   Display this information\n  -v --version                Display the version number of %s\n",
+      "source": "dynamic_image",
+      "data_addr": "0xe4f0",
+      "used_at": [],
+      "size": 487,
+      "runs": [
+        0,
+        1,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "Usage: %s <option(s)> elffile(s)\n",
+      "source": "dynamic_image",
+      "data_addr": "0xe730",
+      "used_at": [],
+      "size": 33,
+      "runs": [
+        0,
+        1,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "<http://www.sourceware.org/bugzilla/>",
+      "source": "dynamic_image",
+      "data_addr": "0xe760",
+      "used_at": [],
+      "size": 37,
+      "runs": [
+        0,
+        1,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "setlocale",
+      "source": "dynamic_image",
+      "data_addr": "0xe786",
+      "used_at": [],
+      "size": 9,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": " The options are:\n",
+      "source": "dynamic_image",
+      "data_addr": "0xe790",
+      "used_at": [],
+      "size": 18,
+      "runs": [
+        0,
+        1,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "setlocale",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x61eb"
+      ],
+      "api": "dlsym",
+      "arg": "arg1",
+      "region": "image",
+      "arg_addr": "0xe786",
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "Usage: %s <option(s)> elffile(s)\n",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x6854"
+      ],
+      "api": "fprintf",
+      "arg": "arg1",
+      "region": "image",
+      "arg_addr": "0xe730",
+      "runs": [
+        0,
+        1,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": " Update the ELF header of ELF files\n",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x6877"
+      ],
+      "api": "fprintf",
+      "arg": "arg1",
+      "region": "image",
+      "arg_addr": "0xe4c0",
+      "runs": [
+        0,
+        1,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": " The options are:\n",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x689a"
+      ],
+      "api": "fprintf",
+      "arg": "arg1",
+      "region": "image",
+      "arg_addr": "0xe790",
+      "runs": [
+        0,
+        1,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "  --input-mach <machine>      Set input machine type to <machine>\n  --output-mach <machine>     Set output machine type to <machine>\n  --input-type <type>         Set input file type to <type>\n  --output-type <type>        Set output file type to <type>\n  --input-osabi <osabi>       Set input OSABI to <osabi>\n  --output-osabi <osabi>      Set output OSABI to <osabi>\n  -h --help                   Display this information\n  -v --version                Display the version number of %s\n",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x68c4"
+      ],
+      "api": "fprintf",
+      "arg": "arg1",
+      "region": "image",
+      "arg_addr": "0xe4f0",
+      "runs": [
+        0,
+        1,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "Report bugs to %s\n",
+      "source": "dynamic_image",
+      "data_addr": "0xe6e0",
+      "used_at": [],
+      "size": 18,
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "<http://www.sourceware.org/bugzilla/>",
+      "source": "dynamic_image",
+      "data_addr": "0xe700",
+      "used_at": [],
+      "size": 37,
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "Usage: elfedit <option(s)> elffile(s)",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555565010",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": " Update the ELF header of ELF files",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555565036",
+      "suspect_leftover": null,
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": " The options are:",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x55555556505a",
+      "suspect_leftover": null,
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "  --input-mach <machine>      Set input machine type to <machine>",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x55555556506c",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "  --output-mach <machine>     Set output machine type to <machine>",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555555650ae",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "  --input-type <type>         Set input file type to <type>",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555555650f1",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "  --output-type <type>        Set output file type to <type>",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x55555556512d",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "  --input-osabi <osabi>       Set input OSABI to <osabi>",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x55555556516a",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "  --output-osabi <osabi>      Set output OSABI to <osabi>",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555555651a3",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "  -h --help                   Display this information",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555555651dd",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "  -v --version                Display the version number of elfedit",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555565214",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "Report bugs to <http://www.sourceware.org/bugzilla/>",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555565258",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "Report bugs to %s\n",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x691f"
+      ],
+      "api": "fprintf",
+      "arg": "arg1",
+      "region": "image",
+      "arg_addr": "0xe6e0",
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "<http://www.sourceware.org/bugzilla/>",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x691f"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "image",
+      "arg_addr": "0xe700",
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "GNU elfedit (GNU Binutils) 2.30",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555565010",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        2
+      ]
+    },
+    {
+      "kind": "import",
+      "value": "setlocale",
+      "source": "dlsym",
+      "data_addr": "0xe4b0",
+      "used_at": [
+        "0x621c",
+        "0x623c"
+      ],
+      "library": "",
+      "slots": [
+        "0xe4b0"
+      ],
+      "resolver_call_site": "0x61eb",
+      "resolved_value": "0x7fffb7e11290"
+    }
+  ]
+}

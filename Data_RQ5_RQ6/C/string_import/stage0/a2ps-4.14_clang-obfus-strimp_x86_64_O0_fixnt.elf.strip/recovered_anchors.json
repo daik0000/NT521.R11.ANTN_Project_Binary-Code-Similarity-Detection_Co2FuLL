@@ -1,0 +1,466 @@
+{
+  "format": 1,
+  "binary": "/tmp/rq56_rmbgqg4k/a2ps-4.14_clang-obfus-strimp_x86_64_O0_fixnt.elf/normalized.bin",
+  "load_base": "0x555555554000",
+  "anchors": [
+    {
+      "kind": "str",
+      "value": "34150+.69.+/<+ABCDFH24EG<IJ<LMNNKOPQ539R6EBSTUVWDXCAHIKYFZ^LGU[_OQ\\`JaMPRbV]]TcZX[dfgSYh\\Wkaijmn_`^loqrtbsgwph|rzcfxdjiky{{lp~n}}p",
+      "source": "dynamic_image",
+      "data_addr": "0xf17a",
+      "used_at": [],
+      "size": 130,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "qwomsz",
+      "source": "dynamic_image",
+      "data_addr": "0xf282",
+      "used_at": [],
+      "size": 6,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "ue?=:7,)(&%\"",
+      "source": "dynamic_image",
+      "data_addr": "0xf738",
+      "used_at": [],
+      "size": 12,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "\");<>B",
+      "source": "dynamic_image",
+      "data_addr": "0x10432",
+      "used_at": [],
+      "size": 6,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "IJKLQMRNTU[WXY\\]^bfghijlrty}",
+      "source": "dynamic_image",
+      "data_addr": "0x10452",
+      "used_at": [],
+      "size": 28,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": " ##-$$",
+      "source": "dynamic_image",
+      "data_addr": "0x108ca",
+      "used_at": [],
+      "size": 6,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "'8(-",
+      "source": "dynamic_image",
+      "data_addr": "0x108d8",
+      "used_at": [],
+      "size": 4,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "+---.2",
+      "source": "dynamic_image",
+      "data_addr": "0x108f4",
+      "used_at": [],
+      "size": 6,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "!--!",
+      "source": "dynamic_image",
+      "data_addr": "0x10902",
+      "used_at": [],
+      "size": 4,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "-*503-;19<6--H-GAD-8EBF;C***---IK--O--P--8^-;;*LJN*MUR*----T-SQXY[-V-8\\We-;_a-;Z*]`b*f-md*jhk---ci-lg-q---8opn-;**-r*x-;y-",
+      "source": "dynamic_image",
+      "data_addr": "0x10914",
+      "used_at": [],
+      "size": 122,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "-sw-t{z|--",
+      "source": "dynamic_image",
+      "data_addr": "0x10a0a",
+      "used_at": [],
+      "size": 10,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "*---",
+      "source": "dynamic_image",
+      "data_addr": "0x10a4c",
+      "used_at": [],
+      "size": 4,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "--8-;;;*",
+      "source": "dynamic_image",
+      "data_addr": "0x10a60",
+      "used_at": [],
+      "size": 8,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": ";;*-",
+      "source": "dynamic_image",
+      "data_addr": "0x10ab6",
+      "used_at": [],
+      "size": 4,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": ";;;--",
+      "source": "dynamic_image",
+      "data_addr": "0x10afa",
+      "used_at": [],
+      "size": 5,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "8;;-;-*--",
+      "source": "dynamic_image",
+      "data_addr": "0x10b32",
+      "used_at": [],
+      "size": 9,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "-8-;",
+      "source": "dynamic_image",
+      "data_addr": "0x10b60",
+      "used_at": [],
+      "size": 4,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "8*;---",
+      "source": "dynamic_image",
+      "data_addr": "0x10bb4",
+      "used_at": [],
+      "size": 6,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "-------8;-*-",
+      "source": "dynamic_image",
+      "data_addr": "0x10bda",
+      "used_at": [],
+      "size": 12,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "----",
+      "source": "dynamic_image",
+      "data_addr": "0x10d24",
+      "used_at": [],
+      "size": 4,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "------",
+      "source": "dynamic_image",
+      "data_addr": "0x10d36",
+      "used_at": [],
+      "size": 6,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "u?=:7,)&\"",
+      "source": "dynamic_image",
+      "data_addr": "0x10dca",
+      "used_at": [],
+      "size": 9,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "vv@>;8-*@'>;8-*'%",
+      "source": "dynamic_image",
+      "data_addr": "0x10ee8",
+      "used_at": [],
+      "size": 17,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "TMPDIR",
+      "source": "dynamic_image",
+      "data_addr": "0x111b8",
+      "used_at": [],
+      "size": 6,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "getpid",
+      "source": "dynamic_image",
+      "data_addr": "0x112f8",
+      "used_at": [],
+      "size": 6,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "/tmp",
+      "source": "dynamic_image",
+      "data_addr": "0x112ff",
+      "used_at": [],
+      "size": 4,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "getpid",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0xba2e"
+      ],
+      "api": "dlsym",
+      "arg": "arg1",
+      "region": "image",
+      "arg_addr": "0x112f8",
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "TMPDIR",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0xba5a"
+      ],
+      "api": "getenv",
+      "arg": "arg0",
+      "region": "image",
+      "arg_addr": "0x111b8",
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "3foov",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555568082",
+      "suspect_leftover": null,
+      "runs": [
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "0x401000",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555568088",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "test",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555568091",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        3
+      ]
+    },
+    {
+      "kind": "import",
+      "value": "getpid",
+      "source": "dlsym",
+      "data_addr": "0x11090",
+      "used_at": [
+        "0xba97"
+      ],
+      "library": "",
+      "slots": [
+        "0x11090"
+      ],
+      "resolver_call_site": "0xba2e",
+      "resolved_value": "0x7fffb7ed56c0"
+    }
+  ]
+}

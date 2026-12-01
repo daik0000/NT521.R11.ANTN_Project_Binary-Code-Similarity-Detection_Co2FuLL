@@ -1,0 +1,342 @@
+{
+ "0x22c0": {
+  "name": "deregister_tm_clones",
+  "size": 0
+ },
+ "0x22f0": {
+  "name": "register_tm_clones",
+  "size": 0
+ },
+ "0x2330": {
+  "name": "__do_global_dtors_aux",
+  "size": 0
+ },
+ "0x2380": {
+  "name": "frame_dummy",
+  "size": 0
+ },
+ "0x6530": {
+  "name": "elf_machine",
+  "size": 293
+ },
+ "0x6660": {
+  "name": "elf_class",
+  "size": 103
+ },
+ "0x66d0": {
+  "name": "elf_type",
+  "size": 182
+ },
+ "0x6790": {
+  "name": "elf_osabi",
+  "size": 140
+ },
+ "0x6820": {
+  "name": "usage",
+  "size": 270
+ },
+ "0x6930": {
+  "name": "process_file",
+  "size": 400
+ },
+ "0x6ac0": {
+  "name": "check_file",
+  "size": 334
+ },
+ "0x6c10": {
+  "name": "process_archive",
+  "size": 1356
+ },
+ "0x7160": {
+  "name": "process_object",
+  "size": 171
+ },
+ "0x7210": {
+  "name": "get_file_header",
+  "size": 1380
+ },
+ "0x7780": {
+  "name": "update_elf_header",
+  "size": 1055
+ },
+ "0x8c10": {
+  "name": "process_archive_index_and_symbols",
+  "size": 1186
+ },
+ "0x9ba0": {
+  "name": "consume_whitespace",
+  "size": 63
+ },
+ "0xa160": {
+  "name": "only_whitespace",
+  "size": 106
+ },
+ "0x5c70": {
+  "name": "osabis_i$nit",
+  "size": 390
+ },
+ "0x8620": {
+  "name": "byte_get_64",
+  "size": 148
+ },
+ "0x98e0": {
+  "name": "buildargv",
+  "size": 691
+ },
+ "0x5f10": {
+  "name": "encodeStrings_litStr8_i$nit",
+  "size": 6
+ },
+ "0x5f90": {
+  "name": "encodeStrings_litStr9_i$nit",
+  "size": 6
+ },
+ "0x5e60": {
+  "name": "megaInit",
+  "size": 146
+ },
+ "0x97d0": {
+  "name": "dupargv",
+  "size": 188
+ },
+ "0xa5a0": {
+  "name": "strncmp",
+  "size": 136
+ },
+ "0x5f40": {
+  "name": "encodeStrings_litStr5_i$nit",
+  "size": 6
+ },
+ "0xa280": {
+  "name": "dos_lbasename",
+  "size": 144
+ },
+ "0x5e20": {
+  "name": "archive_file_size_i$nit",
+  "size": 6
+ },
+ "0x5f88": {
+  "name": "elf_header_i$nit",
+  "size": 6
+ },
+ "0x7ba0": {
+  "name": "print_version",
+  "size": 72
+ },
+ "0x5e28": {
+  "name": "encodeStrings_litStr3_i$nit",
+  "size": 6
+ },
+ "0x7bf0": {
+  "name": "error",
+  "size": 252
+ },
+ "0x5f30": {
+  "name": "_1_main__externalFunctionPtrArray_i$nit",
+  "size": 6
+ },
+ "0x5f38": {
+  "name": "encodeStrings_litStr2_i$nit",
+  "size": 6
+ },
+ "0x5f70": {
+  "name": "program_name_i$nit",
+  "size": 20
+ },
+ "0x9530": {
+  "name": "get_archive_member_name_at",
+  "size": 243
+ },
+ "0xa220": {
+  "name": "unix_lbasename",
+  "size": 91
+ },
+ "0xa628": {
+  "name": "_fini",
+  "size": 0
+ },
+ "0x5f50": {
+  "name": "encodeStrings_litStr6_i$nit",
+  "size": 6
+ },
+ "0x90c0": {
+  "name": "setup_nested_archive",
+  "size": 160
+ },
+ "0x91d0": {
+  "name": "get_archive_member_name",
+  "size": 862
+ },
+ "0xa4f0": {
+  "name": "xrealloc",
+  "size": 96
+ },
+ "0x5e18": {
+  "name": "encodeStrings_litStr7_i$nit",
+  "size": 6
+ },
+ "0x5e00": {
+  "name": "output_elf_class_i$nit",
+  "size": 16
+ },
+ "0xa440": {
+  "name": "xmalloc",
+  "size": 66
+ },
+ "0xa360": {
+  "name": "xmalloc_set_program_name",
+  "size": 55
+ },
+ "0xa550": {
+  "name": "xstrdup",
+  "size": 77
+ },
+ "0x6150": {
+  "name": "input_elf_machine_i$nit",
+  "size": 16
+ },
+ "0x8550": {
+  "name": "byte_get_signed",
+  "size": 199
+ },
+ "0x5f48": {
+  "name": "archive_file_offset_i$nit",
+  "size": 6
+ },
+ "0x9d20": {
+  "name": "expandargv",
+  "size": 1080
+ },
+ "0xa310": {
+  "name": "lbasename",
+  "size": 27
+ },
+ "0x5e30": {
+  "name": "encodeStrings_litStr10_i$nit",
+  "size": 6
+ },
+ "0x2390": {
+  "name": "_3_stringEncoder",
+  "size": 14552
+ },
+ "0x9890": {
+  "name": "freeargv",
+  "size": 78
+ },
+ "0xa1d0": {
+  "name": "countargv",
+  "size": 70
+ },
+ "0x5f18": {
+  "name": "encodeStrings_litStr1_i$nit",
+  "size": 6
+ },
+ "0x9160": {
+  "name": "release_archive",
+  "size": 112
+ },
+ "0x5fa0": {
+  "name": "output_elf_osabi_i$nit",
+  "size": 16
+ },
+ "0x5e10": {
+  "name": "encodeStrings_litStr0_i$nit",
+  "size": 6
+ },
+ "0x2290": {
+  "name": "_start",
+  "size": 38
+ },
+ "0x6160": {
+  "name": "input_elf_type_i$nit",
+  "size": 16
+ },
+ "0x6170": {
+  "name": "encodeStrings_litStr4_i$nit",
+  "size": 6
+ },
+ "0x7cf0": {
+  "name": "warn",
+  "size": 252
+ },
+ "0x5e40": {
+  "name": "output_elf_type_i$nit",
+  "size": 16
+ },
+ "0x86c0": {
+  "name": "adjust_relative_path",
+  "size": 416
+ },
+ "0x6180": {
+  "name": "main",
+  "size": 940
+ },
+ "0x82d0": {
+  "name": "byte_get_big_endian",
+  "size": 632
+ },
+ "0x5f20": {
+  "name": "output_elf_machine_i$nit",
+  "size": 16
+ },
+ "0xa330": {
+  "name": "xexit",
+  "size": 35
+ },
+ "0xa3a0": {
+  "name": "xmalloc_failed",
+  "size": 150
+ },
+ "0x7f10": {
+  "name": "byte_put_big_endian",
+  "size": 312
+ },
+ "0x8860": {
+  "name": "setup_archive",
+  "size": 930
+ },
+ "0x5f60": {
+  "name": "ehdr64_i$nit",
+  "size": 6
+ },
+ "0x5e50": {
+  "name": "input_elf_osabi_i$nit",
+  "size": 16
+ },
+ "0x5f00": {
+  "name": "input_elf_class_i$nit",
+  "size": 16
+ },
+ "0x9be0": {
+  "name": "writeargv",
+  "size": 306
+ },
+ "0x8050": {
+  "name": "byte_get_little_endian",
+  "size": 632
+ },
+ "0x7df0": {
+  "name": "byte_put_little_endian",
+  "size": 288
+ },
+ "0x9630": {
+  "name": "make_qualified_name",
+  "size": 411
+ },
+ "0x5fb0": {
+  "name": "options_i$nit",
+  "size": 408
+ },
+ "0x2000": {
+  "name": "_init",
+  "size": 0
+ },
+ "0xa490": {
+  "name": "xcalloc",
+  "size": 94
+ },
+ "0x5f58": {
+  "name": "ehdr32_i$nit",
+  "size": 6
+ }
+}

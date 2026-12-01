@@ -1,0 +1,1131 @@
+{
+  "format": 1,
+  "binary": "/tmp/rq56_v9xyxt_o/binutils-2.30_clang-obfus-strimp_x86_64_O0_objcopy.elf/normalized.bin",
+  "load_base": "0x555555554000",
+  "anchors": [
+    {
+      "kind": "str",
+      "value": "  -I --input-target <bfdname>      Assume input file is in format <bfdname>\n  -O --output-target <bfdname>     Create an output file in format <bfdname>\n  -B --binary-architecture <arch>  Set output arch, when input is arch-less\n  -F --target <bfdname>            Set both input and output format to <bfdname>\n     --debugging                   Convert debugging information, if possible\n  -p --preserve-dates              Copy modified/access timestamps to the output\n",
+      "source": "dynamic_image",
+      "data_addr": "0x1fbe50",
+      "used_at": [],
+      "size": 469,
+      "runs": [
+        0,
+        1,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "  -j --only-section <name>         Only copy section <name> into the output\n     --add-gnu-debuglink=<file>    Add section .gnu_debuglink linking to <file>\n  -R --remove-section <name>       Remove section <name> from the output\n     --remove-relocations <name>   Remove relocations from section <name>\n  -S --strip-all                   Remove all symbol and relocation information\n  -g --strip-debug                 Remove all debugging symbols & sections\n     --strip-dwo                   Remove all DWO sections\n     --strip-unneeded              Remove all symbols not needed by relocations\n  -N --strip-symbol <name>         Do not copy symbol <name>\n     --strip-unneeded-symbol <name>\n                                   Do not copy symbol <name> unless needed by\n                                     relocations\n     --only-keep-debug             Strip everything but the debug information\n     --extract-dwo                 Copy only DWO sections\n     --extract-symbol              Remove section contents but keep symbols\n  -K --keep-symbol <name>          Do not strip symbol <name>\n     --keep-file-symbols           Do not strip file symbol(s)\n     --localize-hidden             Turn all ELF hidden symbols into locals\n  -L --localize-symbol <name>      Force symbol <name> to be marked as a local\n     --globalize-symbol <name>     Force symbol <name> to be marked as a global\n  -G --keep-global-symbol <name>   Localize all symbols except <name>\n  -W --weaken-symbol <name>        Force symbol <name> to be marked as a weak\n     --weaken                      Force all global symbols to be marked as weak\n  -w --wildcard                    Permit wildcard in symbol comparison\n  -x --discard-all                 Remove all non-global symbols\n  -X --discard-locals              Remove any compiler-generated symbols\n  -i --interleave[=<number>]       Only copy N out of every <number> bytes\n     --interleave-width <number>   Set N for --interleave\n  -b --byte <num>                  Select byte <num> in every interleaved block\n     --gap-fill <val>              Fill gaps between sections with <val>\n     --pad-to <addr>               Pad the last section up to address <addr>\n     --set-start <addr>            Set the start address to <addr>\n    {--change-start|--adjust-start} <incr>\n                                   Add <incr> to the start address\n    {--change-addresses|--adjust-vma} <incr>\n                                   Add <incr> to LMA, VMA and start addresses\n    {--change-section-address|--adjust-section-vma} <name>{=|+|-}<val>\n                                   Change LMA and VMA of section <name> by <val>\n     --change-section-lma <name>{=|+|-}<val>\n                                   Change the LMA of section <name> by <val>\n     --change-section-vma <name>{=|+|-}<val>\n                                   Change the VMA of section <name> by <val>\n    {--[no-]change-warnings|--[no-]adjust-warnings}\n                                   Warn if a named section does not exist\n     --set-section-flags <name>=<flags>\n                                   Set section <name>'s properties to <flags>\n     --add-section <name>=<file>   Add section <name> found in <file> to output\n     --update-section <name>=<file>\n                                   Update contents of section <name> with\n                                   contents found in <file>\n     --dump-section <name>=<file>  Dump the contents of section <name> into <file>\n     --rename-section <old>=<new>[,<flags>] Rename section <old> to <new>\n     --long-section-names {enable|disable|keep}\n                                   Handle long section names in Coff objects.\n     --change-leading-char         Force output format's leading character style\n     --remove-leading-char         Remove leading character from global symbols\n     --reverse-bytes=<num>         Reverse <num> bytes at a time, in output sections with content\n     --redefine-sym <old>=<new>    Redefine symbol name <old> to <new>\n     --redefine-syms <file>        --redefine-sym for all symbol pairs \n                                     listed in <file>\n     --srec-len <number>           Restrict the length of generated Srecords\n     --srec-forceS3                Restrict the type of generated Srecords to S3\n     --strip-symbols <file>        -N for all symbols listed in <file>\n     --strip-unneeded-symbols <file>\n                                   --strip-unneeded-symbol for all symbols listed\n                                     in <file>\n     --keep-symbols <file>         -K for all symbols listed in <file>\n     --localize-symbols <file>     -L for all symbols listed in <file>\n     --globalize-symbols <file>    --globalize-symbol for all in <file>\n     --keep-global-symbols <file>  -G for all symbols listed in <file>\n     --weaken-symbols <file>       -W for all symbols listed in <file>\n     --add-symbol <name>=[<section>:]<value>[,<flags>]  Add a symbol\n     --alt-machine-code <index>    Use the target's <index>'th alternative machine\n     --writable-text               Mark the output text as writable\n     --readonly-text               Make the output text write protected\n     --pure                        Mark the output file as demand paged\n     --impure                      Mark the output file as impure\n     --prefix-symbols <prefix>     Add <prefix> to start of every symbol name\n     --prefix-sections <prefix>    Add <prefix> to start of every section name\n     --prefix-alloc-sections <prefix>\n                                   Add <prefix> to start of every allocatable\n                                     section name\n     --file-alignment <num>        Set PE file alignment to <num>\n     --heap <reserve>[,<commit>]   Set PE reserve/commit heap to <reserve>/\n                                   <commit>\n     --image-base <address>        Set PE image base to <address>\n     --section-alignment <num>     Set PE section alignment to <num>\n     --stack <reserve>[,<commit>]  Set PE reserve/commit stack to <reserve>/\n                                   <commit>\n     --subsystem <name>[:<version>]\n                                   Set PE subsystem to <name> [& <version>]\n     --compress-debug-sections[={none|zlib|zlib-gnu|zlib-gabi}]\n                                   Compress DWARF debug sections using zlib\n     --decompress-debug-sections   Decompress DWARF debug sections using zlib\n     --elf-stt-common=[yes|no]     Generate ELF common symbols with STT_COMMON\n                                     type\n  -M  --merge-notes                Remove redundant entries in note sections\n      --no-merge-notes             Do not attempt to remove redundant notes (default)\n  -v --verbose                     List all object files modified\n  @<file>                          Read options from <file>\n  -V --version                     Display this program's version number\n  -h --help                        Display this output\n     --info                        List object formats & architectures supported\n",
+      "source": "dynamic_image",
+      "data_addr": "0x1fc030",
+      "used_at": [],
+      "size": 7018,
+      "runs": [
+        0,
+        1,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": " Copies a binary file, possibly transforming it in the process\n",
+      "source": "dynamic_image",
+      "data_addr": "0x1fdbc0",
+      "used_at": [],
+      "size": 63,
+      "runs": [
+        0,
+        1,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "setlocale",
+      "source": "dynamic_image",
+      "data_addr": "0x1fdc00",
+      "used_at": [],
+      "size": 9,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "  -D --enable-deterministic-archives\n                                   Produce deterministic output when stripping archives\n  -U --disable-deterministic-archives\n                                   Disable -D behavior (default)\n",
+      "source": "dynamic_image",
+      "data_addr": "0x1fdc20",
+      "used_at": [],
+      "size": 228,
+      "static_duplicate": true,
+      "runs": [
+        0,
+        1,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "Usage: %s [option(s)] in-file [out-file]\n",
+      "source": "dynamic_image",
+      "data_addr": "0x1fdd40",
+      "used_at": [],
+      "size": 41,
+      "runs": [
+        0,
+        1,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "<http://www.sourceware.org/bugzilla/>",
+      "source": "dynamic_image",
+      "data_addr": "0x1fdd70",
+      "used_at": [],
+      "size": 37,
+      "static_duplicate": true,
+      "runs": [
+        0,
+        1,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": " The options are:\n",
+      "source": "dynamic_image",
+      "data_addr": "0x1fdda0",
+      "used_at": [],
+      "size": 18,
+      "static_duplicate": true,
+      "runs": [
+        0,
+        1,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "setlocale",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x5d29e"
+      ],
+      "api": "dlsym",
+      "arg": "arg1",
+      "region": "image",
+      "arg_addr": "0x1fdc00",
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "Usage: %s [option(s)] in-file [out-file]\n",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x68c74"
+      ],
+      "api": "fprintf",
+      "arg": "arg1",
+      "region": "image",
+      "arg_addr": "0x1fdd40",
+      "runs": [
+        0,
+        1,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/27deb5bd_normalized.bin",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x68c74"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "stack",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": " Copies a binary file, possibly transforming it in the process\n",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x68c97"
+      ],
+      "api": "fprintf",
+      "arg": "arg1",
+      "region": "image",
+      "arg_addr": "0x1fdbc0",
+      "runs": [
+        0,
+        1,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "  -I --input-target <bfdname>      Assume input file is in format <bfdname>\n  -O --output-target <bfdname>     Create an output file in format <bfdname>\n  -B --binary-architecture <arch>  Set output arch, when input is arch-less\n  -F --target <bfdname>            Set both input and output format to <bfdname>\n     --debugging                   Convert debugging information, if possible\n  -p --preserve-dates              Copy modified/access timestamps to the output\n",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x68cdd"
+      ],
+      "api": "fprintf",
+      "arg": "arg1",
+      "region": "image",
+      "arg_addr": "0x1fbe50",
+      "runs": [
+        0,
+        1,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/27deb5bd_normalized.bin",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x8e5bc"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "stack",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "Report bugs to %s\n",
+      "source": "dynamic_image",
+      "data_addr": "0x1fdba0",
+      "used_at": [],
+      "size": 18,
+      "static_duplicate": true,
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "<http://www.sourceware.org/bugzilla/>",
+      "source": "dynamic_image",
+      "data_addr": "0x1fdd10",
+      "used_at": [],
+      "size": 37,
+      "static_duplicate": true,
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "386 elf32-iamcu elf32-x86-64 a.out-i386-linux pei-i386 pei-x86-64 elf64-l1om elf64-k1om elf64-little elf64-big elf32-little elf32-big plugin srec symbolsrec verilog tekhex binary ihex",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555754d90",
+      "suspect_leftover": null,
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "Report bugs to <http://www.sourceware.org/bugzilla/>",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555754e48",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": " contents found in <file>",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555754e7d",
+      "suspect_leftover": null,
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "     --dump-section <name>=<file>  Dump the contents of section <name> into <file>",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555754e97",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "     --rename-section <old>=<new>[,<flags>] Rename section <old> to <new>",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555754eea",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "     --long-section-names {enable|disable|keep}",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555754f34",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                                   Handle long section names in Coff objects.",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555754f64",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "     --change-leading-char         Force output format's leading character style",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555754fb2",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "     --remove-leading-char         Remove leading character from global symbols",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555755003",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "     --reverse-bytes=<num>         Reverse <num> bytes at a time, in output sections with content",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555755053",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "     --redefine-sym <old>=<new>    Redefine symbol name <old> to <new>",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555557550b5",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "     --redefine-syms <file>        --redefine-sym for all symbol pairs ",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555557550fc",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                                     listed in <file>",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555755144",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "     --srec-len <number>           Restrict the length of generated Srecords",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x55555575517a",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "     --srec-forceS3                Restrict the type of generated Srecords to S3",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555557551c7",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "     --strip-symbols <file>        -N for all symbols listed in <file>",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555755218",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "     --strip-unneeded-symbols <file>",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x55555575525f",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                                   --strip-unneeded-symbol for all symbols listed",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555755284",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                                     in <file>",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555557552d6",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "     --keep-symbols <file>         -K for all symbols listed in <file>",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555755305",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "     --localize-symbols <file>     -L for all symbols listed in <file>",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x55555575534c",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "     --globalize-symbols <file>    --globalize-symbol for all in <file>",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555755393",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "     --keep-global-symbols <file>  -G for all symbols listed in <file>",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555557553db",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "     --weaken-symbols <file>       -W for all symbols listed in <file>",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555755422",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "     --add-symbol <name>=[<section>:]<value>[,<flags>]  Add a symbol",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555755469",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "     --alt-machine-code <index>    Use the target's <index>'th alternative machine",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555557554ae",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "     --writable-text               Mark the output text as writable",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555755501",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "     --readonly-text               Make the output text write protected",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555755545",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "     --pure                        Mark the output file as demand paged",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x55555575558d",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "     --impure                      Mark the output file as impure",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555557555d5",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "     --prefix-symbols <prefix>     Add <prefix> to start of every symbol name",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555755617",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "     --prefix-sections <prefix>    Add <prefix> to start of every section name",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555755665",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "     --prefix-alloc-sections <prefix>",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555557556b4",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                                   Add <prefix> to start of every allocatable",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555557556da",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                                     section name",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555755728",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "     --file-alignment <num>        Set PE file alignment to <num>",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x55555575575a",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "     --heap <reserve>[,<commit>]   Set PE reserve/commit heap to <reserve>/",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x55555575579c",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                                   <commit>",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555557557e8",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "     --image-base <address>        Set PE image base to <address>",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555755814",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "     --section-alignment <num>     Set PE section alignment to <num>",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555755856",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "     --stack <reserve>[,<commit>]  Set PE reserve/commit stack to <reserve>/",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x55555575589b",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "     --subsystem <name>[:<version>]",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555755914",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                                   Set PE subsystem to <name> [& <version>]",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555755938",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "     --compress-debug-sections[={none|zlib|zlib-gnu|zlib-gabi}]",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555755984",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                                   Compress DWARF debug sections using zlib",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555557559c4",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "     --decompress-debug-sections   Decompress DWARF debug sections using zlib",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555755a10",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "     --elf-stt-common=[yes|no]     Generate ELF common symbols with STT_COMMON",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555755a5e",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                                     type",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555755aad",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "  -M  --merge-notes                Remove redundant entries in note sections",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555755ad7",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "      --no-merge-notes             Do not attempt to remove redundant notes (default)",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555755b24",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "  @<file>                          Read options from <file>",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555755bbc",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/1064fab0_normalized.bin: supported targets: elf64-x86-64 elf32-i",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555755cc9",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/1064fab0_normalized.bin",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x68c74"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "stack",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/1064fab0_normalized.bin",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x8e5bc"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "stack",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "GNU objcopy (GNU Binutils) 2.30",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555754d90",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        2
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/f72a5878_normalized.bin",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x68c74"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "stack",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/f72a5878_normalized.bin",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x8e5bc"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "stack",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        3
+      ]
+    },
+    {
+      "kind": "import",
+      "value": "setlocale",
+      "source": "dlsym",
+      "data_addr": "0x1fbe40",
+      "used_at": [
+        "0x5d2cf",
+        "0x5d2ef"
+      ],
+      "library": "",
+      "slots": [
+        "0x1fbe40"
+      ],
+      "resolver_call_site": "0x5d29e",
+      "resolved_value": "0x7fffb7e11290"
+    }
+  ]
+}

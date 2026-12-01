@@ -1,0 +1,16 @@
+[
+  "_hinps:tv",
+  "getopt_long",
+  "Usage: /home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/c82dfd35_normalized.bin [options] [mangled names]",
+  "  [-_|--strip-underscore]     Ignore first leading underscore",
+  "  [-n|--no-strip-underscore]  Do not ignore a leading underscore (default)",
+  "  [-s|--format {none,auto,gnu,lucid,arm,hp,edg,gnu-v3,java,gnat,dlang,rust}]",
+  "Report bugs to <http://www.sourceware.org/bugzilla/>.",
+  "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/c82dfd35_normalized.bin",
+  "c++filt",
+  "GNU c++filt (GNU Binutils) 2.30",
+  "test",
+  "_Z3foov",
+  "0x401000",
+  "foo()"
+]

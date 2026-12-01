@@ -1,0 +1,961 @@
+{
+  "format": 1,
+  "binary": "/tmp/rq56_126nb0ii/a2ps-4.14_clang-obfus-strimp_x86_64_O0_a2ps.elf/normalized.bin",
+  "load_base": "0x555555554000",
+  "anchors": [
+    {
+      "kind": "str",
+      "value": ".a2psrc",
+      "source": "dynamic_image",
+      "data_addr": "0x768d0",
+      "used_at": [],
+      "size": 7,
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "4.14",
+      "source": "dynamic_image",
+      "data_addr": "0x76908",
+      "used_at": [],
+      "size": 4,
+      "static_duplicate": true,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "Copyright (c) 1988-1993 Miguel Santana\nCopyright (c) 1995-2000 Akim Demaille, Miguel Santana\nCopyright (c) 2007- Akim Demaille, Miguel Santana and Masayuki Hatta",
+      "source": "dynamic_image",
+      "data_addr": "0x76910",
+      "used_at": [],
+      "size": 161,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": ".a2ps/a2psrc",
+      "source": "dynamic_image",
+      "data_addr": "0x769c0",
+      "used_at": [],
+      "size": 12,
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "GNU a2ps",
+      "source": "dynamic_image",
+      "data_addr": "0x76a20",
+      "used_at": [],
+      "size": 8,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "user.home",
+      "source": "dynamic_image",
+      "data_addr": "0x76a29",
+      "used_at": [],
+      "size": 9,
+      "static_duplicate": true,
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "signal",
+      "source": "dynamic_image",
+      "data_addr": "0x76a33",
+      "used_at": [],
+      "size": 6,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "NO_HOME_CONF",
+      "source": "dynamic_image",
+      "data_addr": "0x76a5d",
+      "used_at": [],
+      "size": 12,
+      "static_duplicate": true,
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "Akim Demaille, Miguel Santana",
+      "source": "dynamic_image",
+      "data_addr": "0x76aa0",
+      "used_at": [],
+      "size": 29,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "0df735e0_normalized.bin",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555555cd010",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "/etc/localtime",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555555cd9f0",
+      "suspect_leftover": null,
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "nisplus",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555555dbee8",
+      "suspect_leftover": null,
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "ql_vm",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555555dbf50",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "2ps.cfg",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555555f5940",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "piece"
+      },
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "level1.ppd",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555555f5970",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "composed",
+        "api": "stpcpy",
+        "call_site": "0x4ece8"
+      },
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "/home/.a2ps",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555555f5990",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "formatted",
+        "api": "sprintf",
+        "call_site": "0x48d84"
+      },
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "signal",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x68d1"
+      ],
+      "api": "dlsym",
+      "arg": "arg1",
+      "region": "image",
+      "arg_addr": "0x76a33",
+      "generated": {
+        "reason": "piece"
+      },
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "0df735e0_normalized.bin",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x55d70"
+      ],
+      "api": "fputs",
+      "arg": "arg0",
+      "region": "stack",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "0df735e0_normalized.bin",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x55d88"
+      ],
+      "api": "strcpy",
+      "arg": "arg1",
+      "region": "stack",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "ql_vm",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x55d70"
+      ],
+      "api": "fputs",
+      "arg": "arg0",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "ql_vm",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x55d88"
+      ],
+      "api": "strcpy",
+      "arg": "arg1",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": ".a2ps/a2psrc",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x4c38b"
+      ],
+      "api": "fputs",
+      "arg": "arg0",
+      "region": "image",
+      "arg_addr": "0x769c0",
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "/home/.a2ps/a2psrc",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x31057"
+      ],
+      "api": "fopen",
+      "arg": "arg0",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0x4c468"
+      },
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": ".a2psrc",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x4c38b"
+      ],
+      "api": "fputs",
+      "arg": "arg0",
+      "region": "image",
+      "arg_addr": "0x768d0",
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "./.a2psrc",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x31057"
+      ],
+      "api": "fopen",
+      "arg": "arg0",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0x4c468"
+      },
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "/home/.a2ps",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x4e833"
+      ],
+      "api": "fputs",
+      "arg": "arg0",
+      "region": "stack",
+      "arg_addr": null,
+      "generated": {
+        "reason": "formatted",
+        "api": "sprintf",
+        "call_site": "0x48d84"
+      },
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "/home/.a2ps",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x4e8a3"
+      ],
+      "api": "strncpy",
+      "arg": "arg1",
+      "region": "stack",
+      "arg_addr": null,
+      "generated": {
+        "reason": "formatted",
+        "api": "sprintf",
+        "call_site": "0x48d84"
+      },
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "/home/.a2ps",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x4ed94"
+      ],
+      "api": "fputs",
+      "arg": "arg0",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "formatted",
+        "api": "sprintf",
+        "call_site": "0x48d84"
+      },
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "level1.ppd",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x4eda7"
+      ],
+      "api": "fputs",
+      "arg": "arg0",
+      "region": "stack",
+      "arg_addr": null,
+      "generated": {
+        "reason": "composed",
+        "api": "stpcpy",
+        "call_site": "0x4ece8"
+      },
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "/home/.a2ps",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x4eddd"
+      ],
+      "api": "stpcpy",
+      "arg": "arg1",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "formatted",
+        "api": "sprintf",
+        "call_site": "0x48d84"
+      },
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "level1.ppd",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x4ee0f"
+      ],
+      "api": "stpcpy",
+      "arg": "arg1",
+      "region": "stack",
+      "arg_addr": null,
+      "generated": {
+        "reason": "composed",
+        "api": "stpcpy",
+        "call_site": "0x4ece8"
+      },
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "/home/.a2ps/level1.ppd",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x4ee22"
+      ],
+      "api": "stat",
+      "arg": "arg0",
+      "region": "stack",
+      "arg_addr": null,
+      "generated": {
+        "reason": "composed",
+        "api": "stpcpy",
+        "call_site": "0x4ee0f"
+      },
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "level1.ppd",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x4f197"
+      ],
+      "api": "error",
+      "arg": "%s@arg3",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "composed",
+        "api": "stpcpy",
+        "call_site": "0x4ece8"
+      },
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "acc163d9_normalized.bin",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555555cd010",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "tty printing highlight LEVEL",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555555cd030",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "piece"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": " -j, --borders*         print borders around columns",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555555cd75c",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "piece"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "  --highlight-level=LEVEL    set pre",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555555ce00c",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "piece"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "acc163d9_normalized.bin",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x55d70"
+      ],
+      "api": "fputs",
+      "arg": "arg0",
+      "region": "stack",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "acc163d9_normalized.bin",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x55d88"
+      ],
+      "api": "strcpy",
+      "arg": "arg1",
+      "region": "stack",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "acc163d9_normalized.bin",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x72cd"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "013498f4_normalized.bin",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555555cd010",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        2
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "GNU a2ps 4.14",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555555cd030",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        2
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "Written by Akim Demaille, Miguel Santana.",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555555cd03e",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        2
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "Copyright (c) 1988-1993 Miguel Santana",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555555cd069",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        2
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "Copyright (c) 1995-2000 Akim Demaille, Miguel Santana",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555555cd090",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        2
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "Copyright (c) 2007- Akim Demaille, Miguel Santana and Masayuki Hatta",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555555cd0c6",
+      "suspect_leftover": {
+        "reason": "tail_of",
+        "of": "Copyright (c) 1988-1993 Miguel Santana\nCopyright (c) 1995-2000 Akim Demaille, Miguel Santana\nCopyright (c) 2007- Akim Demaille, Miguel Santana and Masayuki Hatta"
+      },
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        2
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "013498f4_normalized.bin",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x55d70"
+      ],
+      "api": "fputs",
+      "arg": "arg0",
+      "region": "stack",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        2
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "013498f4_normalized.bin",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x55d88"
+      ],
+      "api": "strcpy",
+      "arg": "arg1",
+      "region": "stack",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        2
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "GNU a2ps",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x1b8e8"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "image",
+      "arg_addr": "0x76a20",
+      "generated": {
+        "reason": "piece"
+      },
+      "runs": [
+        2
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "Akim Demaille, Miguel Santana",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x1b8fe"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "image",
+      "arg_addr": "0x76aa0",
+      "runs": [
+        2
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "Copyright (c) 1988-1993 Miguel Santana\nCopyright (c) 1995-2000 Akim Demaille, Miguel Santana\nCopyright (c) 2007- Akim Demaille, Miguel Santana and Masayuki Hatta",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x1b91c"
+      ],
+      "api": "fputs",
+      "arg": "arg0",
+      "region": "image",
+      "arg_addr": "0x76910",
+      "runs": [
+        2
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "e0426c2c_normalized.bin",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555555cd010",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "e0426c2c_normalized.bin",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x55d70"
+      ],
+      "api": "fputs",
+      "arg": "arg0",
+      "region": "stack",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "e0426c2c_normalized.bin",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x55d88"
+      ],
+      "api": "strcpy",
+      "arg": "arg1",
+      "region": "stack",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        3
+      ]
+    },
+    {
+      "kind": "import",
+      "value": "signal",
+      "source": "dlsym",
+      "data_addr": "0x76a18",
+      "used_at": [
+        "0x69fc",
+        "0x6a30",
+        "0x6a64",
+        "0x6a96"
+      ],
+      "library": "",
+      "slots": [
+        "0x76a18"
+      ],
+      "resolver_call_site": "0x68d1",
+      "resolved_value": "0x7fffb7f49ab0"
+    }
+  ]
+}

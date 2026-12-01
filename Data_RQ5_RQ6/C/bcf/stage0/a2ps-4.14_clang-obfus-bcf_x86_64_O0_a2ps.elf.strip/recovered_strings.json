@@ -1,5 +1,11 @@
 [
-  "f644b5a4_normalized.bin",
+  "0f99d075_normalized.bin",
   "a2ps",
-  "/etc/localtime"
+  "/etc/localtime",
+  "nisplus",
+  "ql_vm",
+  "/home/.a2ps",
+  "level1.ppd",
+  "/home/.a2ps/a2psrc",
+  "./.a2psrc"
 ]

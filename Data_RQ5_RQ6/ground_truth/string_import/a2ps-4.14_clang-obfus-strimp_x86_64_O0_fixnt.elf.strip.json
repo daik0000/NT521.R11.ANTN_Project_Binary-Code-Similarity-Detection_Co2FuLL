@@ -1,0 +1,342 @@
+{
+ "0x11d0": {
+  "name": "deregister_tm_clones",
+  "size": 0
+ },
+ "0x1200": {
+  "name": "register_tm_clones",
+  "size": 0
+ },
+ "0x1240": {
+  "name": "__do_global_dtors_aux",
+  "size": 0
+ },
+ "0x1290": {
+  "name": "frame_dummy",
+  "size": 0
+ },
+ "0x13c0": {
+  "name": "yy_fatal_error",
+  "size": 50
+ },
+ "0x55c0": {
+  "name": "yyensure_buffer_stack",
+  "size": 243
+ },
+ "0x5760": {
+  "name": "yy_load_buffer_state",
+  "size": 119
+ },
+ "0x57e0": {
+  "name": "yy_get_previous_state",
+  "size": 310
+ },
+ "0x5920": {
+  "name": "yy_try_NUL_trans",
+  "size": 235
+ },
+ "0x5a10": {
+  "name": "yy_get_next_buffer",
+  "size": 1396
+ },
+ "0x91e0": {
+  "name": "yy_init_buffer",
+  "size": 228
+ },
+ "0x6f40": {
+  "name": "yy_init_globals",
+  "size": 94
+ },
+ "0x6bb0": {
+  "name": "yy_switch_to_buffer",
+  "size": 240
+ },
+ "0x93b0": {
+  "name": "adobefname_i$nit",
+  "size": 48
+ },
+ "0x5f90": {
+  "name": "yyrestart",
+  "size": 170
+ },
+ "0x60e0": {
+  "name": "yy_ec_i$nit",
+  "size": 2566
+ },
+ "0x6b28": {
+  "name": "yyleng_i$nit",
+  "size": 6
+ },
+ "0x6050": {
+  "name": "yyget_out",
+  "size": 13
+ },
+ "0xa638": {
+  "name": "adobe_i$nit",
+  "size": 6
+ },
+ "0xa640": {
+  "name": "yylineno_i$nit",
+  "size": 16
+ },
+ "0x93f0": {
+  "name": "tmpdir_i$nit",
+  "size": 6
+ },
+ "0x92d0": {
+  "name": "megaInit",
+  "size": 206
+ },
+ "0x33a0": {
+  "name": "yy_def_i$nit",
+  "size": 4650
+ },
+ "0x6ca0": {
+  "name": "pid_i$nit",
+  "size": 6
+ },
+ "0x7190": {
+  "name": "yy_nxt_i$nit",
+  "size": 7782
+ },
+ "0x60b0": {
+  "name": "fontfname_i$nit",
+  "size": 48
+ },
+ "0xa630": {
+  "name": "yy_start_i$nit",
+  "size": 6
+ },
+ "0xa650": {
+  "name": "yy_buffer_stack_max_i$nit",
+  "size": 6
+ },
+ "0x6b20": {
+  "name": "ifpagesv_i$nit",
+  "size": 6
+ },
+ "0x93e8": {
+  "name": "_1_main__externalFunctionPtrArray_i$nit",
+  "size": 6
+ },
+ "0x6b60": {
+  "name": "encodeStrings_litStr2_i$nit",
+  "size": 6
+ },
+ "0xbbf8": {
+  "name": "_fini",
+  "size": 0
+ },
+ "0x6b50": {
+  "name": "yyget_debug",
+  "size": 12
+ },
+ "0x6060": {
+  "name": "yyrealloc",
+  "size": 43
+ },
+ "0x56c0": {
+  "name": "yy_create_buffer",
+  "size": 154
+ },
+ "0x9400": {
+  "name": "yy_base_i$nit",
+  "size": 4650
+ },
+ "0x60a0": {
+  "name": "yy_last_accepting_cpos_i$nit",
+  "size": 6
+ },
+ "0x6ca8": {
+  "name": "font_i$nit",
+  "size": 6
+ },
+ "0xb740": {
+  "name": "reassemble",
+  "size": 322
+ },
+ "0x6040": {
+  "name": "yy_hold_char_i$nit",
+  "size": 6
+ },
+ "0x6cd0": {
+  "name": "bodyfname_i$nit",
+  "size": 48
+ },
+ "0xb890": {
+  "name": "yyget_text",
+  "size": 13
+ },
+ "0x1390": {
+  "name": "yyalloc",
+  "size": 35
+ },
+ "0x45e0": {
+  "name": "yyfree",
+  "size": 27
+ },
+ "0x6b90": {
+  "name": "yyset_lineno",
+  "size": 18
+ },
+ "0x1400": {
+  "name": "yy_scan_buffer",
+  "size": 299
+ },
+ "0x93a8": {
+  "name": "yyin_i$nit",
+  "size": 6
+ },
+ "0x9000": {
+  "name": "_3_stringEncoder",
+  "size": 469
+ },
+ "0xbbc0": {
+  "name": "yy_scan_string",
+  "size": 54
+ },
+ "0xbaf0": {
+  "name": "yyset_in",
+  "size": 21
+ },
+ "0x12c0": {
+  "name": "yy_scan_bytes",
+  "size": 204
+ },
+ "0x6b80": {
+  "name": "yy_n_chars_i$nit",
+  "size": 6
+ },
+ "0x6b10": {
+  "name": "yyget_lineno",
+  "size": 12
+ },
+ "0x1530": {
+  "name": "yy_chk_i$nit",
+  "size": 7782
+ },
+ "0x6b70": {
+  "name": "yyget_leng",
+  "size": 12
+ },
+ "0xb8c0": {
+  "name": "yypush_buffer_state",
+  "size": 262
+ },
+ "0x93a0": {
+  "name": "yy_flex_debug_i$nit",
+  "size": 6
+ },
+ "0x45d0": {
+  "name": "body_i$nit",
+  "size": 6
+ },
+ "0x93e0": {
+  "name": "yy_did_buffer_switch_on_eof_i$nit",
+  "size": 6
+ },
+ "0x60a8": {
+  "name": "encodeStrings_litStr1_i$nit",
+  "size": 6
+ },
+ "0x6dc0": {
+  "name": "yy_delete_buffer",
+  "size": 136
+ },
+ "0x3398": {
+  "name": "ifendsetup_i$nit",
+  "size": 6
+ },
+ "0xb730": {
+  "name": "encodeStrings_litStr0_i$nit",
+  "size": 6
+ },
+ "0x6e50": {
+  "name": "yypop_buffer_state",
+  "size": 235
+ },
+ "0x11a0": {
+  "name": "_start",
+  "size": 38
+ },
+ "0xb9d0": {
+  "name": "main",
+  "size": 277
+ },
+ "0x4610": {
+  "name": "yylex",
+  "size": 4006
+ },
+ "0x6cb0": {
+  "name": "yytext_i$nit",
+  "size": 6
+ },
+ "0x6b00": {
+  "name": "yy_buffer_stack_i$nit",
+  "size": 6
+ },
+ "0xbb10": {
+  "name": "yy_flush_buffer",
+  "size": 164
+ },
+ "0x6fa0": {
+  "name": "yy_meta_i$nit",
+  "size": 496
+ },
+ "0x6098": {
+  "name": "yy_last_accepting_state_i$nit",
+  "size": 6
+ },
+ "0x6af0": {
+  "name": "first_time_i$nit",
+  "size": 16
+ },
+ "0x6cc0": {
+  "name": "yyget_in",
+  "size": 13
+ },
+ "0x12a0": {
+  "name": "yy_init_i$nit",
+  "size": 6
+ },
+ "0x6090": {
+  "name": "yy_c_buf_p_i$nit",
+  "size": 6
+ },
+ "0x12b0": {
+  "name": "yywrap",
+  "size": 11
+ },
+ "0xa660": {
+  "name": "yy_accept_i$nit",
+  "size": 4299
+ },
+ "0xb8a0": {
+  "name": "yyset_debug",
+  "size": 18
+ },
+ "0x6b30": {
+  "name": "yyset_out",
+  "size": 21
+ },
+ "0x6cb8": {
+  "name": "yy_buffer_stack_top_i$nit",
+  "size": 6
+ },
+ "0x1000": {
+  "name": "_init",
+  "size": 0
+ },
+ "0x4600": {
+  "name": "ifcorel_i$nit",
+  "size": 6
+ },
+ "0x4608": {
+  "name": "yyout_i$nit",
+  "size": 6
+ },
+ "0x6d00": {
+  "name": "yylex_destroy",
+  "size": 178
+ }
+}

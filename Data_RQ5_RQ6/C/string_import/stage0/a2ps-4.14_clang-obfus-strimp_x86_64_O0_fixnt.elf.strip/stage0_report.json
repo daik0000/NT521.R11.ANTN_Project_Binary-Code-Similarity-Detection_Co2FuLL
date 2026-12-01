@@ -1,0 +1,224 @@
+{
+ "input": "A/string_import/a2ps-4.14_clang-obfus-strimp_x86_64_O0_fixnt.elf.strip",
+ "arch": "x86_64",
+ "os_type": "linux",
+ "rootfs": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host",
+ "forced": true,
+ "detection": {
+  "path": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/Data_RQ5_RQ6/A/string_import/a2ps-4.14_clang-obfus-strimp_x86_64_O0_fixnt.elf.strip",
+  "format": "elf",
+  "arch": "x86_64",
+  "os_type": "linux",
+  "is_obfuscated": true,
+  "signals": {
+   "high_entropy": false,
+   "few_imports": false,
+   "low_strings": true,
+   "cff_pattern": false,
+   "bcf_pattern": false,
+   "packer_signature": false
+  },
+  "metrics": {
+   "entropy": 4.8321,
+   "import_count": 23,
+   "imports": [
+    "__errno_location",
+    "clearerr",
+    "dlsym",
+    "exit",
+    "fclose",
+    "ferror",
+    "fileno",
+    "fopen",
+    "fprintf",
+    "fread",
+    "free",
+    "fwrite",
+    "getc",
+    "getenv",
+    "isatty",
+    "malloc",
+    "memset",
+    "putc",
+    "realloc",
+    "remove",
+    "rewind",
+    "sprintf",
+    "strlen"
+   ],
+   "string_density": 0.0217,
+   "cff_constants_max": 0,
+   "cff_functions": {},
+   "bcf_predicates": 0,
+   "packer_signatures": [],
+   "code_scan_supported": true
+  }
+ },
+ "unpack": {
+  "method": "none",
+  "details": {}
+ },
+ "detection_after_unpack": {
+  "entropy": 4.8321,
+  "import_count": 23,
+  "imports": [
+   "__errno_location",
+   "clearerr",
+   "dlsym",
+   "exit",
+   "fclose",
+   "ferror",
+   "fileno",
+   "fopen",
+   "fprintf",
+   "fread",
+   "free",
+   "fwrite",
+   "getc",
+   "getenv",
+   "isatty",
+   "malloc",
+   "memset",
+   "putc",
+   "realloc",
+   "remove",
+   "rewind",
+   "sprintf",
+   "strlen"
+  ],
+  "string_density": 0.0217,
+  "cff_constants_max": 0,
+  "cff_functions": {},
+  "bcf_predicates": 0,
+  "packer_signatures": [],
+  "code_scan_supported": true
+ },
+ "strings": {
+  "count": 29,
+  "floss": 0,
+  "floss_status": "missing",
+  "floss_error": "'floss' not on PATH",
+  "floss_elapsed_s": 0.0,
+  "floss_types": [
+   "stack",
+   "tight",
+   "decoded"
+  ],
+  "floss_by_type": {
+   "stack": 0,
+   "tight": 0,
+   "decoded": 0
+  },
+  "floss_cache": null,
+  "dynamic": 29,
+  "dynamic_status": "ok",
+  "dynamic_elapsed_s": 0.2,
+  "dynamic_error": null,
+  "call_args": {
+   "enabled": true,
+   "call_sites_hooked": 72,
+   "api_calls_seen": 8,
+   "records": 8,
+   "generated": 0
+  },
+  "runs": [
+   {
+    "run": 0,
+    "argv": [],
+    "stdin_bytes": 0,
+    "status": "ok",
+    "error": null,
+    "elapsed_s": 0.05,
+    "wall_s": 0.14,
+    "strings": 26,
+    "records": 28,
+    "call_targets": 0
+   },
+   {
+    "run": 1,
+    "argv": [
+     "--help"
+    ],
+    "stdin_bytes": 0,
+    "status": "ok",
+    "error": null,
+    "elapsed_s": 0.05,
+    "wall_s": 0.07,
+    "strings": 26,
+    "records": 28,
+    "call_targets": 0
+   },
+   {
+    "run": 2,
+    "argv": [
+     "--version"
+    ],
+    "stdin_bytes": 0,
+    "status": "ok",
+    "error": null,
+    "elapsed_s": 0.05,
+    "wall_s": 0.07,
+    "strings": 26,
+    "records": 28,
+    "call_targets": 0
+   },
+   {
+    "run": 3,
+    "argv": [],
+    "stdin_bytes": 22,
+    "status": "ok",
+    "error": null,
+    "elapsed_s": 0.05,
+    "wall_s": 0.09,
+    "strings": 29,
+    "records": 31,
+    "call_targets": 0
+   }
+  ],
+  "image_diff": {
+   "enabled": true,
+   "snapshot": true,
+   "snapshot_bytes": 65536,
+   "changed_strings": 104,
+   "static_duplicates": 0,
+   "code_duplicates": 0,
+   "pointer_bytes": 132
+  }
+ },
+ "imports": {
+  "count": 2,
+  "apis": [
+   "getpid"
+  ],
+  "libraries": [],
+  "status": "ok",
+  "error": null,
+  "call_targets": []
+ },
+ "anchors": {
+  "records": 32,
+  "import": {
+   "distinct": 1,
+   "with_data_addr": 1,
+   "with_used_at": 1
+  },
+  "str": {
+   "distinct": 29,
+   "with_data_addr": 26,
+   "with_used_at": 2
+  }
+ },
+ "deobfuscation": {
+  "unflatten": {
+   "input": "normalized.bin",
+   "output": "C/string_import/a2ps-4.14_clang-obfus-strimp_x86_64_O0_fixnt.elf.strip",
+   "supported": true,
+   "functions": [],
+   "opaque_globals": [],
+   "patches": 0
+  },
+  "decompiler": "none (pseudocode: IDA, done by the team)"
+ },
+ "status": "normalized",
+ "elapsed_s": 1.0
+}

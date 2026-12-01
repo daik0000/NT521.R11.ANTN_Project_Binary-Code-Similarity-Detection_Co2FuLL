@@ -1,0 +1,898 @@
+{
+  "format": 1,
+  "binary": "/tmp/rq56_tvciah5l/binutils-2.30_clang-obfus-fla_x86_64_O0_nm.elf/normalized.bin",
+  "load_base": "0x0",
+  "anchors": [
+    {
+      "kind": "str",
+      "value": "0o11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/../bin/../lib/bfd-plugins",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x95d62e",
+      "suspect_leftover": null,
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "0oroject_Binary-Code-Similarity-Detection_Co2FuLL/",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x95d79e",
+      "suspect_leftover": null,
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "0ozed.bin",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x95d88e",
+      "suspect_leftover": null,
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "0oang-obfus-fla_x86_64_O0_debug/",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x95dcee",
+      "suspect_leftover": null,
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "data/",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x95de40",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "piece"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "scripts/",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x95de60",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "piece"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "gnu_packages/",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x95de80",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "piece"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "binutils/",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x95dea0",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "piece"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/d93b1488_normalized.bin",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x700e4a"
+      ],
+      "api": "realpath",
+      "arg": "arg0",
+      "region": "stack",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/d93b1488_normalized.bin",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x700f0e"
+      ],
+      "api": "strdup",
+      "arg": "arg0",
+      "region": "stack",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "home/",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x7021d7"
+      ],
+      "api": "strcmp",
+      "arg": "arg0",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "home/",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x7021d7"
+      ],
+      "api": "strcmp",
+      "arg": "arg1",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "dongkwan/",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x7021d7"
+      ],
+      "api": "strcmp",
+      "arg": "arg0",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "piece"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "dongkwan/",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x7021d7"
+      ],
+      "api": "strcmp",
+      "arg": "arg1",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "piece"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "data/",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x7021d7"
+      ],
+      "api": "strcmp",
+      "arg": "arg0",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "piece"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "data/",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x7021d7"
+      ],
+      "api": "strcmp",
+      "arg": "arg1",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "piece"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "scripts/",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x7021d7"
+      ],
+      "api": "strcmp",
+      "arg": "arg0",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "piece"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "scripts/",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x7021d7"
+      ],
+      "api": "strcmp",
+      "arg": "arg1",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "piece"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "gnu_packages/",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x7021d7"
+      ],
+      "api": "strcmp",
+      "arg": "arg0",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "piece"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "gnu_packages/",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x7021d7"
+      ],
+      "api": "strcmp",
+      "arg": "arg1",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "piece"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "binutils/",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x7021d7"
+      ],
+      "api": "strcmp",
+      "arg": "arg0",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "piece"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "binutils/",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x7021d7"
+      ],
+      "api": "strcmp",
+      "arg": "arg1",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "piece"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "binutils-2.30_clang-obfus-fla_x86_64_O0_debug/",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x7021d7"
+      ],
+      "api": "strcmp",
+      "arg": "arg0",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "piece"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "binutils-2.30_clang-obfus-fla_x86_64_O0_debug/",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x7021d7"
+      ],
+      "api": "strcmp",
+      "arg": "arg1",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "piece"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "gogo/",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x7021d7"
+      ],
+      "api": "strcmp",
+      "arg": "arg0",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "piece"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "gogo/",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x7021d7"
+      ],
+      "api": "strcmp",
+      "arg": "arg1",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "piece"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "bin/",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x7021d7"
+      ],
+      "api": "strcmp",
+      "arg": "arg1",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "piece"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "home/",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x7022a1"
+      ],
+      "api": "strlen",
+      "arg": "arg0",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x7022a1"
+      ],
+      "api": "strlen",
+      "arg": "arg0",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "preprocessing/",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x7022a1"
+      ],
+      "api": "strlen",
+      "arg": "arg0",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "qiling_rootfs/",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x7022a1"
+      ],
+      "api": "strlen",
+      "arg": "arg0",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "x8664_linux_host/",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x7022a1"
+      ],
+      "api": "strlen",
+      "arg": "arg0",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "tmp/",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x7022a1"
+      ],
+      "api": "strlen",
+      "arg": "arg0",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "qiling_stage/",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x7022a1"
+      ],
+      "api": "strlen",
+      "arg": "arg0",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "bin/",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x702331"
+      ],
+      "api": "strlen",
+      "arg": "arg0",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "piece"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "lib/",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x702331"
+      ],
+      "api": "strlen",
+      "arg": "arg0",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "piece"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "bfd-plugins",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x702331"
+      ],
+      "api": "strlen",
+      "arg": "arg0",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "piece"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "home/",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x7023f6"
+      ],
+      "api": "strcat",
+      "arg": "arg1",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x7023f6"
+      ],
+      "api": "strcat",
+      "arg": "arg1",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "preprocessing/",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x7023f6"
+      ],
+      "api": "strcat",
+      "arg": "arg1",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "qiling_rootfs/",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x7023f6"
+      ],
+      "api": "strcat",
+      "arg": "arg1",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "x8664_linux_host/",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x7023f6"
+      ],
+      "api": "strcat",
+      "arg": "arg1",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "tmp/",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x7023f6"
+      ],
+      "api": "strcat",
+      "arg": "arg1",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "qiling_stage/",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x7023f6"
+      ],
+      "api": "strcat",
+      "arg": "arg1",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x702438"
+      ],
+      "api": "strlen",
+      "arg": "arg0",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "composed",
+        "api": "strcat",
+        "call_site": "0x7023f6"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "bin/",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x702524"
+      ],
+      "api": "strcat",
+      "arg": "arg1",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "piece"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "lib/",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x702524"
+      ],
+      "api": "strcat",
+      "arg": "arg1",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "piece"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "bfd-plugins",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x702524"
+      ],
+      "api": "strcat",
+      "arg": "arg1",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "piece"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/../bin/../lib/bfd-plugins",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x6626fa"
+      ],
+      "api": "opendir",
+      "arg": "arg0",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "composed",
+        "api": "strcat",
+        "call_site": "0x702524"
+      },
+      "runs": [
+        0
+      ]
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 [OBFUSCATED] /home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/Data_RQ5_RQ6/A/bcf/binutils-2.30_clang-obfus-bcf_x86_64_O0_addr2line.elf.strip — running normalization (signals: low_strings, bcf_pattern)
   [0.2a] unpack method: none
-  [0.2b] recovered 0 APIs, 0 strings
-[DONE] Output saved to: /tmp/rq56_vd09zb0x/binutils-2.30_clang-obfus-bcf_x86_64_O0_addr2line.elf
-  normalized binary : /tmp/rq56_vd09zb0x/binutils-2.30_clang-obfus-bcf_x86_64_O0_addr2line.elf/normalized.bin
+  [0.2b] recovered 0 APIs, 0 strings (floss: missing, dynamic: ok, imports: ok)
+[DONE] Output saved to: /tmp/rq56_zy86_8q_/binutils-2.30_clang-obfus-bcf_x86_64_O0_addr2line.elf
+  normalized binary : /tmp/rq56_zy86_8q_/binutils-2.30_clang-obfus-bcf_x86_64_O0_addr2line.elf/normalized.bin
   recovered imports : 0 APIs
   recovered strings : 0 strings
   clean pseudocode  : (skipped)
