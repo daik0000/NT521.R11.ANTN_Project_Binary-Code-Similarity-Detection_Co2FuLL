@@ -116,6 +116,17 @@ def ida_path() -> str:
     return ida
 
 
+@pytest.fixture(scope="session")
+def floss_bin() -> str:
+    """The real FLOSS (config.FLOSS_BIN): it lives in the stage 0 venv's bin/, which
+    is on PATH only when the venv is activated."""
+    path = shutil.which(pp_config.FLOSS_BIN)
+    if path is None:
+        pytest.skip(f"floss ({pp_config.FLOSS_BIN}) not on PATH — activate the stage 0 venv "
+                    "(source ~/venvs/co2full_preproc/bin/activate) or export FLOSS_BIN")
+    return path
+
+
 @pytest.fixture(autouse=True, scope="session")
 def _floss_cache_per_session(tmp_path_factory):
     """C3: FLOSS results are cached by file hash; tests use a fresh cache (a fake
