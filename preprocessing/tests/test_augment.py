@@ -379,7 +379,7 @@ def _stack_anchors(binary, work, ida_path):
 
 @pytest.mark.ida
 @pytest.mark.qiling
-def test_ida_real_stack_strings_kept(tmp_path, ida_path, rootfs):
+def test_ida_real_stack_strings_kept(tmp_path, ida_path, rootfs, floss_bin):
     """gcc -O0: one string stored byte by byte, one with movabs + mov qword."""
     binary = tmp_path / "test_stackstr"
     shutil.copy(sample("test_stackstr"), binary)
@@ -399,7 +399,7 @@ BINKIT_FLA = PREPROC_DIR.parent / "Data_RQ5_RQ6" / "A" / "fla" / \
 @pytest.mark.ida
 @pytest.mark.qiling
 @pytest.mark.skipif(not BINKIT_FLA.exists(), reason="BinKit sample not present")
-def test_ida_fla_dispatcher_values_dropped(tmp_path, ida_path, rootfs):
+def test_ida_fla_dispatcher_values_dropped(tmp_path, ida_path, rootfs, floss_bin):
     """BinKit elfedit, OLLVM -fla, stripped: FLOSS reports ~11 "stack strings"
     ("fG5JZm=Ay", "33jY", ...) that are spilled dispatcher values; the clean
     build has none. Every one of them must be dropped, on evidence."""
