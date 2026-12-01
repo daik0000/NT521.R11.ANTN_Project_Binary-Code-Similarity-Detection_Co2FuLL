@@ -637,7 +637,7 @@ def _overall_status(statuses: list) -> str:
     return next((s for s in statuses if s != "ok"), "ok") if statuses else "disabled"
 
 
-def recover_strings(binary_path, rootfs: str | None = None, use_floss: bool = True,
+def recover_strings(binary_path, rootfs: str | None = None, use_floss: bool = False,
                     use_dynamic: bool = True, details: dict | None = None,
                     call_args: bool = True, argv: list | None = None,
                     call_targets: bool = True, runs: list | None = None,
@@ -760,14 +760,16 @@ if __name__ == "__main__":
     ap.add_argument("binary")
     ap.add_argument("--rootfs", default=None)
     ap.add_argument("--os-type", default=None)
-    ap.add_argument("--no-floss", action="store_true")
+    ap.add_argument("--floss", action="store_true",
+                    help="opt-in (off by default): also run FLOSS static string decoding "
+                         "(needs flare-floss; ~2-10 min/binary, ~6 GB RAM)")
     ap.add_argument("--no-call-args", action="store_true")
     a = ap.parse_args()
     info = load_binary(a.binary)
     os_type = a.os_type or info.os_type
     rootfs = a.rootfs or config.default_rootfs(os_type, info.arch)
     sdet: dict = {}
-    strings = recover_strings(a.binary, rootfs, use_floss=not a.no_floss, details=sdet,
+    strings = recover_strings(a.binary, rootfs, use_floss=a.floss, details=sdet,
                               call_args=not a.no_call_args)
     idet: dict = {}
     imports = recover_imports(a.binary, rootfs, os_type, idet)

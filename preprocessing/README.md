@@ -41,12 +41,26 @@ Ghi chú môi trường:
   ngay trong `dlopen`: ID tunable của hai bản khác nhau nên `__tunable_get_val` ghi đè stack canary.
   Kiểm tra: `strings qiling_rootfs/x8664_linux_glibc236/lib64/ld-linux-x86-64.so.2 | grep 'release version'`.
 
-* **FLOSS rất tốn RAM trên binary lớn.** Trên BinKit binutils `-O0` (OLLVM), một lần chạy FLOSS đã
-  lên tới 54 GB và bị kernel OOM-kill, kéo theo cả phiên desktop/VS Code. FLOSS giờ chạy với giới hạn
-  bộ nhớ `FLOSS_MAX_MEM_GB` (mặc định 6) và thời gian `FLOSS_TIMEOUT` (mặc định 600 giây); vượt giới
-  hạn thì bỏ qua chuỗi của FLOSS, vẫn giữ chuỗi Qiling thu được lúc chạy. Khi chạy hàng loạt, nên chạy
-  trong một systemd unit có `MemoryMax`, ví dụ
-  `systemd-run --user --collect -p MemoryMax=36G bash -c '...'`.
+* **FLOSS là tuỳ chọn, MẶC ĐỊNH TẮT (opt-in).** Giải mã chuỗi tĩnh của FLOSS là **nguồn bổ sung** cho
+  các lần chạy Qiling (0.2b), không bắt buộc. Pipeline bỏ qua nó trừ khi bật rõ ràng:
+  CLI `run_pipeline.py --floss`, hoặc lập trình `run_stage0(..., use_floss=True)`. Khi tắt, FLOSS không
+  được gọi và không tốn gì.
+
+  **Nếu bật thì phải cài và chịu thêm chi phí sau:**
+  - **Cài:** `pip install flare-floss` (kéo theo `vivisect` + deps) — **~200–300 MB** trong venv. Một lần.
+  - **RAM:** FLOSS rất ngốn RAM. Trên BinKit binutils `-O0` (OLLVM) một lần chạy từng lên **54 GB** và bị
+    kernel OOM-kill (kéo sập cả phiên desktop/VS Code). Nay bị chặn ở `FLOSS_MAX_MEM_GB` (mặc định **6 GB**)
+    và `FLOSS_TIMEOUT` (mặc định **600 s**) mỗi binary; vượt thì bỏ chuỗi FLOSS, vẫn giữ chuỗi Qiling.
+    Chạy song song N worker → đỉnh ~`N×6 GB` RAM.
+  - **Thời gian (đo thật):** trên toàn bộ RQ56 (50 binary, §8.3) FLOSS tốn **~5,7 giờ** — 21 lần hết giờ
+    (600 s), 5 lần lỗi vượt RAM; tức **~2–10 phút/binary**, gấp **~5–25 lần** phần Qiling (~26 s/binary).
+    `FLOSS_CACHE_DIR` cache kết quả `ok` nên chạy lại cùng file gần như miễn phí.
+  - Khi chạy hàng loạt có bật FLOSS, nên bọc trong systemd unit có `MemoryMax`, ví dụ
+    `systemd-run --user --collect -p MemoryMax=36G bash -c '...'`.
+
+  **Đáng bật khi nào:** dữ liệu mã hoá chuỗi theo kiểu các lần chạy Qiling không chạm tới được. Với dữ liệu
+  RQ5/RQ6 hiện tại (OLLVM không mã hoá chuỗi; Tigress giải mã lúc khởi động — Qiling multi-run đã bắt được)
+  FLOSS gần như không thêm gì, nên để tắt.
 
 ### Cài đặt không có sudo / Docker
 
@@ -77,14 +91,15 @@ Ghi chú môi trường:
 ```bash
 python run_pipeline.py sample.bin                       # tự detect, bypass nếu clean
 python run_pipeline.py sample.bin --force --output-dir ./output
-python run_pipeline.py sample.bin --skip-ghidra --no-floss   # nhanh, chỉ 0.1–0.2b
+python run_pipeline.py sample.bin --skip-ghidra              # nhanh, chỉ 0.1–0.2b (FLOSS đã tắt mặc định)
+python run_pipeline.py sample.bin --floss                    # BẬT FLOSS (opt-in): cần flare-floss, +~2–10 phút/binary
 python run_pipeline.py sample.bin --no-call-args             # tắt B3 (chuỗi tham số lời gọi API)
 python run_pipeline.py sample.bin --no-call-targets          # tắt A3 (import gọi gián tiếp, không qua PLT/GOT)
 python run_pipeline.py sample.bin --no-image-diff            # tắt B2 (so ảnh .data/.bss lúc entry và lúc exit)
 python run_pipeline.py sample.bin --run "" --run=--help --run "{self}" --stdin-file in.txt   # A4: nhiều lần chạy
 python run_pipeline.py sample.bin --runs-file runs.json      # A4: [{"argv": "-e {self}", "stdin": "...", "stdin_file": "..."}]
-python run_pipeline.py sample.bin --floss-types decoded      # C3: chỉ một số loại chuỗi FLOSS
-python run_pipeline.py sample.bin --no-floss-cache           # C3: chạy lại FLOSS dù đã có trong cache
+python run_pipeline.py sample.bin --floss --floss-types decoded  # C3: chỉ một số loại chuỗi FLOSS (cần --floss)
+python run_pipeline.py sample.bin --floss --no-floss-cache        # C3: chạy lại FLOSS dù đã có trong cache (cần --floss)
 python evaluate.py                                      # chạy toàn bộ mẫu, ghi output/evaluation/evaluation.md
 ```
 

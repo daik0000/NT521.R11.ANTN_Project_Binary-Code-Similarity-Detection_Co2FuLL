@@ -56,7 +56,7 @@ def _dump(path: Path, obj) -> None:
 
 
 def run_stage0(binary_path, output_dir="./output", arch=None, os_type=None, rootfs=None,
-               force=False, skip_ghidra=False, unflatten=True, use_floss=True,
+               force=False, skip_ghidra=False, unflatten=True, use_floss=False,
                unpack_method="auto", echo=print, call_args=True, call_targets=True,
                runs=None, image_diff=True, floss_types=None, floss_cache=True) -> dict:
     """Programmatic version of the CLI; returns the stage-0 report.
@@ -197,7 +197,11 @@ def run_stage0(binary_path, output_dir="./output", arch=None, os_type=None, root
 @click.option("--force", is_flag=True, help="Bỏ qua detection, chạy full pipeline")
 @click.option("--skip-ghidra", is_flag=True, help="Skip step 0.2c (no pseudocode)")
 @click.option("--no-unflatten", is_flag=True, help="Ghidra export without the CFF/BCF pre-pass")
-@click.option("--no-floss", is_flag=True, help="Do not run FLOSS (faster)")
+@click.option("--floss", is_flag=True,
+              help="C3 (opt-in, OFF by default): also run FLOSS static string decoding. "
+                   "Needs `pip install flare-floss` (~200-300 MB) and adds ~2-10 min/binary "
+                   "(up to the 600 s timeout; ~6 GB RAM/process). Complementary to the Qiling "
+                   "runs; see preprocessing/README.md.")
 @click.option("--unpack-method", type=click.Choice(["auto", "upx", "qiling", "none"]), default="auto")
 @click.option("--no-call-args", is_flag=True,
               help="Do not record string arguments of library calls (B3, source dynamic_call_arg)")
@@ -219,13 +223,13 @@ def run_stage0(binary_path, output_dir="./output", arch=None, os_type=None, root
 @click.option("--runs-file", type=click.Path(exists=True, dir_okay=False),
               help='A4: JSON list of runs [{"argv": "...", "stdin": "...", "stdin_file": "..."}]')
 def main(binary_path, arch, os_type, rootfs, output_dir, force, skip_ghidra, no_unflatten,
-         no_floss, unpack_method, no_call_args, no_call_targets, floss_types, no_floss_cache,
+         floss, unpack_method, no_call_args, no_call_targets, floss_types, no_floss_cache,
          no_image_diff, run_args, stdin_file, runs_file):
     runs = list(run_args) + [{"stdin_file": f} for f in stdin_file]
     if runs_file:
         runs += json.loads(Path(runs_file).read_text())
     run_stage0(binary_path, output_dir, arch, os_type, rootfs, force, skip_ghidra,
-               not no_unflatten, not no_floss, unpack_method, echo=click.echo,
+               not no_unflatten, floss, unpack_method, echo=click.echo,
                call_args=not no_call_args, call_targets=not no_call_targets,
                runs=runs or None, image_diff=not no_image_diff,
                floss_types=floss_types.split(",") if floss_types else None,

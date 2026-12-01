@@ -21,7 +21,7 @@ QILING_ROOTFS_DIR = Path(os.environ.get("QILING_ROOTFS_DIR", PREPROC_DIR / "qili
 # stock qiling rootfs ships glibc 2.27-era libs that cannot load binaries
 # linked against GLIBC_2.34+ symbols.
 QILING_ROOTFS_CANDIDATES = {
-    ("linux", "x86_64"): ["x8664_linux_glibc236", "x8664_linux"],
+    ("linux", "x86_64"): ["x8664_linux_host", "x8664_linux_glibc236", "x8664_linux"],
     ("linux", "x86"): ["x86_linux_glibc236", "x86_linux"],
     ("linux", "arm"): ["arm_linux"],
     ("linux", "arm64"): ["arm64_linux"],

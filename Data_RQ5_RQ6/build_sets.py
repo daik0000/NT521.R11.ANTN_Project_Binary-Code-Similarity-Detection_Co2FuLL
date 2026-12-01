@@ -52,7 +52,11 @@ def ground_truth(elf: Path) -> dict:
                 if s["st_info"]["type"] == "STT_FUNC" and s["st_value"] and s["st_shndx"] != "SHN_UNDEF"}
 
 
-def stage0_job(variant: str, raw_bin: str) -> dict:
+def stage0_job(variant: str, raw_bin: str, runs=None) -> dict:
+    """runs (A4, optional): list of Qiling run specs (see recover_imports.parse_run),
+    e.g. [[], "--help", "--version", "{self}"]. More runs => more code paths execute
+    => more run-time-decoded strings and dlsym-resolved imports recovered. None keeps
+    the default single no-argument run."""
     sys.path.insert(0, str(PRE))
     from cff_unflatten import unflatten_binary
     from run_pipeline import run_stage0
@@ -72,14 +76,15 @@ def stage0_job(variant: str, raw_bin: str) -> dict:
     try:
         with tempfile.TemporaryDirectory(prefix="rq56_") as tmp:
             logs = []
-            rep = run_stage0(raw_bin, tmp, force=True, skip_ghidra=True, echo=logs.append)
+            rep = run_stage0(raw_bin, tmp, force=True, skip_ghidra=True, echo=logs.append,
+                             runs=runs)
             work = Path(tmp) / raw_bin.stem
             urep = unflatten_binary(work / "normalized.bin", out_bin)
             urep["input"], urep["output"] = "normalized.bin", str(out_bin.relative_to(OUT))
             rep["deobfuscation"] = {"unflatten": urep, "decompiler": "none (pseudocode: IDA, done by the team)"}
             rep["input"] = str(raw_bin.relative_to(OUT))
             rep["elapsed_s"] = round(time.time() - t0, 1)
-            for f in ("recovered_imports.json", "recovered_strings.json"):
+            for f in ("recovered_imports.json", "recovered_strings.json", "recovered_anchors.json"):
                 if (work / f).exists():
                     shutil.copy2(work / f, meta / f)
             logs.append(f"  [0.2c] unflattened {sum(1 for f in urep['functions'] if f.get('flattened'))} functions "

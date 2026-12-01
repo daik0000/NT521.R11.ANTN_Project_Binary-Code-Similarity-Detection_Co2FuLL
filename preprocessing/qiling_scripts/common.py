@@ -3,9 +3,32 @@ from __future__ import annotations
 
 import os
 import shutil
+import subprocess
 import uuid
 from contextlib import contextmanager
 from pathlib import Path
+
+
+def _strip_isa_note(path: Path) -> None:
+    """Remove .note.gnu.property from the staged copy.
+
+    Binaries built with -march=x86-64-v2/v3 carry a GNU-property note that lists
+    the required x86 ISA level. glibc's start-up checks it against the CPU and
+    aborts ("CPU ISA level is lower than required") when the CPU is lower --
+    Qiling/Unicorn emulate a baseline x86-64 (v1), so every such binary dies in
+    __libc_start_main before main() with UC_ERR_FETCH_UNMAPPED. The note only
+    gates start-up, not the code (at -O0 the emitted instructions stay
+    baseline-compatible), so dropping it on the throw-away emulation copy lets
+    recovery run. The real artifact on disk is untouched; a binary that actually
+    uses v3 instructions would still fault later, exactly as before (no
+    regression). No-op if objcopy is missing or the note is absent."""
+    try:
+        tmp = path.with_suffix(path.suffix + ".noisa")
+        subprocess.run(["objcopy", "--remove-section=.note.gnu.property", str(path), str(tmp)],
+                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        os.replace(tmp, path)
+    except Exception:
+        pass  # objcopy unavailable / not an ELF with that note: emulate as-is
 
 
 @contextmanager
@@ -20,6 +43,7 @@ def staged_in_rootfs(binary_path: str, rootfs: str):
     staged = stage_dir / f"{uuid.uuid4().hex[:8]}_{Path(binary_path).name}"
     shutil.copy2(binary_path, staged)
     os.chmod(staged, 0o755)
+    _strip_isa_note(staged)
     try:
         yield str(staged.resolve())
     finally:
