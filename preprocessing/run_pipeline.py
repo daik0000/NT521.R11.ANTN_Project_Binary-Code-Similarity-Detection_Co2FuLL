@@ -11,6 +11,7 @@ Everything that happened is summarised in <out>/stage0_report.json.
 Examples:
   python run_pipeline.py sample.bin
   python run_pipeline.py sample.bin --force --output-dir ./output
+  python run_pipeline.py sample.bin --run "" --run "--help" --run "{self}" --stdin-file in.txt
   for f in binaries/*; do python run_pipeline.py "$f" --output-dir ./output; done
 """
 from __future__ import annotations
@@ -28,6 +29,9 @@ from deobfuscate_cfg import run_ghidra_deobfuscate
 from detect import analyze_signals
 from recover_imports import recover_imports, recover_strings
 from unpack import unpack_binary
+
+
+QILING_SCOPE = {("linux", "x86"), ("linux", "x86_64")}
 
 
 def anchor_coverage(anchors: list) -> dict:
@@ -53,8 +57,12 @@ def _dump(path: Path, obj) -> None:
 
 def run_stage0(binary_path, output_dir="./output", arch=None, os_type=None, rootfs=None,
                force=False, skip_ghidra=False, unflatten=True, use_floss=True,
-               unpack_method="auto", echo=print, call_args=True) -> dict:
-    """Programmatic version of the CLI; returns the stage-0 report."""
+               unpack_method="auto", echo=print, call_args=True, call_targets=True,
+               runs=None, image_diff=True, floss_types=None, floss_cache=True) -> dict:
+    """Programmatic version of the CLI; returns the stage-0 report.
+
+    runs (A4): inputs of the Qiling string runs (recover_imports.parse_run);
+    default one run without arguments and with empty stdin."""
     t0 = time.time()
     binary_path = Path(binary_path)
     out = Path(output_dir) / binary_path.stem
@@ -90,10 +98,15 @@ def run_stage0(binary_path, output_dir="./output", arch=None, os_type=None, root
     echo(f"  [0.2a] unpack method: {unpack_rep['method']}")
 
     # --- STEP 0.2b: import & string recovery --------------------------------
-    can_emulate = Path(rootfs).is_dir()
+    # Qiling recovery (strings, imports, B2-B4, A3, A4) is built and tested for
+    # Linux ELF x86 / x86-64 only; anything else (PE, ARM, MIPS) -> "unsupported"
+    supported = (os_type, arch) in QILING_SCOPE and load_binary(normalized).fmt == "elf"
+    can_emulate = supported and bool(rootfs) and Path(rootfs).is_dir()
     sdet: dict = {}
     strings = recover_strings(normalized, rootfs if can_emulate else None,
-                              use_floss=use_floss, details=sdet, call_args=call_args)
+                              use_floss=use_floss, details=sdet, call_args=call_args,
+                              call_targets=call_targets, runs=runs, image_diff=image_diff,
+                              floss_types=floss_types, floss_cache=floss_cache)
     imports: dict = {}
     idet: dict = {}
     imports_status = "disabled"
@@ -104,9 +117,18 @@ def run_stage0(binary_path, output_dir="./output", arch=None, os_type=None, root
         except Exception as exc:
             idet["error"] = f"{type(exc).__name__}: {exc}"
             imports_status = "error"
+    if not supported:
+        why = f"Qiling recovery supports Linux ELF x86/x86-64 only (this binary: " \
+              f"{load_binary(normalized).fmt}, {os_type}, {arch})"
+        sdet.update(dynamic_status="unsupported", dynamic_error=why)
+        imports_status, idet["error"] = "unsupported", why
+    # A3: indirect calls to library functions without a static import
+    for a in sdet.get("import_records", []):
+        for addr in a["slots"] + a["used_at"]:
+            imports.setdefault(addr, a["value"])
     _dump(out / "recovered_strings.json", strings)
     _dump(out / "recovered_imports.json", imports)
-    anchors = sdet.get("records", []) + idet.get("anchors", [])
+    anchors = sdet.get("records", []) + idet.get("anchors", []) + sdet.get("import_records", [])
     _dump(out / "recovered_anchors.json",
           {"format": 1, "binary": str(normalized), "load_base": idet.get("load_base"),
            "anchors": anchors})
@@ -116,18 +138,28 @@ def run_stage0(binary_path, output_dir="./output", arch=None, os_type=None, root
                          "floss_status": sdet.get("floss_status"),
                          "floss_error": sdet.get("floss_error"),
                          "floss_elapsed_s": sdet.get("floss_elapsed_s"),
+                         "floss_types": sdet.get("floss_types"),
+                         "floss_by_type": sdet.get("floss_by_type"),
+                         "floss_cache": sdet.get("floss_cache"),
                          "dynamic": len(sdet.get("dynamic", [])),
                          "dynamic_status": sdet.get("dynamic_status"),
                          "dynamic_elapsed_s": sdet.get("dynamic_elapsed_s"),
                          "dynamic_error": sdet.get("dynamic_error"),
-                         "call_args": sdet.get("call_args")}
+                         "call_args": sdet.get("call_args"),
+                         "runs": sdet.get("runs"),
+                         "image_diff": sdet.get("image_diff")}
     report["imports"] = {"count": len(imports), "apis": sorted(set(imports.values())),
                          "libraries": idet.get("libraries", []), "status": imports_status,
-                         "error": idet.get("error")}
+                         "error": idet.get("error"),
+                         "call_targets": sorted(a["value"] for a in sdet.get("import_records", []))}
     report["anchors"] = anchor_coverage(anchors)
     echo(f"  [0.2b] recovered {len(set(imports.values()))} APIs, {len(strings)} strings "
          f"(floss: {sdet.get('floss_status')}, dynamic: {sdet.get('dynamic_status')}, "
          f"imports: {imports_status})")
+    for r in sdet.get("runs") or []:
+        if len(sdet["runs"]) > 1:
+            echo(f"         run {r['run']} argv={r['argv']} stdin={r['stdin_bytes']}B: "
+                 f"{r['status']} {r['elapsed_s']}s, {r['strings']} strings")
 
     # --- STEP 0.2c: CFG deobfuscation ---------------------------------------
     pseudo_dir = out / "clean_pseudocode"
@@ -169,11 +201,35 @@ def run_stage0(binary_path, output_dir="./output", arch=None, os_type=None, root
 @click.option("--unpack-method", type=click.Choice(["auto", "upx", "qiling", "none"]), default="auto")
 @click.option("--no-call-args", is_flag=True,
               help="Do not record string arguments of library calls (B3, source dynamic_call_arg)")
+@click.option("--no-call-targets", is_flag=True,
+              help="Do not record library functions reached by indirect calls (A3, source call_target)")
+@click.option("--floss-types", default=None,
+              help="C3: FLOSS string types, comma-separated subset of stack,tight,decoded "
+                   "(default: config.FLOSS_TYPES)")
+@click.option("--no-floss-cache", is_flag=True,
+              help="C3: run FLOSS even if config.FLOSS_CACHE_DIR has its result for this file")
+@click.option("--no-image-diff", is_flag=True,
+              help="B2 off: keep the run-time image strings that are not in the file, "
+                   "instead of the strings on bytes changed after the entry point")
+@click.option("--run", "run_args", multiple=True,
+              help='A4: one Qiling run with these arguments ("" = none, "{self}" = the '
+                   "program's own file); repeat for several runs, merged")
+@click.option("--stdin-file", multiple=True, type=click.Path(exists=True, dir_okay=False),
+              help="A4: one more run without arguments, reading this file on stdin")
+@click.option("--runs-file", type=click.Path(exists=True, dir_okay=False),
+              help='A4: JSON list of runs [{"argv": "...", "stdin": "...", "stdin_file": "..."}]')
 def main(binary_path, arch, os_type, rootfs, output_dir, force, skip_ghidra, no_unflatten,
-         no_floss, unpack_method, no_call_args):
+         no_floss, unpack_method, no_call_args, no_call_targets, floss_types, no_floss_cache,
+         no_image_diff, run_args, stdin_file, runs_file):
+    runs = list(run_args) + [{"stdin_file": f} for f in stdin_file]
+    if runs_file:
+        runs += json.loads(Path(runs_file).read_text())
     run_stage0(binary_path, output_dir, arch, os_type, rootfs, force, skip_ghidra,
                not no_unflatten, not no_floss, unpack_method, echo=click.echo,
-               call_args=not no_call_args)
+               call_args=not no_call_args, call_targets=not no_call_targets,
+               runs=runs or None, image_diff=not no_image_diff,
+               floss_types=floss_types.split(",") if floss_types else None,
+               floss_cache=not no_floss_cache)
 
 
 if __name__ == "__main__":

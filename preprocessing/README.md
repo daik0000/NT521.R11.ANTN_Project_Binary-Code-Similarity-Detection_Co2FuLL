@@ -79,6 +79,12 @@ python run_pipeline.py sample.bin                       # tự detect, bypass n�
 python run_pipeline.py sample.bin --force --output-dir ./output
 python run_pipeline.py sample.bin --skip-ghidra --no-floss   # nhanh, chỉ 0.1–0.2b
 python run_pipeline.py sample.bin --no-call-args             # tắt B3 (chuỗi tham số lời gọi API)
+python run_pipeline.py sample.bin --no-call-targets          # tắt A3 (import gọi gián tiếp, không qua PLT/GOT)
+python run_pipeline.py sample.bin --no-image-diff            # tắt B2 (so ảnh .data/.bss lúc entry và lúc exit)
+python run_pipeline.py sample.bin --run "" --run=--help --run "{self}" --stdin-file in.txt   # A4: nhiều lần chạy
+python run_pipeline.py sample.bin --runs-file runs.json      # A4: [{"argv": "-e {self}", "stdin": "...", "stdin_file": "..."}]
+python run_pipeline.py sample.bin --floss-types decoded      # C3: chỉ một số loại chuỗi FLOSS
+python run_pipeline.py sample.bin --no-floss-cache           # C3: chạy lại FLOSS dù đã có trong cache
 python evaluate.py                                      # chạy toàn bộ mẫu, ghi output/evaluation/evaluation.md
 ```
 
@@ -92,7 +98,7 @@ Output `output/<binary>/`:
 | `recovered_anchors.json` | cùng dữ liệu, nhưng mỗi string/import là một bản ghi có **vị trí** (xem dưới) |
 | `deobfuscated.bin` | binary đã patch bỏ dispatcher CFF và các lệnh đọc biến opaque BCF (đầu vào của Ghidra, hoặc của IDA) |
 | `clean_pseudocode/0x%08x.c` | pseudocode mỗi hàm (địa chỉ link-time, khớp IDA) + `index.json` (tên, calls) |
-| `stage0_report.json` | toàn bộ signal, phương thức unpack, thống kê unflatten, lỗi nếu có. Mỗi nguồn 0.2b có `status`: `ok` / `missing` / `timeout` / `incomplete` / `error` / `disabled`. Kết quả rỗng chỉ có nghĩa "không có gì bị giấu" khi status là `ok`. Với Qiling, `ok` nghĩa là chương trình **đã gọi exit**. Hết giờ thì Qiling có lúc dừng êm, có lúc ném `UcError`; cả hai đều được ghi là `timeout`. `anchors` đếm trên cặp (kind, value) **duy nhất**, tách import và string |
+| `stage0_report.json` | toàn bộ signal, phương thức unpack, thống kê unflatten, lỗi nếu có. Mỗi nguồn 0.2b có `status`: `ok` / `missing` / `timeout` / `incomplete` / `error` / `disabled`, cùng `skipped_size` (FLOSS, file lớn hơn `FLOSS_MAX_SIZE_MB`) và `unsupported` (Qiling, binary không phải Linux ELF x86/x86-64). Kết quả rỗng chỉ có nghĩa "không có gì bị giấu" khi status là `ok`. Với Qiling, `ok` nghĩa là chương trình **đã gọi exit**. Hết giờ thì Qiling có lúc dừng êm, có lúc ném `UcError`; cả hai đều được ghi là `timeout`. `anchors` đếm trên cặp (kind, value) **duy nhất**, tách import và string |
 
 `recovered_anchors.json` = `{"format": 1, "binary", "load_base", "anchors": [...]}`. Mỗi anchor:
 
@@ -109,6 +115,11 @@ Output `output/<binary>/`:
 | `dynamic_heap` | — | — | `runtime_addr`, `suspect_leftover` |
 | `dynamic_call_arg` (B3) | — | **call site** đã chạy tới | `api`, `arg` (`arg2`, `%s@arg3`), `region` (`stack`/`heap`/`image`/`other`), `arg_addr` (chỉ khi `image`) |
 | `dlsym`, `GetProcAddress` (`kind: "import"`) | ô con trỏ đầu tiên | call site **đã chạy tới** | `slots`, `library`, `resolver_call_site` |
+| `call_target` (A3, `kind: "import"`) | ô con trỏ của `call [mem]` nếu nằm trong image | call site **đã chạy tới** | `slots`, `library`, `resolved_value` |
+
+Mốc 4 thêm các trường:
+- `runs` (A4): chỉ số các lần chạy đã thấy bản ghi, trên mọi bản ghi Qiling.
+- `static_duplicate: true` (B2): bản ghi `dynamic_image` nằm trên byte đã đổi, nhưng nội dung trùng một chuỗi tĩnh của file.
 
 `used_at` chỉ chứa nơi **đã quan sát thấy dùng** giá trị. Nơi giá trị được **tạo ra** nằm ở trường riêng
 (`decoded_at`, `function`, ...), vì nơi tạo chưa chắc là nơi dùng: trong `test_hidden`, `msg2` được giải mã
@@ -150,11 +161,71 @@ Tham số nào là "đầu vào" được quy định cố định cho từng AP
 
 | `reason` | Điều kiện | Ví dụ |
 |---|---|---|
-| `formatted` | đích của `sprintf`/`snprintf`/… (đọc khi lời gọi trả về) | `value=42`, `Hello, BinKit!` |
+| `formatted` | đích của `sprintf`/`snprintf`/… (đọc khi lời gọi trả về). Nếu emulation dừng (timeout) khi lời gọi chưa trả về, chuỗi viết dở trong bộ đệm đích cũng được đánh dấu, kèm `"unfinished": true` | `value=42`, `Hello, BinKit!`, `0x8b)` (dở dang của `(0x8b)`) |
 | `composed` | một lần copy của thư viện (`memcpy`/`stpcpy`/`strcat`/…) ghi một mảnh bắt đầu **bên trong** chuỗi, tức chuỗi được ghép lúc chạy. Một `strcpy` chép cả chuỗi đã giải mã thì không tính | `getenv("HOME") + "/.a2ps/a2psrc"` (BinKit a2ps) |
 | `stdout` | một dòng chương trình in ra mà không phải chuỗi đầu vào của lời gọi nào (`puts(msg)`, `fwrite(msg, …)` thì không tính). **Không bao giờ** gán cho `dynamic_image`: chuỗi giải mã tại chỗ là chuỗi của chính chương trình, dù được in bằng API nào | `sum=13, product=42` |
 | `argv_env` | **chứa** argv, tên chương trình, biến môi trường, hostname của Qiling (`uname`), hoặc đường dẫn host mà chương trình nhìn thấy qua `/proc/self/exe`. Hoặc **là trọn một hay nhiều thành phần** của các đường dẫn đó, với điều kiện kết thúc bằng `/` (mảnh của một lần duyệt đường dẫn) hoặc dài ≥ 6 ký tự. Một chuỗi thật như `"/tmp"` hay `"linux"` không bị đánh dấu chỉ vì đường dẫn rootfs chứa nó | `ql_vm`, `qiling_rootfs/` |
 | `piece` | (chỉ `dynamic_call_arg`/`dynamic_heap`) là chuỗi con thật sự của một chuỗi tĩnh dài hơn, kể cả khi đổi hoa/thường hoặc bỏ `/` ở hai đầu: mảnh đường dẫn, tên section đọc từ file đầu vào | `bin/` của `…/gogo/bin`, `.plt` của `.rela.plt`, `_jv_registerclasses` |
+
+**`call_target` (A3).** Mọi lệnh `call` trong image không đi qua PLT/GOT tĩnh (`call reg`, `call [mem]`, `call imm` ra ngoài
+image) được hook. Lúc chạy, đích của lệnh được đọc ra, rồi đặt tên theo kết quả `dlsym` của lần chạy hoặc theo `.dynsym` của
+thư viện đã map. Đích là một hàm thư viện thì thành một import anchor:
+- `used_at` là call site.
+- `slots` là ô con trỏ, chỉ với `call [mem]` và khi ô nằm trong image.
+
+Hai loại bị loại:
+- **Import tĩnh.** IDA đã thấy chúng, kể cả khi được gọi qua con trỏ (`atoi` trong `test_apihash`).
+- **Lời gọi bên trong thư viện**, vì chỉ call site trong image được hook.
+
+Cách này bắt được API hashing không dùng `dlsym` (`dl_iterate_phdr`, duyệt `.dynsym`, so hash). Kết quả trùng với `dlsym` thì
+adapter gộp theo (kind, value).
+
+**Nhiều lần chạy (A4).** `--run`, `--stdin-file`, `--runs-file`; mặc định một lần, không tham số, stdin rỗng. stdin
+của chương trình luôn là luồng ảo, không bao giờ là terminal của host. Mỗi lần chạy:
+- có stdin riêng;
+- argv và từng dòng stdin của chính lần đó được thêm vào `argv_env`. Một giá trị **chứa** input của lần chạy là echo, được đánh dấu.
+  Chiều ngược lại không áp dụng: từ khoá `unlock` được giải mã vẫn được giữ dù stdin là `unlock please`.
+
+Bản ghi của các lần chạy được gộp:
+- Heap gộp theo giá trị; image theo (giá trị, `data_addr`); `dynamic_call_arg` theo (giá trị, API, tham số, call site); import theo tên.
+- `used_at` và `slots` lấy hợp; bản ghi có thêm trường `runs`.
+- `generated` chỉ được giữ khi **mọi** lần chạy thấy giá trị đều đánh dấu nó. Một chuỗi xuất hiện không bị đánh dấu ở lần chạy không
+  có input đó là chuỗi của chương trình.
+- Phần quét tĩnh (header, chuỗi tĩnh, call site) được tính một lần cho tất cả các lần chạy.
+
+`stage0_report.json` có `strings.runs` cho từng lần chạy: argv, số byte stdin, `status`, `elapsed_s` (emulation), `wall_s`
+(cả khởi tạo) và số chuỗi. `dynamic_status` là trạng thái của lần chạy đầu tiên không `ok`. Hook `dlsym` (`hook_imports`) vẫn
+chỉ chạy một lần, không tham số. Import chỉ xuất hiện ở các lần chạy khác vẫn được A3 bắt qua `call_target`.
+
+**So ảnh image (B2).** Khi chương trình tới **entry point của chính nó**, các segment ghi được của image được chụp lại. Lúc này
+ld.so đã relocate xong, nhưng chưa có mã nào của chương trình chạy, kể cả constructor. Lúc exit, chỉ chuỗi nằm trên **byte đã đổi**
+được giữ:
+- Chuỗi giải mã vào `.data` mà trùng một literal `.rodata` vẫn được giữ (`static_duplicate`). Trước đây nó bị bỏ vì "có trong file".
+- Con trỏ đã relocate trước entry (byte cao `0x55` của PIE đọc thành `UUUU`) không còn là chuỗi mới.
+- Chuỗi trùng một chuỗi tĩnh **chỉ có trong section thực thi** thì bị bỏ (`code_duplicates`). Đó là byte của chính file được đọc
+  làm input (BinKit `as -o x <self>`, nếu không sẽ có `AWAVSH`, `H;7A`, …).
+- Chuỗi nằm trọn trong một word đã căn lề mà giá trị là một địa chỉ đã map cũng bị bỏ (`pointer_bytes`), ở cả image lẫn heap.
+  Tính cả con trỏ `next` của tcache bị glibc ≥ 2.32 mã hoá (safe-linking: `next ^ (addr >> 12)`, với `next = NULL` thì còn lại
+  chính khoá).
+- `inside_scalar_variable` của adapter vẫn áp dụng: biến `qword` đổi giá trị, byte 4..7 đọc thành `ABCD`.
+- Heap giữ quy tắc cũ (không có trong file).
+- Không chụp được (chương trình dừng trước entry) hoặc `--no-image-diff`: dùng lại quy tắc cũ.
+
+**FLOSS (C3).**
+- **Loại chuỗi:** `floss --only <loại>`, cấu hình bằng `FLOSS_TYPES` / `--floss-types`; mặc định `stack,tight,decoded`.
+  Chuỗi static không bao giờ được yêu cầu: chuỗi có sẵn trong file thì IDA đã thấy.
+- **Ngưỡng kích thước:** file lớn hơn `FLOSS_MAX_SIZE_MB` (mặc định 16, bằng giới hạn của chính FLOSS khi không có `-L`) cho
+  `skipped_size`.
+- **Cache:** kết quả `ok` được cache trong `FLOSS_CACHE_DIR` (mặc định `output/.floss_cache`; chuỗi rỗng là tắt), khoá là
+  SHA-256 của file được phân tích (`normalized.bin`), phiên bản FLOSS và các loại chuỗi. Khi trúng cache, `elapsed_s` là thời gian
+  FLOSS ban đầu và `cache_load_s` là thời gian đọc cache. `timeout` / `error` không được cache.
+- **Giới hạn theo hàm:** FLOSS 3.2 không có tuỳ chọn dòng lệnh cho việc này. Bên trong FLOSS có giới hạn cố định: 20.000 lệnh
+  emulate cho mỗi hàm giải mã (`DS_MAX_INSN_COUNT`), 300 lần quay lại cùng địa chỉ, 10.000 lệnh cho tight string. Không có giới
+  hạn thời gian theo hàm; vì vậy pipeline giữ giới hạn theo binary (`FLOSS_TIMEOUT`, `FLOSS_MAX_MEM_GB`).
+
+**Phạm vi Qiling (A6 bỏ).** Khôi phục bằng Qiling (chuỗi, import, A3, A4, B2–B4) chỉ dành cho **Linux ELF x86/x86-64**. Binary
+khác (PE, ARM, MIPS) cho `dynamic_status` và `imports.status` là `unsupported`, kèm lý do, thay vì `error`. FLOSS, unpack và
+unflatten vẫn chạy như cũ.
 
 Giá trị anchor giữ **nguyên văn**, kể cả `\n` cuối (`"sum=%d, product=%d\n"`), như IDA và bản clean.
 `recovered_strings.json` vẫn cắt `\r\n` ở hai đầu như trước.
@@ -276,6 +347,68 @@ Số anchor nhiễu được thêm (khoảng cách 1; trong ngoặc là mọi kh
 - Hai bản sửa Qiling (`dup`/`fcntl`, `AF_UNIX`) giúp a2ps và gprof chạy thật. Nhờ đó lộ ra một loại nhiễu cũ của
   `dynamic_image`: byte cao của một biến `qword` trong `.bss` tình cờ in được (`YD`, `"#e3`, trong `as`). Loại này nay bị bỏ bằng
   `inside_scalar_variable`.
+
+**Mốc 4** (cùng cách đo; FLOSS dùng lại từ `output/rq56_eval`).
+
+Recall trên mẫu (so với bản `-DCLEAN`, B3+B4, khoảng cách 1 / mọi khoảng cách; không mẫu nào thêm nhiễu):
+
+| Mẫu | Mục | Tắt | Bật |
+|---|---|---|---|
+| `test_apihash` (API hashing qua `dl_iterate_phdr`) | A3 | 0,667 / 0,556 | **1,0 / 1,0** |
+| `test_inputs` (chuỗi chỉ giải mã với `--debug` / stdin `unlock…`) | A4: 1 lần chạy → 3 lần | 0,625 / 0,6 | **1,0 / 1,0** |
+| `test_datadup` (`.data` trùng literal `.rodata`; FLOSS tắt ở cả hai) | B2 | 0,857 / 0,909 | **1,0 / 1,0** |
+
+Với `test_datadup`, FLOSS cũng giải được vòng XOR đơn giản này, nên khi bật FLOSS thì recall đã là 1,0 ngay cả khi tắt B2.
+
+BinKit (50 binary, số anchor nhiễu thêm vào mỗi bộ ở khoảng cách 1, trong ngoặc là mọi khoảng cách; recall vẫn 1,00):
+
+| Cấu hình | sub | bcf | fla | all | B | Stage 0 không FLOSS / binary (TB, max) |
+|---|---|---|---|---|---|---|
+| A3, không tham số | 0 (0) | 0 (0) | 0 (0) | 0 (0) | 0 (0) | 6,5 s, 25,5 s |
+| A3, `--with-args` | 2 (30) | 2 (30) | 2 (30) | 2 (30) | 2 (30) | 12,9 s, 84,7 s |
+| A4: 4 lần chạy (`""`, `--help`, `--version`, file input) | 2 (30) | 2 (30) | 2 (30) | 2 (30) | 2 (30) | 15,2 s, 90,4 s |
+| **B2 + A4** (hiện tại, mặc định B2 bật) | **2 (30)** | **2 (30)** | **2 (30)** | **2 (30)** | **2 (30)** | 15,5 s, 92,1 s |
+
+- **A3:** không tìm thấy `call_target` nào trên BinKit (binutils/a2ps gọi thư viện qua PLT, không giấu import). A3 chỉ có tác dụng
+  trên mẫu. Tắt A3 cũng không đổi nhiễu.
+- **A4:** thời gian emulate trung bình mỗi lần chạy: không tham số 0,55 s, `--help` 0,51 s, `--version` 0,49 s, file input 7,1 s
+  (5/50 hết giờ ở mức 60 s, giống `--with-args`). Trước khi quét tĩnh được tính một lần cho mọi lần chạy, mỗi lần chạy tốn thêm
+  khoảng 4–5 s khởi tạo (TB 30,9 s / binary).
+  - Bản ghi chuỗi chỉ có ở các lần chạy thêm: 2.105 `formatted`, 395 `argv_env`, 344 `piece`, 338 `composed`, 180 `stdout`, 193 không
+    có nhãn. Những bản ghi không nhãn là bảng ký tự lúc chạy (`0123456789`, `abcdefghijklmnopqrstuvwxyz`), danh sách CPU của `as`,
+    chuỗi tuỳ chọn `getopt`; không bản ghi nào gắn được vào một hàm thành nhiễu.
+  - Nhiễu còn lại vẫn chỉ là `foo::bar()` của `c++filt`.
+- **B2:** ảnh chụp lúc entry có ở cả 50/50 binary (8,1 MB tổng cộng). Số bản ghi `dynamic_image` tăng từ 82 lên 99:
+  - 100 chuỗi nằm trên byte đã đổi.
+  - 18 bản ghi `static_duplicate`, đều là `ffff.`/`ffffff.` do `as` đọc chính file của nó; không bản ghi nào gắn được vào hàm.
+  - 218 chuỗi trùng mã máy bị bỏ (`code_duplicates`).
+  - Không có con trỏ in được nào (`pointer_bytes` = 0), vì các binary BinKit không phải PIE.
+
+  Recall và nhiễu không đổi. Bộ này không giấu chuỗi trong `.data`, nên B2 chỉ được kiểm về nhiễu.
+- **Timeout làm kết quả không tất định:** trong một lần đo, `as` (A_bcf) dừng giữa một `sprintf(buf, "(0x%x)")`. Chuỗi dở
+  `0x8b)` thành 1 anchor nhiễu (9 ở mọi khoảng cách). Bộ đệm đích của các lời gọi format chưa trả về nay được đánh dấu
+  `formatted` (`unfinished`). Lần đo cuối không gặp lại trường hợp này; bản sửa được kiểm bằng unit test.
+
+C3, FLOSS theo từng loại chuỗi (14 binary RQ56: `elfedit` và `fixnt` ở sub/bcf/fla/all/B và ở bộ `A/string_import`, `a2ps`
+ở `fla`/`all`; cache tắt). Ở bộ `string_import`, FLOSS `decoded` tìm được 12 chuỗi trong `elfedit` và 2 trong `fixnt`:
+
+| Binary | cả 3 loại | chỉ `stack` | chỉ `tight` | chỉ `decoded` | trúng cache |
+|---|---|---|---|---|---|
+| a2ps `all` | 255 s (214 decoded, 325 stack) | 193 s | 143 s (0) | 194 s | 0,92 s |
+| a2ps `fla` | 179 s (213, 175) | 142 s | 102 s (0) | 140 s | 0,13 s |
+| elfedit `all` | 19,9 s (32, 21) | 14,7 s | 10,9 s (0) | 17,3 s | 0,01 s |
+| fixnt `all` | 16,2 s (13, 13) | 8,0 s | 5,8 s (0) | 14,0 s | 0,01 s |
+| 10 binary còn lại | 7,8–27,7 s | 6,9–15,9 s | 5,2–11,8 s | 6,8–24,1 s | 0,01–0,02 s |
+
+- **Thời gian không cộng dồn theo loại.** Phần lớn thời gian là vivisect phân tích workspace, việc này loại nào cũng phải làm:
+  chỉ `tight`, không ra chuỗi nào, vẫn tốn 36–71 % (thường 55–65 %) thời gian của cả ba loại. Bỏ `stack` tiết kiệm khoảng 22–24 % trên a2ps.
+- `tight` không cho chuỗi nào trên các binary này.
+- Không yêu cầu loại `static` thì không mất anchor nào. Đó là chuỗi có trong file; IDA và `.dg` gốc đã có, và stage 0 chưa bao giờ
+  yêu cầu chúng (`--no static` trước đây, nay là `--only stack tight decoded`).
+- Trên BinKit, mọi anchor FLOSS đều bị adapter loại hoặc không gắn được (7.811 `stack_bytes_not_constants`), nên `--floss-types decoded`
+  không làm mất anchor nào ở đây. Mặc định vẫn giữ cả ba loại, vì `stack` cần cho chuỗi stack thật (`test_stackstr`).
+- Trên toàn bộ RQ56 (lần chạy mốc 2, 50 binary), FLOSS tốn 5,7 giờ: 21 lần hết giờ (600 s), 5 lần lỗi do vượt `FLOSS_MAX_MEM_GB`.
+  Cache tránh phải chạy lại phần này khi chỉ đổi phần Qiling hoặc adapter.
 
 ### Bản sửa `IDA_scripts/IDA_DG/IDA_DG.py` (`caller.ea` → `caller.start_ea`)
 
@@ -416,8 +549,17 @@ của obfuscation.
   là `-(-1 - n)`), và các biến stack mà `fla` tạo ra (reg2mem) vẫn còn → pseudocode sau xử lý
   đúng cấu trúc/lời gọi nhưng dài hơn bản clean (duplicate_message: 35 dòng so với 10; bản thô 90).
 * Ngoài phạm vi (theo §7): function fission/fusion, VM-based (VMProtect/Themida).
-* Import recovery và B3 cần chương trình thực sự chạy tới đoạn code đó. Stage 0 chạy chương trình **không có
-  tham số**, nên binutils chỉ đi tới thông báo usage. `evaluate_rq56.py --with-args` cho mỗi chương trình một file đầu vào.
+* Import recovery, A3 và B3 cần chương trình thực sự chạy tới đoạn code đó. Mặc định stage 0 chạy chương trình **một lần, không
+  tham số**, nên binutils chỉ đi tới thông báo usage. A4 (`--run`, `--stdin-file`, `--runs-file`) cho thêm các lần chạy;
+  `evaluate_rq56.py --runs` dùng bộ input cố định `""`, `--help`, `--version`, một file đầu vào. Chuỗi chỉ được giải mã với một
+  input khác (giá trị tham số cụ thể, nội dung file cụ thể) vẫn bị bỏ sót.
+* A4: echo của input chỉ được nhận ra khi nó **chứa** nguyên văn argv hoặc một dòng stdin. Chương trình in ra một **mảnh** của
+  input (tách token) thì mảnh đó không bị đánh dấu.
+* B2: một chuỗi được giải mã trước entry point (bởi chính loader, vd. relocation kiểu IRELATIVE) không được coi là mới. Byte
+  của file được đọc làm input mà trùng chuỗi tĩnh trong section dữ liệu vẫn được giữ (`ffff.` khi `as` đọc chính nó; không
+  gắn được vào hàm nào).
+* A3 chỉ thấy lời gọi đi ra từ image. Một hàm thư viện được gọi qua thư viện khác (callback, `qsort`) hoặc qua thunk sinh lúc
+  chạy ngoài image không được ghi nhận.
 * **Bộ lọc chuỗi stack của FLOSS rất chặt** (mốc 2): chuỗi phải được dựng toàn bộ bằng lệnh ghi hằng, bắt đầu ở đầu
   một lệnh ghi, và có NUL được ghi ngay sau. Chuỗi stack thật nhưng **không kết thúc bằng NUL** (được truyền kèm độ dài),
   hoặc được ghép bằng **vòng lặp / XOR**, sẽ bị loại (`stack_bytes_not_constants`). Đây là đánh đổi để có 0 nhiễu
@@ -431,7 +573,8 @@ của obfuscation.
 * Qiling: `connect()` tới socket `AF_UNIX` trả `ENOENT`. Nếu không, Qiling sẽ dừng với "AF_UNIX path too long" khi đường dẫn
   rootfs dài, như BinKit a2ps. stdout/stderr ảo chịu được `dup`/`fcntl` (BinKit gprof). Trước bản sửa này, 2/10 binary mỗi bộ
   RQ56 dừng ngay trong lúc khởi động.
-* Hook Windows (`GetProcAddress`) đã viết nhưng chưa kiểm thử: cần rootfs Windows chứa DLL thật.
+* Khôi phục bằng Qiling chỉ dành cho Linux ELF x86/x86-64 (A6 bỏ): binary khác cho `unsupported`. Hook Windows
+  (`GetProcAddress`) vẫn còn trong `hook_imports.py` nhưng không được pipeline gọi và chưa kiểm thử.
 
 ## Test
 
@@ -447,6 +590,20 @@ Mốc 3:
   `test_callargs`/`test_hidden`/`test_writes`. Có thêm hai test: hook trả về chỉ được cài một lần cho mỗi địa chỉ, và quy tắc thành phần
   đường dẫn của `argv_env`. Test IDA so context với bản clean ở cả 3 biến thể ablation.
 - `test_name_imports.py`: A5. Đặt tên và gán kiểu, danh sách hàm không đổi, pseudocode hiện tên API, và gần bản clean hơn.
+
+Mốc 4:
+- `test_call_targets.py` (A3): bản ghi `call_target` bỏ import tĩnh, chỉ giữ slot trong image, cờ tắt của adapter. Qiling trên
+  `test_apihash` (đúng `puts`/`getenv` ở đúng hàm, không `atoi`, không lời gọi nội bộ của libc), `test_hidden` (trùng `dlsym`),
+  và các mẫu không giấu import. Test IDA so context với bản clean.
+- `test_runs.py` (A4): `parse_run`, gộp bản ghi (`runs`, `generated` chỉ khi mọi lần chạy đánh dấu), CLI `--run`/`--stdin-file`,
+  Qiling và IDA trên `test_inputs` (một lần chạy không thấy gì; ba lần chạy giữ chuỗi ẩn, đánh dấu echo).
+- `test_image_diff.py` (B2): `_pointer_bytes` (con trỏ, con trỏ tcache bị mã hoá); `test_datadup` (`config.ini` giữ, `ABCD` bị
+  `inside_scalar_variable` bỏ, không còn `UUUU`); không mất chuỗi nào trên `test_ollvm_sobf`/`test_hidden`; BinKit `as <self>`
+  (`slow`, tự skip nếu không có dữ liệu).
+- `test_floss_options.py` (C3, A6): cache theo hash (đổi tên vẫn trúng, đổi loại chuỗi thì không), lỗi không bị cache,
+  `skipped_size`, đếm theo loại, PE cho `unsupported`. FLOSS thật nằm trong `slow`. Các test dùng thư mục cache tạm cho mỗi phiên.
+
+Mẫu mới mốc 4: `test_apihash.c`, `test_inputs.c`, `test_datadup.c` (mỗi mẫu có bản `-DCLEAN`).
 
 Mẫu mới (`tests/samples/`): `test_callargs.c` (bản clean build bằng `-DCLEAN`), `test_hidden_clean.c` và `test_writes.c`
 (`fwrite`/`write`, từ mẫu thử của tester). Các binary trong

@@ -241,7 +241,10 @@ def test_call_args_hidden(rootfs, name):
     gen = {r["value"]: r["generated"]["reason"] for r in d["records"] if r.get("generated")}
     assert gen.pop("value=42") == "formatted"
     # the API names passed to dlsym are pieces of the static symbols p_<api>
-    # (unstripped sample); dropped either way (api_or_library_name)
+    # (unstripped sample); dropped either way (api_or_library_name). "libc.so.6",
+    # decoded into .data, duplicates DT_NEEDED: kept by B2 (static_duplicate) and
+    # marked as the name of a mapped library
+    assert gen.pop("libc.so.6", "argv_env") == "argv_env"
     assert set(gen) <= HIDDEN_APIS and set(gen.values()) <= {"piece"}, gen
     assert not {"Hello, hidden world!", "secret message decoded", "value=%d"} & set(gen)
 

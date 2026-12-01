@@ -22,19 +22,26 @@ later step can attach each recovered value to the function(s) that use it:
                                   # kept in separate source-specific fields
    ...source-specific fields}
   source: floss_decoded | floss_stack | floss_tight | dynamic_image | dynamic_heap
-          | dynamic_call_arg | dlsym | GetProcAddress
+          | dynamic_call_arg | dlsym | GetProcAddress | call_target
   dynamic_call_arg (B3): an input string argument of a library call, read when
   the call executes; used_at = the call site, plus `api`, `arg`, `region`
   (stack | heap | image | other). Records of any dynamic source whose value is
   output of the program carry `generated` (B4: formatted | composed | stdout |
   argv_env);
   they are kept, the adapter decides.
+  call_target (A3, kind import): a library function the program called through
+  a pointer without a static import (API hashing, ...); used_at = call sites,
+  `slots` = pointer cells in the image for call [mem].
+  runs (A4): indices of the runs that saw the record (recover_strings(runs=...)).
+  static_duplicate (B2, dynamic_image): on bytes changed after the entry point
+  although the text is also a static string of the file.
 
 Usage:
   python recover_imports.py <binary> [--rootfs DIR] [--os-type linux|windows]
 """
 from __future__ import annotations
 
+import functools
 import json
 import os
 import shutil
@@ -147,22 +154,72 @@ def _limit_floss_memory():
     resource.setrlimit(resource.RLIMIT_AS, (cap, cap))
 
 
-def recover_strings_floss_detailed(binary_path, timeout: int | None = None) -> dict:
-    """Run FLOSS; {"status", "error", "records", "elapsed_s"}.
+FLOSS_TYPE_NAMES = ("stack", "tight", "decoded")
+
+
+@functools.lru_cache(maxsize=None)
+def _floss_version(floss_bin: str) -> str:
+    """Part of the cache key: another FLOSS may find other strings."""
+    import re
+    try:
+        r = subprocess.run([floss_bin, "--version"], capture_output=True, text=True, timeout=60)
+        v = (r.stdout or r.stderr).strip().split()[-1]
+    except Exception:
+        v = "unknown"
+    return re.sub(r"[^A-Za-z0-9.+-]", "_", v)[:40]
+
+
+def recover_strings_floss_detailed(binary_path, timeout: int | None = None,
+                                   types=None, cache: bool = True) -> dict:
+    """Run FLOSS; {"status", "error", "records", "elapsed_s", "types", "cache"}.
 
     status: ok | missing (not installed) | timeout | error (non-zero exit —
-    including hitting FLOSS_MAX_MEM_GB — or unparsable output). Only "ok" means
-    an empty `records` really is "no hidden strings".
+    including hitting FLOSS_MAX_MEM_GB — or unparsable output) | skipped_size
+    (file larger than FLOSS_MAX_SIZE_MB). Only "ok" means an empty `records`
+    really is "no hidden strings".
+    C3: `types` (default config.FLOSS_TYPES) are the string types asked for
+    (`floss --only ...`); an ok result is cached in config.FLOSS_CACHE_DIR under
+    the SHA-256 of the file and the options (FLOSS version, types), `cache` =
+    "hit" | "stored" | "off" | None; elapsed_s of a hit is FLOSS's original time,
+    `cache_load_s` the time to load it.
     """
+    import hashlib
     import time
     t0 = time.time()
-    rep = {"status": "ok", "error": None, "records": [], "elapsed_s": 0.0}
+    types = tuple(t for t in FLOSS_TYPE_NAMES if t in (types or config.FLOSS_TYPES))
+    rep = {"status": "ok", "error": None, "records": [], "elapsed_s": 0.0,
+           "types": list(types), "cache": None}
+    if not types:
+        rep.update(status="disabled")
+        return rep
     if shutil.which(config.FLOSS_BIN) is None:
         rep.update(status="missing", error=f"{config.FLOSS_BIN!r} not on PATH")
         return rep
+    size = Path(binary_path).stat().st_size
+    if size > config.FLOSS_MAX_SIZE_MB * 1024 * 1024:
+        rep.update(status="skipped_size",
+                   error=f"{size / 1048576:.1f} MB > FLOSS_MAX_SIZE_MB={config.FLOSS_MAX_SIZE_MB:g}")
+        return rep
+    cache_file = None
+    if cache and config.FLOSS_CACHE_DIR:
+        digest = hashlib.sha256(Path(binary_path).read_bytes()).hexdigest()
+        cache_file = Path(config.FLOSS_CACHE_DIR) / \
+            f"{digest}_{_floss_version(config.FLOSS_BIN)}_{'-'.join(types)}.json"
+        if cache_file.exists():
+            try:
+                hit = json.loads(cache_file.read_text())
+                rep["records"] = parse_floss_records(hit["stdout"], load_binary(binary_path).image_base)
+                rep.update(elapsed_s=hit["elapsed_s"], cache="hit",
+                           cache_load_s=round(time.time() - t0, 2))
+                return rep
+            except (ValueError, KeyError, OSError):
+                pass                                    # unreadable entry: run again
+    else:
+        rep["cache"] = "off"
     timeout = timeout or config.FLOSS_TIMEOUT
+    stdout = None
     try:
-        r = subprocess.run([config.FLOSS_BIN, "--no", "static", "-j", "-q", "--", str(binary_path)],
+        r = subprocess.run([config.FLOSS_BIN, "--only", *types, "-j", "-q", "--", str(binary_path)],
                            capture_output=True, text=True, timeout=timeout,
                            preexec_fn=_limit_floss_memory if os.name == "posix" else None)
     except subprocess.TimeoutExpired:
@@ -177,9 +234,20 @@ def recover_strings_floss_detailed(binary_path, timeout: int | None = None) -> d
         else:
             try:
                 rep["records"] = parse_floss_records(r.stdout, load_binary(binary_path).image_base)
+                stdout = r.stdout
             except ValueError as exc:
                 rep.update(status="error", error=str(exc)[:1000])
     rep["elapsed_s"] = round(time.time() - t0, 2)
+    if cache_file is not None and stdout is not None:   # only complete results
+        try:
+            cache_file.parent.mkdir(parents=True, exist_ok=True)
+            tmp = cache_file.with_suffix(f".{os.getpid()}.tmp")
+            tmp.write_text(json.dumps({"stdout": stdout, "elapsed_s": rep["elapsed_s"],
+                                       "binary": str(binary_path), "types": list(types)}))
+            tmp.replace(cache_file)
+            rep["cache"] = "stored"
+        except OSError:
+            pass
     return rep
 
 
@@ -263,8 +331,103 @@ def mark_tcache_headers(heap: list, ptr_size: int = 8) -> list:
     return out
 
 
+def stdin_lines(stdin: bytes | None) -> list:
+    """The non-empty lines of a run's stdin (fgets / getline read them whole)."""
+    text = (stdin or b"").decode("latin-1")
+    return [t for t in (x.strip("\r\n") for x in text.splitlines()) if t.strip()]
+
+
+def _mapped_library_names(ql) -> list:
+    """File names of the shared objects mapped in the emulated process ("libc.so.6"):
+    a program that walks the loaded objects passes their paths around."""
+    names = set()
+    for _s, _e, _p, label, image in ql.mem.get_mapinfo():
+        n = Path(image).name if image else label.replace("[mmap]", "").strip()
+        if ".so" in n and not n.startswith("["):
+            names.add(n)
+    return sorted(names)
+
+
+def _writable_image(ql, image_name: str):
+    for start, end, perm, _label, image in ql.mem.get_mapinfo():
+        writable = "w" in perm if isinstance(perm, str) else bool(perm & 2)
+        if writable and image and Path(image).name == image_name and end - start <= 64 << 20:
+            yield start, end
+
+
+def _pointer_bytes(ql, blob: bytes, start: int, off: int, n: int) -> bool:
+    """The string lies inside one aligned pointer-sized word whose value is a
+    mapped address: printable bytes of a pointer (PIE addresses 0x5555... read
+    "UUUU"), on the heap or in the image. Only with image_diff (B2)."""
+    size = ql.arch.pointersize
+    w = (start + off) // size * size
+    if (start + off + n - 1) // size * size != w or w - start + size > len(blob):
+        return False
+    value = int.from_bytes(blob[w - start:w - start + size], "little")
+    # also a tcache `next` pointer, mangled by glibc's safe-linking (>= 2.32):
+    # stored as next ^ (its own address >> 12); next == NULL leaves the key itself
+    if value and value == w >> 12:
+        return True
+    for v in (value, value ^ (w >> 12)):
+        try:
+            if v >= 0x10000 and ql.mem.is_mapped(v, 1):
+                return True
+        except Exception:
+            pass
+    return False
+
+
+def _snapshot_at_entry(ql, image_name: str, out: dict) -> None:
+    """B2: copy the image's writable segments into `out` ({start: bytes}) when the
+    program's own entry point runs: ld.so has relocated them by then (the PIE
+    pointers whose high bytes read "UUUU" are already there), and no code of
+    the program — constructors included — has run yet."""
+    entry = getattr(ql.loader, "elf_entry", None)
+    if not entry:
+        return
+    state = {}
+
+    def on_entry(_ql):
+        if out:
+            return
+        for start, end in _writable_image(_ql, image_name):
+            try:
+                out[start] = bytes(_ql.mem.read(start, end - start))
+            except Exception:
+                pass
+        try:
+            state["h"].remove()
+        except Exception:
+            pass
+
+    state["h"] = ql.hook_address(on_entry, entry)
+
+
+def static_facts(binary_path) -> dict:
+    """What every run of one binary needs from the file: parsed headers, static
+    strings, call sites (computed once for all the runs, A4)."""
+    from qiling_scripts.call_args import call_sites
+    file_bytes = Path(binary_path).read_bytes()
+    info = load_binary(binary_path)
+    # same splitting as the run-time scan (newlines kept), plus the classic one,
+    # so a static multi-line string is not taken for a new one
+    static = set(extract_strings(file_bytes, MIN_LEN)) | {
+        v.strip("\r\n") for _, v in extract_strings_at(file_bytes, MIN_LEN, newlines=True)}
+    # B2 keeps a changed-bytes string that duplicates a static *data* string; one
+    # that is only found in code is the file itself read as input (`as <self>`)
+    data_only = bytearray(file_bytes)
+    for sec in info.exec_sections():
+        data_only[sec.offset:sec.offset + sec.size] = bytes(sec.size)
+    static_data = set(extract_strings(bytes(data_only), MIN_LEN)) | {
+        v.strip("\r\n") for _, v in extract_strings_at(bytes(data_only), MIN_LEN, newlines=True)}
+    return {"info": info, "static": static, "static_data": static_data,
+            "sites": call_sites(info) if info.arch in ("x86", "x86_64") else []}
+
+
 def recover_strings_dynamic(binary_path, rootfs: str, timeout_us: int | None = None,
-                            call_args: bool = True, argv: list | None = None) -> dict:
+                            call_args: bool = True, argv: list | None = None,
+                            call_targets: bool = True, stdin: bytes | None = None,
+                            facts: dict | None = None, image_diff: bool = True) -> dict:
     """Emulate the program and harvest strings that only exist at run time.
 
     call_args (B3): also hook the calls to library APIs and keep their input
@@ -272,18 +435,27 @@ def recover_strings_dynamic(binary_path, rootfs: str, timeout_us: int | None = N
     hooks run in any case: they also tell which strings are output of the
     program (`generated`, B4).
     argv: arguments for the program; "{self}" becomes the guest path of the
-    program itself (an input file that is always there)."""
+    program itself (an input file that is always there).
+    stdin: content of the program's standard input (default: empty). argv and
+    the stdin lines are input of this run: a value containing them is marked
+    `argv_env` (the program echoing its input), see mark_generated.
+    call_targets (A3): library functions reached by indirect calls without a
+    static import (API hashing, ...) -> "import_records" (source call_target).
+    image_diff (B2): snapshot the image's writable segments when the program
+    reaches its entry point (after the loader has relocated them) and keep, at
+    exit, only the strings on bytes that changed — also when their content is
+    a static string of the file (`static_duplicate`: a string decoded into
+    .data that duplicates a .rodata literal). Without a snapshot (the entry was
+    never reached) or with the flag off: the strings not in the file."""
     timeout_us = timeout_us or config.QILING_TIMEOUT_US
-    file_bytes = Path(binary_path).read_bytes()
-    # same splitting as the run-time scan below (newlines kept), plus the
-    # classic one, so a static multi-line string is not taken for a new one
-    static = set(extract_strings(file_bytes, MIN_LEN)) | {
-        v.strip("\r\n") for _, v in extract_strings_at(file_bytes, MIN_LEN, newlines=True)}
+    facts = facts or static_facts(binary_path)
+    static = facts["static"]
     with staged_in_rootfs(str(binary_path), rootfs) as staged:
         from qiling.const import QL_INTERCEPT
         guest_self = "/" + Path(staged).relative_to(Path(rootfs).resolve()).as_posix()
         ql = new_qiling(staged, rootfs,
-                        argv_extra=[a.replace("{self}", guest_self) for a in argv or []])
+                        argv_extra=[a.replace("{self}", guest_self) for a in argv or []],
+                        stdin=stdin)
         stdout_chunks: list = []
 
         def on_write(_ql, fd, buf, count, *_rest):
@@ -295,19 +467,29 @@ def recover_strings_dynamic(binary_path, rootfs: str, timeout_us: int | None = N
 
         ql.os.set_syscall("write", on_write, QL_INTERCEPT.ENTER)
         base, lo, hi = image_layout(ql, staged)
-        hooks = CallArgHooks(load_binary(binary_path), rootfs, static, base, lo, hi)
+        hooks = CallArgHooks(facts["info"], rootfs, static, base, lo, hi, facts["sites"])
         hooks.install(ql)
+        snapshot: dict = {}
+        if image_diff:
+            _snapshot_at_entry(ql, Path(staged).name, snapshot)
         run = run_with_status(ql, timeout_us)
+        unfinished = hooks.unfinished_outputs(ql)
         argv_env = list(ql.argv or []) + [Path(a).name for a in ql.argv or []] + \
             [f"{k}={v}" for k, v in (ql.env or {}).items()] + \
             [str(v) for v in (ql.env or {}).values()] + hooks.host_names + \
-            [staged, str(Path(rootfs).resolve())]           # what /proc/self/exe shows
+            [staged, str(Path(rootfs).resolve())] + \
+            _mapped_library_names(ql) + \
+            stdin_lines(stdin)                              # A4: input of this run
         ptr_size = ql.arch.pointersize
         image_name = Path(staged).name
         # (runtime address, string); image = decrypted in place in .data/.bss (high
         # confidence), heap = decrypted copies, but also stdio buffers/fragments
         from_image: list = []
         from_heap: list = []
+        diff_stats = {"enabled": image_diff, "snapshot": bool(snapshot),
+                      "snapshot_bytes": sum(len(b) for b in snapshot.values()),
+                      "changed_strings": 0, "static_duplicates": 0, "code_duplicates": 0,
+                      "pointer_bytes": 0}
         for start, end, perm, label, image in ql.mem.get_mapinfo():
             writable = "w" in perm if isinstance(perm, str) else bool(perm & 2)
             in_image = bool(image) and Path(image).name == image_name
@@ -319,10 +501,25 @@ def recover_strings_dynamic(binary_path, rootfs: str, timeout_us: int | None = N
             except Exception:
                 continue
             bucket = from_image if in_image else from_heap
+            old = snapshot.get(start) if in_image else None
+            if old is not None and len(old) != len(blob):
+                old = None
             # image globals are NUL-terminated C strings: keep their newlines
             # ("sum=%d\n"); the heap holds stdio buffers with many lines -> split
             for off, raw in extract_strings_at(blob, MIN_LEN, newlines=in_image):
-                if raw.strip("\r\n") not in static:
+                if image_diff and _pointer_bytes(ql, blob, start, off, len(raw)):
+                    diff_stats["pointer_bytes"] += 1
+                    continue
+                if old is not None:              # B2: changed bytes decide
+                    if blob[off:off + len(raw)] != old[off:off + len(raw)]:
+                        v = raw.strip("\r\n")
+                        if v in static and v not in facts["static_data"]:
+                            diff_stats["code_duplicates"] += 1    # code bytes read as input
+                            continue
+                        bucket.append((start + off, raw))
+                        diff_stats["changed_strings"] += 1
+                        diff_stats["static_duplicates"] += v in static
+                elif raw.strip("\r\n") not in static:
                     bucket.append((start + off, raw))
 
     image_values = {s for _, s in from_image}
@@ -332,19 +529,32 @@ def recover_strings_dynamic(binary_path, rootfs: str, timeout_us: int | None = N
                  if s not in image_values]
     heap_kept = mark_tcache_headers(heap_kept, ptr_size)
 
+    def half_written(addr):
+        """Inside the buffer of a format call cut by the end of emulation (B4)."""
+        for lo, hi, api, site in unfinished:
+            if lo <= addr < hi:
+                return {"reason": "formatted", "api": api, "call_site": _hex(site),
+                        "unfinished": True}
+        return None
+
     records, seen = [], set()
     for addr, s in from_image:
         if (s, addr) not in seen:
             seen.add((s, addr))
             # data_addr: start of the printable run we scanned; the program may
             # reference it at a slightly different offset -> match by range later
+            extra = {"static_duplicate": True} if s.strip("\r\n") in static else {}
             records.append(make_anchor("str", s, "dynamic_image", addr - base,
-                                       size=len(s)))
+                                       size=len(s), **extra))
+            if half_written(addr):
+                records[-1]["generated"] = half_written(addr)
     for addr, s, leftover in heap_kept:
         if (s, addr) not in seen:
             seen.add((s, addr))
             records.append(make_anchor("str", s, "dynamic_heap", None, runtime_addr=_hex(addr),
                                        suspect_leftover=leftover))
+            if half_written(addr):
+                records[-1]["generated"] = half_written(addr)
     if call_args:
         records += hooks.records(make_anchor)
     stdout = b"".join(stdout_chunks).decode("latin-1", errors="replace")
@@ -357,44 +567,152 @@ def recover_strings_dynamic(binary_path, rootfs: str, timeout_us: int | None = N
     return {"strings": found, "records": records, "load_base": _hex(base),
             "stdout": stdout.splitlines(), "status": run["status"], "error": run["error"],
             "elapsed_s": run["elapsed_s"],
+            "import_records": hooks.import_records(make_anchor) if call_targets else [],
+            "image_diff": diff_stats,
             "call_args": {"enabled": call_args, "call_sites_hooked": len(hooks.sites),
                           "api_calls_seen": hooks.hits, "records": len(hooks.calls),
                           "generated": len(generated)}}
 
 
+def parse_run(spec) -> dict:
+    """A run of the program (A4): {"argv": [...], "stdin": bytes | None}.
+    `spec` is such a dict (argv may be a command-line string, stdin a str, or
+    "stdin_file" a path), an argv list, or a command-line string ("--debug",
+    "-e {self} 0x401000"; "" = no argument)."""
+    import shlex
+    if isinstance(spec, dict):
+        stdin = spec.get("stdin")
+        if spec.get("stdin_file"):
+            stdin = Path(spec["stdin_file"]).read_bytes()
+        argv = spec.get("argv")
+        if isinstance(argv, str):
+            argv = shlex.split(argv)
+        return {"argv": list(argv or []),
+                "stdin": stdin.encode() if isinstance(stdin, str) else stdin}
+    if isinstance(spec, str):
+        return {"argv": shlex.split(spec), "stdin": None}
+    return {"argv": list(spec or []), "stdin": None}
+
+
+def _merge_key(r: dict):
+    if r["kind"] == "import":
+        return ("import", r["source"], r["value"])
+    if r["source"] == "dynamic_heap":                 # heap addresses differ per run
+        return ("str", "dynamic_heap", r["value"])
+    if r["source"] == "dynamic_call_arg":
+        return ("str", r["source"], r["value"], r.get("api"), r.get("arg"), tuple(r["used_at"]))
+    return (r["kind"], r["source"], r["value"], r["data_addr"])
+
+
+def merge_runs(per_run: list) -> list:
+    """Records of several runs -> one list without duplicates (A4).
+
+    A record seen in several runs is kept once with `runs` = the run indices,
+    `used_at` / `slots` = the union. It stays `generated` only if every run that
+    saw it marked it: a value that is the echo of run 2's input (`argv_env`)
+    but also appears, unmarked, in a run without that input is the program's
+    own string."""
+    merged: dict = {}
+    for i, records in enumerate(per_run):
+        for r in records:
+            k = _merge_key(r)
+            m = merged.get(k)
+            if m is None:
+                m = merged[k] = dict(r, runs=[i], used_at=list(r["used_at"]))
+                continue
+            if i not in m["runs"]:
+                m["runs"].append(i)
+            for f in ("used_at", "slots"):
+                for a in r.get(f) or []:
+                    if a not in m.setdefault(f, []):
+                        m[f].append(a)
+            if "generated" not in r:
+                m.pop("generated", None)
+            if m["data_addr"] is None and m.get("slots"):
+                m["data_addr"] = m["slots"][0]
+    return list(merged.values())
+
+
+def _overall_status(statuses: list) -> str:
+    return next((s for s in statuses if s != "ok"), "ok") if statuses else "disabled"
+
+
 def recover_strings(binary_path, rootfs: str | None = None, use_floss: bool = True,
                     use_dynamic: bool = True, details: dict | None = None,
-                    call_args: bool = True, argv: list | None = None) -> list:
+                    call_args: bool = True, argv: list | None = None,
+                    call_targets: bool = True, runs: list | None = None,
+                    image_diff: bool = True, floss_types=None, floss_cache: bool = True) -> list:
     """Merged FLOSS + run-time strings (order: FLOSS first).
 
+    image_diff (B2): see recover_strings_dynamic.
+    floss_types / floss_cache (C3): see recover_strings_floss_detailed.
+    runs (A4): run the program several times (see parse_run) and merge the
+    records (merge_runs, field `runs`); default: one run with `argv`.
     `details` receives, per source, the values, the anchor records
     (details["records"]) and a status: details["floss_status"] /
-    details["dynamic_status"] in ok | missing | timeout | incomplete | error | disabled.
+    details["dynamic_status"] in ok | missing | timeout | incomplete | error | disabled
+    (dynamic: the first run that is not ok); details["runs"]: status, time and
+    counts per run.
     """
     details = details if details is not None else {}
     records: list = []
     if use_floss:
-        fl = recover_strings_floss_detailed(binary_path)
+        fl = recover_strings_floss_detailed(binary_path, types=floss_types, cache=floss_cache)
         details["floss"] = list(dict.fromkeys(r["value"] for r in fl["records"]))
         details["floss_status"], details["floss_error"] = fl["status"], fl["error"]
         details["floss_elapsed_s"] = fl["elapsed_s"]
+        details["floss_types"], details["floss_cache"] = fl["types"], fl["cache"]
+        details["floss_by_type"] = {t: sum(r["source"] == f"floss_{t}" for r in fl["records"])
+                                    for t in fl["types"]}
         records += fl["records"]
     else:
         details["floss_status"] = "disabled"
     if use_dynamic and rootfs:
-        try:
-            dyn = recover_strings_dynamic(binary_path, rootfs, call_args=call_args, argv=argv)
-        except Exception as exc:         # Qiling could not even load the binary
-            dyn = {"strings": [], "records": [], "stdout": [], "status": "error",
-                   "error": f"{type(exc).__name__}: {exc}"}
-        details["dynamic"] = dyn["strings"]
-        details["stdout"] = dyn["stdout"]
-        details["dynamic_error"] = dyn["error"]
-        # error / timeout still leave what was decrypted so far in the records
-        details["dynamic_status"] = dyn["status"]
-        details["dynamic_elapsed_s"] = dyn.get("elapsed_s")
-        details["call_args"] = dyn.get("call_args")
-        records += dyn["records"]
+        runs = [parse_run(r) for r in runs] if runs else [{"argv": list(argv or []), "stdin": None}]
+        per_run, per_imp, info, stdout = [], [], [], []
+        call_stats: dict = {}
+        diff_stats: dict = {}
+        facts = None
+        import time
+        for i, run in enumerate(runs):
+            t0 = time.monotonic()
+            try:
+                facts = facts or static_facts(binary_path)
+                dyn = recover_strings_dynamic(binary_path, rootfs, call_args=call_args,
+                                              argv=run["argv"], call_targets=call_targets,
+                                              stdin=run["stdin"], facts=facts,
+                                              image_diff=image_diff)
+            except Exception as exc:         # Qiling could not even load the binary
+                dyn = {"strings": [], "records": [], "stdout": [], "status": "error",
+                       "error": f"{type(exc).__name__}: {exc}"}
+            # error / timeout still leave what was decrypted so far in the records
+            per_run.append(dyn["records"])
+            per_imp.append(dyn.get("import_records", []))
+            stdout += dyn["stdout"]
+            for k, v in (dyn.get("image_diff") or {}).items():
+                diff_stats[k] = v if isinstance(v, bool) else diff_stats.get(k, 0) + v
+            for k, v in (dyn.get("call_args") or {}).items():
+                call_stats[k] = v if isinstance(v, bool) or k == "call_sites_hooked" \
+                    else call_stats.get(k, 0) + v
+            info.append({"run": i, "argv": run["argv"],
+                         "stdin_bytes": len(run["stdin"] or b""),
+                         "status": dyn["status"], "error": dyn["error"],
+                         "elapsed_s": dyn.get("elapsed_s"),          # emulation
+                         "wall_s": round(time.monotonic() - t0, 2),  # + setup, scan
+                         "strings": len(dyn["strings"]), "records": len(dyn["records"]),
+                         "call_targets": len(dyn.get("import_records", []))})
+        dyn_records = merge_runs(per_run)
+        details["dynamic"] = flat_strings([r for r in dyn_records
+                                           if r["source"] != "dynamic_call_arg"])
+        details["stdout"] = stdout
+        details["runs"] = info
+        details["dynamic_status"] = _overall_status([x["status"] for x in info])
+        details["dynamic_error"] = next((x["error"] for x in info if x["error"]), None)
+        details["dynamic_elapsed_s"] = round(sum(x["elapsed_s"] or 0 for x in info), 2)
+        details["call_args"] = call_stats or None
+        details["image_diff"] = diff_stats or None
+        details["import_records"] = merge_runs(per_imp)
+        records += dyn_records
     else:
         details["dynamic_status"] = "disabled"
     details["records"] = records

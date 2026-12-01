@@ -37,6 +37,13 @@ UPX_BIN = os.environ.get("UPX_BIN", "upx")
 FLOSS_BIN = os.environ.get("FLOSS_BIN", "floss")
 FLOSS_TIMEOUT = int(os.environ.get("FLOSS_TIMEOUT", "600"))                  # seconds per binary
 FLOSS_MAX_MEM_GB = float(os.environ.get("FLOSS_MAX_MEM_GB", "6"))           # address-space cap
+# C3: string types FLOSS extracts (static strings are never asked for: the file's
+# own strings are not hidden), larger files are skipped (status skipped_size;
+# FLOSS itself refuses > 16 MB without -L), results cached by SHA-256 of the
+# analysed file + options ("" = no cache)
+FLOSS_TYPES = tuple(t for t in os.environ.get("FLOSS_TYPES", "stack,tight,decoded").split(",") if t)
+FLOSS_MAX_SIZE_MB = float(os.environ.get("FLOSS_MAX_SIZE_MB", "16"))
+FLOSS_CACHE_DIR = os.environ.get("FLOSS_CACHE_DIR", str(PREPROC_DIR / "output" / ".floss_cache"))
 
 # --- Detection thresholds (section 5.1) --------------------------------------
 ENTROPY_THRESHOLD = 7.0

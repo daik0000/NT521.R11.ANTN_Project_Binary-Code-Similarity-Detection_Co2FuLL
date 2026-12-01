@@ -20,7 +20,8 @@ names. Output is recognised too (B4, see `generated`):
               stpcpy / strcat ... writing *inside* the string): paths like
               getenv("HOME") + "/.a2ps/a2psrc" (BinKit a2ps)
   argv_env  — contains the program path or name / an argv / environment value
-              / the emulated host name / the host paths the program can see
+              / the emulated host name / a mapped library ("libc.so.6": paths
+              from dl_iterate_phdr) / the host paths the program can see
               (/proc/self/exe), or is whole component(s) of one of them that
               end with '/' or have >= 6 characters ("qiling_rootfs/"; not "/tmp")
   piece     — a proper substring of a longer static string: path components
@@ -229,10 +230,14 @@ class CallArgHooks:
     """Install with `install(ql)` before ql.run(); afterwards `records(...)`."""
 
     def __init__(self, info, rootfs: str, static_strings: set, base: int,
-                 img_lo: int | None, img_hi: int | None):
+                 img_lo: int | None, img_hi: int | None, sites: list | None = None):
+        """`sites`: call_sites(info) computed earlier (A4: shared by the runs of one
+        binary; the scan is the slow part of a short run, the sites are only read)."""
         self.info, self.rootfs, self.static = info, Path(rootfs), static_strings
         self.base, self.img_lo, self.img_hi = base, img_lo, img_hi
-        self.sites = call_sites(info) if info.arch in ("x86", "x86_64") else []
+        if sites is None:
+            sites = call_sites(info) if info.arch in ("x86", "x86_64") else []
+        self.sites = sites
         self.calls: dict = {}           # (value, site, api, arg) -> record fields
         self.produced: dict = {}        # value -> mark (formatted | composed)
         self.writes: list = []          # (run-time dest, length, api, site) of library copies
@@ -241,6 +246,11 @@ class CallArgHooks:
         self._lib_syms: dict = {}       # run-time address -> name (mapped libraries)
         self._libs_seen: set = set()
         self._miss: set = set()         # targets not named (cleared when a library maps)
+        self._lib_of: dict = {}         # run-time address -> library file name
+        # A3: library functions called without a static PLT/GOT entry (API hashing,
+        # dlsym, ...): api -> {"call_sites", "slots", "library", "values"}
+        self.call_targets: dict = {}
+        self.static_imports = {i.split("@")[0] for i in getattr(info, "imports", []) or []}
         self._pending_ret: dict = {}    # return address -> [(api, dest_ptr, site)]
         self._ret_hooked: set = set()   # return addresses with a hook
         self.hits = 0
@@ -312,6 +322,7 @@ class CallArgHooks:
                     for sym in sec.iter_symbols():
                         if sym["st_info"]["type"] == "STT_FUNC" and sym["st_value"] and sym.name:
                             self._lib_syms.setdefault(base + sym["st_value"], sym.name.split("@")[0])
+                            self._lib_of.setdefault(base + sym["st_value"], name)
             except Exception:
                 continue
 
@@ -324,12 +335,13 @@ class CallArgHooks:
                 self._miss.add(target)
         return self._lib_syms.get(target)
 
-    def _target(self, ql, op) -> int | None:
+    def _target(self, ql, op):
+        """(call target, address of the pointer it was read from or None)."""
         try:
             if op[0] == "imm":
-                return op[1]
+                return op[1], None
             if op[0] == "reg":
-                return ql.arch.regs.read(op[1])
+                return ql.arch.regs.read(op[1]), None
             _k, base, index, scale, disp, nxt = op
             a = disp
             if base:
@@ -337,9 +349,9 @@ class CallArgHooks:
             if index:
                 a += ql.arch.regs.read(index) * scale
             a &= (1 << ql.arch.bits) - 1
-            return ql.unpack(ql.mem.read(a, ql.arch.pointersize))
+            return ql.unpack(ql.mem.read(a, ql.arch.pointersize)), a
         except Exception:
-            return None
+            return None, None
 
     # -------------------------------------------------------------------- hooks
     def install(self, ql) -> int:
@@ -381,10 +393,12 @@ class CallArgHooks:
     def _on_call(self, ql, site):
         name = site["name"]
         if name is None:
-            t = self._target(ql, site["op"])
+            t, slot = self._target(ql, site["op"])
             if t is None or (self.img_lo is not None and self.img_lo <= t < self.img_hi):
                 return
             name = self._name_of(ql, t)
+            if name:
+                self._call_target(name.split("@")[0], t, slot, site["ea"])
         if not name:
             return
         name = name.split("@")[0]
@@ -422,6 +436,30 @@ class CallArgHooks:
                 self._pending_ret[ret].append((name, self._arg(ql, dest_i), site["ea"]))
         except Exception:
             return
+
+    def _call_target(self, api, target, slot, site):
+        """A3: an indirect call (call reg / call [mem] / call to an address outside
+        the image) reached a named library function. Static imports are left out:
+        IDA already has their thunk / extern (calling atoi through a pointer)."""
+        if api in self.static_imports:
+            return
+        rec = self.call_targets.setdefault(api, {"call_sites": [], "slots": [], "values": [],
+                                                 "library": self._lib_of.get(target, "")})
+        if site not in rec["call_sites"]:
+            rec["call_sites"].append(site)
+        if slot is not None and self.img_lo is not None and self.img_lo <= slot < self.img_hi:
+            s = self.link(slot)
+            if s not in rec["slots"]:
+                rec["slots"].append(s)
+        if target not in rec["values"]:
+            rec["values"].append(target)
+
+    def import_records(self, make_anchor) -> list:
+        """A3 anchors: kind import, source call_target, used_at = call sites."""
+        return [make_anchor("import", api, "call_target", r["slots"][0] if r["slots"] else None,
+                            r["call_sites"], slots=[hex(x) for x in r["slots"]],
+                            library=r["library"], resolved_value=hex(r["values"][0]))
+                for api, r in self.call_targets.items()]
 
     def _on_len_call(self, ql, name, site):
         buf_i, len_is = LEN_ARGS[name]
@@ -475,6 +513,18 @@ class CallArgHooks:
                 if PRINTABLE.fullmatch(s):
                     self.produced.setdefault(s, {"reason": "formatted", "api": name,
                                                  "call_site": hex(site)})
+
+    def unfinished_outputs(self, ql) -> list:
+        """[(lo, hi, api, site)]: destinations of sprintf-like calls that had not
+        returned when emulation stopped (timeout): what is there is a half-written
+        output ("0x8b)" of "(0x8b)"), never seen by _on_return."""
+        out = []
+        for pending in self._pending_ret.values():
+            for name, dest, site in pending:
+                raw = self._read(ql, dest) or b""
+                if dest:
+                    out.append((dest, dest + len(raw) + 1, name, site))
+        return out
 
     def _static_bytes(self, ptr: int, raw: bytes) -> bool:
         """The string is the file's own bytes at that address (IDA has it)."""

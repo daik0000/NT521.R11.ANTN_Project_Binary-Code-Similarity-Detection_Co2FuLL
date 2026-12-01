@@ -114,3 +114,13 @@ def ida_path() -> str:
     if not ida or not Path(ida).exists():
         pytest.skip("IDA not found — export IDA_PATH=/path/to/idat")
     return ida
+
+
+@pytest.fixture(autouse=True, scope="session")
+def _floss_cache_per_session(tmp_path_factory):
+    """C3: FLOSS results are cached by file hash; tests use a fresh cache (a fake
+    `floss` in one test must not feed another)."""
+    old = pp_config.FLOSS_CACHE_DIR
+    pp_config.FLOSS_CACHE_DIR = str(tmp_path_factory.mktemp("floss_cache"))
+    yield
+    pp_config.FLOSS_CACHE_DIR = old
