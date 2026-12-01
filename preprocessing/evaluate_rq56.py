@@ -10,6 +10,7 @@ clean build's (B), functions matched by name through Data_RQ5_RQ6/ground_truth
 
   python evaluate_rq56.py --work output/rq56_eval [--jobs 8] [--sets A_fla B ...] [--max-dist 1]
   python evaluate_rq56.py --work output/rq56_m3 --reuse-floss output/rq56_eval   (milestone 3)
+  python evaluate_rq56.py --work output/rq56_m4a4 --reuse-floss output/rq56_eval --runs  (A4)
 """
 from __future__ import annotations
 
@@ -61,7 +62,14 @@ def program_args(binary: Path) -> list:
     return PROGRAM_ARGS.get(prog, ["{self}"])
 
 
-def stage0_reusing_floss(binary: Path, out: Path, old_anchors: Path, argv=None) -> dict:
+def program_runs(binary: Path) -> list:
+    """A4 on BinKit: a fixed input set — no argument, --help, --version, and the
+    PROGRAM_ARGS input (a file: the program itself)."""
+    return [[], ["--help"], ["--version"], program_args(binary)]
+
+
+def stage0_reusing_floss(binary: Path, out: Path, old_anchors: Path, argv=None,
+                         runs=None) -> dict:
     """Stage 0 0.2b without FLOSS (hours on BinKit, deterministic): FLOSS records
     from an earlier run's recovered_anchors.json, the Qiling parts run again."""
     import config
@@ -70,13 +78,16 @@ def stage0_reusing_floss(binary: Path, out: Path, old_anchors: Path, argv=None) 
     rootfs = config.default_rootfs("linux", "x86_64")
     old = json.loads(old_anchors.read_text())
     floss = [a for a in old["anchors"] if a["source"].startswith("floss_")]
+    import time
+    t0 = time.time()
     sdet, idet = {}, {}
-    recover_strings(binary, rootfs, use_floss=False, details=sdet, argv=argv)
+    recover_strings(binary, rootfs, use_floss=False, details=sdet, argv=argv, runs=runs)
     try:
         recover_imports(binary, rootfs, "linux", idet)
     except Exception as exc:
         idet["error"] = f"{type(exc).__name__}: {exc}"
-    anchors = floss + sdet.get("records", []) + idet.get("anchors", [])
+    anchors = floss + sdet.get("records", []) + idet.get("anchors", []) + \
+        sdet.get("import_records", [])
     out.mkdir(parents=True, exist_ok=True)
     (out / "recovered_anchors.json").write_text(json.dumps(
         {"format": 1, "binary": str(binary), "load_base": idet.get("load_base"),
@@ -85,13 +96,16 @@ def stage0_reusing_floss(binary: Path, out: Path, old_anchors: Path, argv=None) 
                         "dynamic_error": sdet.get("dynamic_error"),
                         "dynamic_elapsed_s": sdet.get("dynamic_elapsed_s"),
                         "call_args": sdet.get("call_args"), "argv": argv,
+                        "runs": sdet.get("runs"), "image_diff": sdet.get("image_diff"),
                         "stdout_lines": len(sdet.get("stdout") or [])},
-            "imports": {"status": idet.get("status"), "error": idet.get("error")},
+            "imports": {"status": idet.get("status"), "error": idet.get("error"),
+                        "call_targets": sorted(a["value"] for a in sdet.get("import_records", []))},
+            "elapsed_s": round(time.time() - t0, 2),
             "anchors": anchor_coverage(anchors)}
 
 
 def run_one(set_name: str, binary: Path, work: Path, reuse_floss: Path | None = None,
-            with_args: bool = False) -> dict:
+            with_args: bool = False, runs: bool = False) -> dict:
     """stage 0 + facts + augment for one binary; cached in work/<set>/<name>/."""
     from run_pipeline import run_stage0
     name = binary.name
@@ -107,7 +121,8 @@ def run_one(set_name: str, binary: Path, work: Path, reuse_floss: Path | None = 
     if not anchors.exists() and old is not None and old.exists():
         (d / "stage0_summary.json").write_text(json.dumps(
             stage0_reusing_floss(binary, anchors.parent, old,
-                                 program_args(binary) if with_args else None),
+                                 program_args(binary) if with_args else None,
+                                 program_runs(binary) if runs else None),
             indent=1, default=str))
     elif not anchors.exists():
         rep0 = run_stage0(binary, d / "stage0", force=True, skip_ghidra=True, unflatten=False,
@@ -160,9 +175,10 @@ def evaluate(set_name: str, binary: Path, work: Path, max_dist: int) -> dict:
     return res
 
 
-def _job(set_name, binary, work, reuse_floss=None, with_args=False):
+def _job(set_name, binary, work, reuse_floss=None, with_args=False, runs=False):
     try:
-        return set_name, binary.name, run_one(set_name, binary, work, reuse_floss, with_args), None
+        return set_name, binary.name, run_one(set_name, binary, work, reuse_floss, with_args,
+                                              runs), None
     except Exception:
         return set_name, binary.name, None, traceback.format_exc()
 
@@ -177,13 +193,15 @@ def main():
                     help="FLOSS records from an earlier --work dir; the rest of 0.2b runs again")
     ap.add_argument("--with-args", action="store_true",
                     help="with --reuse-floss: run each program with an input (PROGRAM_ARGS)")
+    ap.add_argument("--runs", action="store_true",
+                    help="with --reuse-floss: several runs per program (A4, program_runs)")
     a = ap.parse_args()
     work = Path(a.work).resolve()
     reuse = Path(a.reuse_floss).resolve() if a.reuse_floss else None
     jobs = [(s, b, work) for s in a.sets for b in sorted(SETS[s][0].glob("*.elf.strip"))]
     errors = {}
     with ProcessPoolExecutor(a.jobs) as ex:
-        for f in as_completed([ex.submit(_job, *j, reuse, a.with_args) for j in jobs]):
+        for f in as_completed([ex.submit(_job, *j, reuse, a.with_args, a.runs) for j in jobs]):
             s, n, rep, err = f.result()
             if err:
                 errors[f"{s}/{n}"] = err

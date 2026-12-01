@@ -11,6 +11,8 @@ it, so this step adds nodes and edges; Co2FuLL itself is not modified.
   2. attach  — decide which functions *use* each anchor (attach_anchors):
                import  : functions reading the pointer slot (static xrefs, also
                          paths never executed: A2) + run-time call sites;
+                         call_target (A3): same, from indirect calls to library
+                         functions without a static import (API hashing);
                          functions that only write the slot (the resolver) are not.
                string  : functions referencing the decrypted global, minus
                          decoders (B5): FLOSS decoding routines and .init_array
@@ -169,7 +171,7 @@ def export_pseudocode(idb, out_json, functions: list, ida: str | None = None,
 # ================================================================================ 2. attach
 def attach_anchors(anchors: list, facts: dict, use_hints: bool = False,
                    max_decoder_strings: int = 2, use_call_args: bool = True,
-                   keep_generated: bool = False) -> list:
+                   keep_generated: bool = False, use_call_targets: bool = True) -> list:
     """Per anchor: {"anchor", "users": {func: {"evidence": [...], "refs": [...]}},
     "excluded": {func: why}, "drop": None | reason}. See module docstring."""
     fa = {f["i"]: f for f in facts["anchors"]}
@@ -218,7 +220,9 @@ def attach_anchors(anchors: list, facts: dict, use_hints: bool = False,
             if r["func"]:
                 by_func[r["func"]].append(r)
 
-        if a["kind"] == "import":
+        if a["kind"] == "import" and a["source"] == "call_target" and not use_call_targets:
+            drop = "call_targets_disabled"
+        elif a["kind"] == "import":
             for func, refs in by_func.items():
                 if all(r["type"] == "W" for r in refs):
                     excluded[func] = "writes_slot_only"
@@ -479,14 +483,16 @@ def libc_db_filter(groups: list, db_dir=REPO_ROOT / "DBs") -> dict:
 
 def augment_dg(dg_path, anchors_path, facts: dict, out_path=None, use_hints: bool = False,
                drop_resolver_apis: bool = False, drop_encrypted_api_names: bool = False,
-               use_call_args: bool = True, keep_generated: bool = False) -> dict:
+               use_call_args: bool = True, keep_generated: bool = False,
+               use_call_targets: bool = True) -> dict:
     """Load .dg + recovered_anchors.json + IDA facts, write the augmented .dg."""
     with open(dg_path, "rb") as f:
         dg = pickle.load(f)
     doc = json.loads(Path(anchors_path).read_text())
     anchors = doc["anchors"] if isinstance(doc, dict) else doc
     attached = _with_ranges(attach_anchors(anchors, facts, use_hints, use_call_args=use_call_args,
-                                           keep_generated=keep_generated), facts)
+                                           keep_generated=keep_generated,
+                                           use_call_targets=use_call_targets), facts)
     groups, dropped = merge_attached(attached)
     rep = augment_graph(dg, groups, facts.get("functions"), drop_resolver_apis, dropped,
                         drop_encrypted_api_names)
@@ -548,6 +554,8 @@ if __name__ == "__main__":
                     help="remove encrypted string nodes that decode to a recovered API name")
     ap.add_argument("--no-call-args", action="store_true",
                     help="ignore dynamic_call_arg anchors (B3; ablation)")
+    ap.add_argument("--no-call-targets", action="store_true",
+                    help="ignore call_target import anchors (A3; ablation)")
     ap.add_argument("--keep-generated", action="store_true",
                     help="keep anchors marked `generated` (program output, B4; ablation)")
     a = ap.parse_args()
@@ -557,7 +565,8 @@ if __name__ == "__main__":
     else:
         facts = json.loads(Path(a.facts).read_text())
     rep = augment_dg(a.dg, a.anchors, facts, a.out, a.use_hints, a.drop_resolver_apis,
-                     a.drop_encrypted_api_names, not a.no_call_args, a.keep_generated)
+                     a.drop_encrypted_api_names, not a.no_call_args, a.keep_generated,
+                     not a.no_call_targets)
     rep.pop("graph")
     if a.report:
         Path(a.report).write_text(json.dumps(rep, indent=2, default=str))

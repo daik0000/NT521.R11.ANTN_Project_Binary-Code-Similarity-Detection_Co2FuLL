@@ -98,9 +98,10 @@ def render_markdown(res: dict, title: str = "") -> str:
     return "\n".join(out) + "\n"
 
 
-def run_pair(obf_bin, clean_bin, work, ida=None, **augment_kw) -> dict:
-    """IDA -> IDA_DG.py for both builds, stage 0 on the obfuscated one,
-    anchor_facts.py, augment_dg -> the three graphs."""
+def run_pair(obf_bin, clean_bin, work, ida=None, runs=None, stage0_kw=None,
+             **augment_kw) -> dict:
+    """IDA -> IDA_DG.py for both builds, stage 0 on the obfuscated one (`runs`:
+    its Qiling runs, A4), anchor_facts.py, augment_dg -> the three graphs."""
     import shutil
     from augment_dg import export_dg, make_idb, run_anchor_facts
     from run_pipeline import run_stage0
@@ -115,7 +116,8 @@ def run_pair(obf_bin, clean_bin, work, ida=None, **augment_kw) -> dict:
         idb = make_idb(local, d / f"{local.name}.i64", ida)
         dgs[role] = export_dg(idb, d / f"{local.name}.dg", ida)
         if role == "before":
-            run_stage0(local, d / "stage0", force=True, skip_ghidra=True, echo=lambda *_: None)
+            run_stage0(local, d / "stage0", force=True, skip_ghidra=True, echo=lambda *_: None,
+                       runs=runs, **(stage0_kw or {}))
             anchors = d / "stage0" / local.name / "recovered_anchors.json"
             facts = run_anchor_facts(idb, anchors, d / "facts.json", ida)
             rep = augment_dg(d / f"{local.name}.dg", anchors, facts, d / f"{local.name}.recovered.dg",
@@ -127,7 +129,8 @@ def run_pair(obf_bin, clean_bin, work, ida=None, **augment_kw) -> dict:
 
 
 # milestone 3 ablation (RQ5): adapter options, same stage 0 output
-ABLATION = {"B3 off": {"use_call_args": False},
+ABLATION = {"A3 off": {"use_call_targets": False},
+            "B3 off": {"use_call_args": False},
             "B3 on, B4 off": {"use_call_args": True, "keep_generated": True},
             "B3 on, B4 on": {"use_call_args": True}}
 

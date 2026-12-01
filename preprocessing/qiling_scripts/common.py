@@ -30,10 +30,11 @@ def staged_in_rootfs(binary_path: str, rootfs: str):
 
 
 def new_qiling(binary_path: str, rootfs: str, verbose: bool = False, argv_extra=None,
-               capture_stdout: bool = False):
+               capture_stdout: bool = False, stdin: bytes | None = None):
     """Create a Qiling instance. The guest's stdout/stderr are discarded unless
     `verbose`; with `capture_stdout` they go to `ql.os.stdout` (SimpleOutStream,
-    read it back with `.read()`)."""
+    read it back with `.read()`). stdin is `stdin` (default: empty, the program
+    sees end of file at once), never the host's terminal."""
     from qiling import Qiling
     from qiling.const import QL_VERBOSE
 
@@ -45,6 +46,7 @@ def new_qiling(binary_path: str, rootfs: str, verbose: bool = False, argv_extra=
         ql.os.stdout = _OutStream(1)
         if not verbose:
             ql.os.stderr = _OutStream(2)
+    ql.os.stdin = _InStream(stdin or b"")
     _no_unix_sockets(ql)
     return ql
 
@@ -66,6 +68,23 @@ def _out_stream_class():
 
 def _OutStream(fd):
     return _out_stream_class()(fd)
+
+
+def _InStream(content: bytes):
+    """stdin holding `content` (A4: a run with a given input)."""
+    from qiling.extensions import pipe
+
+    class InStream(pipe.SimpleInStream):
+        def dup(self):
+            return self
+
+        def fcntl(self, cmd, arg=0):
+            return 0                              # F_GETFL: O_RDONLY; others: success
+
+    s = InStream(0)
+    if content:
+        s.write(content)
+    return s
 
 
 def _no_unix_sockets(ql):

@@ -310,7 +310,9 @@ def test_ida_addresses_match(hidden_e2e):
     for fact in e["facts"]["anchors"]:
         a = e["anchors"][fact["i"]]
         if a["kind"] == "import":
-            assert fact["slot_names"] == {a["data_addr"]: f"p_{a['value']}"}, fact
+            # call_target (A3) through a register / stack pointer: no slot in the image
+            want = {a["data_addr"]: f"p_{a['value']}"} if a["data_addr"] else {}
+            assert fact["slot_names"] == want, (a, fact)
         elif a["source"] in ("floss_decoded", "dynamic_image") and a["data_addr"] \
                 and not fact.get("fixup"):
             assert fact["item_name"].startswith("enc_"), (a, fact)
