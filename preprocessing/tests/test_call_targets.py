@@ -1,16 +1,17 @@
 """Milestone 4, A3: library functions reached by indirect calls without a static
 import (API hashing, dlsym, ...) become import anchors (source call_target).
 
-Sample tests/samples/test_apihash.c finds puts / getenv by a djb2 hash of libc's
-.dynsym names (dl_iterate_phdr, no dlsym); it also calls atoi — a static import —
-through a pointer, which must not be recorded.
+Sample tests/samples/test_apihash.c finds puts / getenv / printf by a djb2 hash of
+libc's .dynsym names (dl_iterate_phdr, no dlsym); it also calls atoi — a static
+import — through a pointer, which must not be recorded. printf shares its address
+with the alias _IO_printf: the anchor (and B3) must use the name printf.
 """
 import pytest
 
 from augment_dg import attach_anchors
 from binutil import load_binary
 from conftest import HIDDEN_APIS, sample
-from qiling_scripts.call_args import CallArgHooks
+from qiling_scripts.call_args import CallArgHooks, canonical_name
 
 
 def _hooks(imports=("atoi", "strstr"), lo=0x400000, hi=0x500000):
@@ -35,6 +36,25 @@ def test_call_target_skips_static_imports_and_keeps_slots_in_image():
     assert recs["puts"]["data_addr"] == 0x404020 and recs["puts"]["library"] == "libc.so.6"
     assert recs["getenv"]["slots"] == [] and recs["getenv"]["data_addr"] is None
     assert all(r["kind"] == "import" and r["source"] == "call_target" for r in recs.values())
+
+
+def test_canonical_name_of_aliases():
+    # a known API (B3 tables or DBs/libc_functions.json) wins over its aliases
+    assert canonical_name({"_IO_printf", "printf"}) == "printf"
+    assert canonical_name({"_IO_fwrite", "fwrite"}) == "fwrite"
+    assert canonical_name({"fopen64", "fopen", "_IO_fopen"}) == "fopen"
+    assert canonical_name({"_IO_puts", "puts"}) == "puts"
+    # none known: a name without a leading '_', then the shortest
+    assert canonical_name({"__zz_internal", "zz_alias_long", "zz_alias"}) == "zz_alias"
+    assert canonical_name({"__b", "_a"}) == "_a"
+
+
+def test_name_of_picks_canonical_alias():
+    h = _hooks()
+    h._lib_names[0x7f0010000] = {"_IO_printf", "printf"}
+    h._lib_names[0x7f0020000] = {"fopen64", "_IO_fopen", "fopen"}
+    assert h._name_of(None, 0x7f0010000) == "printf"
+    assert h._name_of(None, 0x7f0020000) == "fopen"
 
 
 def _import(value, used_at, slots=()):
@@ -78,7 +98,11 @@ def test_api_hashing_recovered(rootfs):
     got = {r["value"]: {_func_of(int(a, 16), funcs) for a in r["used_at"]} for r in d["import_records"]}
     # puts / getenv in the functions calling them; atoi (static import) and the
     # calls libc makes internally are not there
-    assert got == {"puts": {"show_banner"}, "getenv": {"lookup_home"}}, got
+    assert got == {"puts": {"show_banner"}, "getenv": {"lookup_home"},
+                   "printf": {"show_level"}}, got
+    # B3 named the call printf (not _IO_printf) and kept the decoded heap format
+    fmt = [r for r in d["records"] if r.get("value") == "hashed api level %d\n"]
+    assert fmt and all(r.get("api") == "printf" and not r.get("generated") for r in fmt), fmt
     assert all(r["library"] == "libc.so.6" for r in d["import_records"])
     off = recover_strings_dynamic(path, rootfs, call_targets=False)
     assert off["import_records"] == []
@@ -104,7 +128,8 @@ def test_no_call_targets_without_hidden_imports(rootfs):
 @pytest.mark.qiling
 def test_context_api_hashing_vs_clean(tmp_path, ida_path, rootfs, co2full):
     """test_apihash vs its -DCLEAN build (direct calls): A3 brings show_banner /
-    lookup_home their APIs; nothing else is added (B4 also marks the libc path
+    lookup_home / show_level their APIs (printf, not its alias _IO_printf) and
+    show_level its hidden format; nothing else is added (B4 also marks the libc path
     that dl_iterate_phdr hands to strstr)."""
     from evaluate_context import ablation, run_pair
     g = run_pair(sample("test_apihash"), sample("test_apihash_clean"), tmp_path, ida_path)
@@ -114,5 +139,5 @@ def test_context_api_hashing_vs_clean(tmp_path, ida_path, rootfs, co2full):
         assert on["recall_after"] == 1.0 and on["added_noise"] == 0, on
         assert off["recall_after"] < 1.0 and off["added_noise"] == 0, off
     groups = {x["value"]: x for x in g["report"]["groups"] if x["kind"] == "import"}
-    assert set(groups) == {"puts", "getenv"}
+    assert set(groups) == {"puts", "getenv", "printf"}
     assert groups["puts"]["sources"] == ["call_target"]

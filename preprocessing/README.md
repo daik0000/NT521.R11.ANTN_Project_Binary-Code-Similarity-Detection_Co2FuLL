@@ -169,7 +169,10 @@ Tham số nào là "đầu vào" được quy định cố định cho từng AP
 
 **`call_target` (A3).** Mọi lệnh `call` trong image không đi qua PLT/GOT tĩnh (`call reg`, `call [mem]`, `call imm` ra ngoài
 image) được hook. Lúc chạy, đích của lệnh được đọc ra, rồi đặt tên theo kết quả `dlsym` của lần chạy hoặc theo `.dynsym` của
-thư viện đã map. Đích là một hàm thư viện thì thành một import anchor:
+thư viện đã map. Một địa chỉ trong `.dynsym` thường có nhiều tên (`printf`/`_IO_printf`, `fwrite`/`_IO_fwrite`,
+`fopen`/`fopen64`/`_IO_fopen`). Tên được chọn theo thứ tự: tên có trong bảng API của B3 hoặc `DBs/libc_functions.json`, rồi
+tên không bắt đầu bằng `_`, rồi tên ngắn nhất (`canonical_name`). Nhờ vậy anchor không bị `ContextGener` lọc mất và B3 vẫn
+hook đúng API khi nó được gọi gián tiếp. Đích là một hàm thư viện thì thành một import anchor:
 - `used_at` là call site.
 - `slots` là ô con trỏ, chỉ với `call [mem]` và khi ô nằm trong image.
 
@@ -354,7 +357,7 @@ Recall trên mẫu (so với bản `-DCLEAN`, B3+B4, khoảng cách 1 / mọi kh
 
 | Mẫu | Mục | Tắt | Bật |
 |---|---|---|---|
-| `test_apihash` (API hashing qua `dl_iterate_phdr`) | A3 | 0,667 / 0,556 | **1,0 / 1,0** |
+| `test_apihash` (API hashing qua `dl_iterate_phdr`, có `printf` với bí danh `_IO_printf`) | A3 | 0,625 / 0,538 | **1,0 / 1,0** |
 | `test_inputs` (chuỗi chỉ giải mã với `--debug` / stdin `unlock…`) | A4: 1 lần chạy → 3 lần | 0,625 / 0,6 | **1,0 / 1,0** |
 | `test_datadup` (`.data` trùng literal `.rodata`; FLOSS tắt ở cả hai) | B2 | 0,857 / 0,909 | **1,0 / 1,0** |
 
@@ -592,8 +595,9 @@ Mốc 3:
 - `test_name_imports.py`: A5. Đặt tên và gán kiểu, danh sách hàm không đổi, pseudocode hiện tên API, và gần bản clean hơn.
 
 Mốc 4:
-- `test_call_targets.py` (A3): bản ghi `call_target` bỏ import tĩnh, chỉ giữ slot trong image, cờ tắt của adapter. Qiling trên
-  `test_apihash` (đúng `puts`/`getenv` ở đúng hàm, không `atoi`, không lời gọi nội bộ của libc), `test_hidden` (trùng `dlsym`),
+- `test_call_targets.py` (A3): `canonical_name` chọn tên chuẩn giữa các bí danh, bản ghi `call_target` bỏ import tĩnh, chỉ giữ slot trong image, cờ tắt của adapter. Qiling trên
+  `test_apihash` (đúng `puts`/`getenv`/`printf` ở đúng hàm, `printf` chứ không phải `_IO_printf`, format ẩn truyền vào
+  `printf` được B3 giữ, không `atoi`, không lời gọi nội bộ của libc), `test_hidden` (trùng `dlsym`),
   và các mẫu không giấu import. Test IDA so context với bản clean.
 - `test_runs.py` (A4): `parse_run`, gộp bản ghi (`runs`, `generated` chỉ khi mọi lần chạy đánh dấu), CLI `--run`/`--stdin-file`,
   Qiling và IDA trên `test_inputs` (một lần chạy không thấy gì; ba lần chạy giữ chuỗi ẩn, đánh dấu echo).

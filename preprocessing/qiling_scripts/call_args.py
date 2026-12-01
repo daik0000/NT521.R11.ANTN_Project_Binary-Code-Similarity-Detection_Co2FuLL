@@ -100,6 +100,36 @@ COPY_APIS = {"memcpy": ("n", 2), "memmove": ("n", 2), "mempcpy": ("n", 2),
              "__strcat_chk": ("cat", 1), "__strncat_chk": ("cat", 1)}
 MAX_WRITES = 200_000
 
+
+def known_apis() -> frozenset:
+    """Names preferred among a library address's aliases: the APIs hooked here
+    (INPUT_ARGS / LEN_ARGS / COPY_APIS) and Co2FuLL's DBs/libc_functions.json."""
+    global _KNOWN
+    if _KNOWN is None:
+        names = set(INPUT_ARGS) | set(LEN_ARGS) | set(COPY_APIS)
+        try:
+            import json
+            db = Path(__file__).resolve().parents[2] / "DBs" / "libc_functions.json"
+            names |= set(json.loads(db.read_text()))
+        except (OSError, ValueError):
+            pass
+        _KNOWN = frozenset(names)
+    return _KNOWN
+
+
+_KNOWN = None
+
+
+def canonical_name(names) -> str:
+    """One name for a library address with aliases (printf / _IO_printf, fopen /
+    fopen64 / _IO_fopen): a known API first, then a name without a leading '_',
+    then the shortest (alphabetical on ties)."""
+    cands = set(names)
+    known = cands & known_apis()
+    cands = known or cands
+    cands = {n for n in cands if not n.startswith("_")} or cands
+    return min(cands, key=lambda n: (len(n), n))
+
 ARG_REGS_64 = ("rdi", "rsi", "rdx", "rcx", "r8", "r9")
 _FMT = re.compile(rb"%(?:(\d+)\$)?([-+ #0']*)(\*|\d+)?(?:\.(\*|\d+))?(hh|h|ll|l|L|q|j|z|Z|t)?([a-zA-Z%])")
 PRINTABLE = re.compile(r"[\x20-\x7e\t\r\n]+")
@@ -243,7 +273,8 @@ class CallArgHooks:
         self.writes: list = []          # (run-time dest, length, api, site) of library copies
         self.host_names: list = []      # uname() nodename seen by the program
         self.dlsym_values: dict = {}    # resolved address -> api (this run)
-        self._lib_syms: dict = {}       # run-time address -> name (mapped libraries)
+        self._lib_syms: dict = {}       # run-time address -> canonical name (mapped libraries)
+        self._lib_names: dict = {}      # run-time address -> every .dynsym name (aliases)
         self._libs_seen: set = set()
         self._miss: set = set()         # targets not named (cleared when a library maps)
         self._lib_of: dict = {}         # run-time address -> library file name
@@ -321,7 +352,8 @@ class CallArgHooks:
                         continue
                     for sym in sec.iter_symbols():
                         if sym["st_info"]["type"] == "STT_FUNC" and sym["st_value"] and sym.name:
-                            self._lib_syms.setdefault(base + sym["st_value"], sym.name.split("@")[0])
+                            self._lib_names.setdefault(base + sym["st_value"], set()).add(
+                                sym.name.split("@")[0])
                             self._lib_of.setdefault(base + sym["st_value"], name)
             except Exception:
                 continue
@@ -330,8 +362,12 @@ class CallArgHooks:
         if target in self.dlsym_values:
             return self.dlsym_values[target]
         if target not in self._lib_syms and target not in self._miss:
-            self._refresh_libs(ql)
-            if target not in self._lib_syms:
+            if target not in self._lib_names:
+                self._refresh_libs(ql)
+            names = self._lib_names.get(target)
+            if names:
+                self._lib_syms[target] = canonical_name(names)
+            else:
                 self._miss.add(target)
         return self._lib_syms.get(target)
 
