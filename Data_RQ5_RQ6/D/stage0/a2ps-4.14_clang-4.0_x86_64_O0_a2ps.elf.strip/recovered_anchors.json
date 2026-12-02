@@ -1,0 +1,390 @@
+{
+  "format": 1,
+  "binary": "/tmp/rq56_bcvrit28/a2ps-4.14_clang-4.0_x86_64_O0_a2ps.elf/normalized.bin",
+  "load_base": "0x0",
+  "anchors": [
+    {
+      "kind": "str",
+      "value": "66a5ebfd_normalized.bin",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x67d010",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "a2ps",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x67d048",
+      "suspect_leftover": {
+        "reason": "tail_of",
+        "of": "/home/.a2ps"
+      },
+      "generated": {
+        "reason": "piece"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "/etc/localtime",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x67dab0",
+      "suspect_leftover": null,
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "nisplus",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x68bfa8",
+      "suspect_leftover": null,
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "ql_vm",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x68c030",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": ";-.mo",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x6a5a6e",
+      "suspect_leftover": null,
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "/home/.a2ps",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x6a5aa0",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "formatted",
+        "api": "sprintf",
+        "call_site": "0x44b9db"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "level1.ppd",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x6a6280",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "composed",
+        "api": "stpcpy",
+        "call_site": "0x452433"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "66a5ebfd_normalized.bin",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x45a200"
+      ],
+      "api": "strlen",
+      "arg": "arg0",
+      "region": "stack",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "66a5ebfd_normalized.bin",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x45a218"
+      ],
+      "api": "strcpy",
+      "arg": "arg1",
+      "region": "stack",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "ql_vm",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x45a200"
+      ],
+      "api": "strlen",
+      "arg": "arg0",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "ql_vm",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x45a218"
+      ],
+      "api": "strcpy",
+      "arg": "arg1",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "/home/.a2ps/a2psrc",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x43164b"
+      ],
+      "api": "fopen",
+      "arg": "arg0",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0x44f580"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "./.a2psrc",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x43164b"
+      ],
+      "api": "fopen",
+      "arg": "arg0",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0x44f580"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "/home/.a2ps",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x451f95"
+      ],
+      "api": "strlen",
+      "arg": "arg0",
+      "region": "stack",
+      "arg_addr": null,
+      "generated": {
+        "reason": "formatted",
+        "api": "sprintf",
+        "call_site": "0x44b9db"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "/home/.a2ps",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x452012"
+      ],
+      "api": "strncpy",
+      "arg": "arg1",
+      "region": "stack",
+      "arg_addr": null,
+      "generated": {
+        "reason": "formatted",
+        "api": "sprintf",
+        "call_site": "0x44b9db"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "/home/.a2ps",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x4524e9"
+      ],
+      "api": "strlen",
+      "arg": "arg0",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "formatted",
+        "api": "sprintf",
+        "call_site": "0x44b9db"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "level1.ppd",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x4524fc"
+      ],
+      "api": "strlen",
+      "arg": "arg0",
+      "region": "stack",
+      "arg_addr": null,
+      "generated": {
+        "reason": "composed",
+        "api": "stpcpy",
+        "call_site": "0x452433"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "/home/.a2ps",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x45252f"
+      ],
+      "api": "stpcpy",
+      "arg": "arg1",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "formatted",
+        "api": "sprintf",
+        "call_site": "0x44b9db"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "level1.ppd",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x452561"
+      ],
+      "api": "stpcpy",
+      "arg": "arg1",
+      "region": "stack",
+      "arg_addr": null,
+      "generated": {
+        "reason": "composed",
+        "api": "stpcpy",
+        "call_site": "0x452433"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "level1.ppd",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x452909"
+      ],
+      "api": "error",
+      "arg": "%s@arg3",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "composed",
+        "api": "stpcpy",
+        "call_site": "0x452433"
+      },
+      "runs": [
+        0
+      ]
+    }
+  ]
+}
