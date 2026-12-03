@@ -46,17 +46,17 @@ Chi tiết ở [`Data_RQ5_RQ6/README.md`](../../Data_RQ5_RQ6/README.md). Tóm t�
 | Bước | A `sub/bcf/fla/all` | C `bcf/fla` | C `sub/all` | B | A, C `string_import` |
 |---|---|---|---|---|---|
 | 0. Dữ liệu (stage 0) | ✅ | ✅ | ✅ dựng lại 2026-12-03 | ✅ | ✅ |
-| 1. IDB | ✅ | ✅ | ❌ **phải tạo lại** | ✅ | ❌ |
-| 2. `.dg` | ✅ | ✅ | ❌ **phải tạo lại** | ✅ | ❌ |
+| 1. IDB | ✅ | ✅ | ✅ tạo lại 2026-12-04 | ✅ | ❌ |
+| 2. `.dg` | ✅ | ✅ | ✅ tạo lại 2026-12-04 | ✅ | ❌ |
 | 3. Bổ sung context | — | ❌ | ❌ | — | ❌ (chỉ C) |
-| 4. Pseudocode | `sub`, `bcf` 10/10; `fla` 9/10; `all` 2/10 | `bcf` 6/10, `fla` 7/10 | ❌ **phải tạo lại** | 1/10 | ❌ |
+| 4. Pseudocode | `sub`, `bcf` 10/10; `fla` 9/10; `all` 2/10 | `bcf` 6/10, `fla` 7/10 | ❌ phải xuất lại | 1/10 | ❌ |
 | 5. Embedding HermesSim | ❌ | ❌ | ❌ | ❌ | ❌ |
 | 6–8. Truy xuất, LLM, chỉ số | Script đã có, chờ bước 4–5 | | | | |
 
 * **C `sub` và C `all` đã khác bản cũ.** Ngày 2026-12-03, hai tập này được dựng lại với bước gỡ instruction
   substitution (`preprocessing/sub_simplify.py`). Cả 20 binary đều đã đổi byte. IDB, `.dg` và pseudocode đang có
   trong `IDBs/RQ56_C_{sub,all}`, `DBs/RQ56_C_{sub,all}-DGs` và `DBs/RQ56_C_{sub,all}-top_k_code` được tạo từ binary
-  **cũ**, nên phải tạo lại (bước 1–2 ở mục 5). Địa chỉ hàm không đổi, nên danh sách hàm cho bước 4 vẫn dùng được.
+  **cũ**. IDB và `.dg` đã được tạo lại ngày 2026-12-04 (bước 1–2 ở mục 5); pseudocode còn phải xuất lại (bước 4). Địa chỉ hàm không đổi, nên danh sách hàm cho bước 4 vẫn dùng được.
 * **Pseudocode còn thiếu** vì `IDA_scripts/IDA_code/IDA_code.py` dừng hẳn khi Hex-Rays không decompile được một
   hàm. `Experiment/RQ5/data/step4a_ida_code.log` có 10 lỗi như vậy, ví dụ `interr_exc_t` trên `objcopy` bản `all`.
   Cần sửa script này để bỏ qua hàm lỗi trước khi chạy lại bước 4.
@@ -110,25 +110,34 @@ khi C được dựng lại thì không cần chạy lại bước này.
 
 ### Bước 1–2: IDB và dependency graph (context gốc)
 
-**C `sub` và C `all` phải tạo lại** (binary đã đổi ngày 2026-12-03). Cất bản cũ trước, vì script bỏ qua file đã có:
+Dùng `Experiment/scripts/rq56_ida_steps.py`. **Không chạy trực tiếp** `IDA_scripts/cli_idbs.py` hay
+`IDA_scripts/IDA_DG/cli_DG.py`: hai script này dựng danh sách việc cần làm nhưng không bao giờ thực thi (gọi
+`execute_by_multi_process`, vốn là generator, mà không lấy kết quả), nên không tạo ra file nào. `rq56_ida_steps.py`
+dùng lại đúng hàm `export_idb` và `gen_dependency_graph` của hai script đó, và bỏ qua `.i64`/`.dg` đã có.
 
 ```bash
-for v in sub all; do
-  mv IDBs/RQ56_C_$v           IDBs/RQ56_C_${v}_old_20261203
-  mv DBs/RQ56_C_$v-DGs        DBs/RQ56_C_${v}-DGs_old_20261203
-  mv DBs/RQ56_C_$v-top_k_code DBs/RQ56_C_${v}-top_k_code_old_20261203
-  [ -d DBs/RQ56_C_${v}_s0-DGs ] && mv DBs/RQ56_C_${v}_s0-DGs DBs/RQ56_C_${v}_s0-DGs_old_20261203
-done
+export IDA_PATH=/home/rl/ida-pro/extracted/opt/ida-pro/idat
+systemd-run --user --collect --unit=rq56-idb -p MemoryMax=24G -p MemorySwapMax=0 -p WorkingDirectory=$PWD \
+  -E IDA_PATH=$IDA_PATH $PY Experiment/scripts/rq56_ida_steps.py RQ56_A_string_import RQ56_C_string_import --jobs 8
+journalctl --user -u rq56-idb -o cat | grep -E "^==|errors"     # xem tiến độ
 ```
 
-Sau đó chạy cho mọi tập còn thiếu:
+Đầu ra: `IDBs/<S>/<proj>/<bin>.i64` và `DBs/<S>-DGs/<proj>/<bin>.dg`. Với 10 binary binutils/a2ps, mỗi tập mất
+khoảng 1–2 phút (8 job, đỉnh khoảng 3,5 GB RAM).
+
+**Khi một tập C được dựng lại** (như C `sub`/`all` ngày 2026-12-03), cất IDB, `.dg` và pseudocode cũ của tập đó rồi
+chạy lại lệnh trên, vì script bỏ qua file đã có:
 
 ```bash
-for S in RQ56_C_sub RQ56_C_all RQ56_A_string_import RQ56_C_string_import; do
-  $PY IDA_scripts/cli_idbs.py -p DBs/$S          # → IDBs/$S/<proj>/<bin>.i64
-  $PY IDA_scripts/IDA_DG/cli_DG.py -p DBs/$S     # → DBs/$S-DGs/<proj>/<bin>.dg
-done
+v=sub   # hoặc all
+mv IDBs/RQ56_C_$v           IDBs/RQ56_C_${v}_old_<ngày>
+mv DBs/RQ56_C_$v-DGs        DBs/RQ56_C_${v}-DGs_old_<ngày>
+mv DBs/RQ56_C_$v-top_k_code DBs/RQ56_C_${v}-top_k_code_old_<ngày>
+[ -d DBs/RQ56_C_${v}_s0-DGs ] && mv DBs/RQ56_C_${v}_s0-DGs DBs/RQ56_C_${v}_s0-DGs_old_<ngày>
 ```
+
+C `sub` và C `all` đã được tạo lại theo cách này ngày 2026-12-04 (bản cũ ở `*_old_20261203`). `.dg` mới có số node và
+cạnh trùng bản cũ ở cả 20 binary: gỡ substitution chỉ đổi phép tính số học, không đổi lời gọi hàm hay tham chiếu chuỗi.
 
 ### Bước 3: bổ sung context stage 0 (chỉ C)
 

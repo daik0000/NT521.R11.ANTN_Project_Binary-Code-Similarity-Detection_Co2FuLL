@@ -6,7 +6,7 @@
 | RQ2 — Prompt và tham số LLM | [RQ2/RQ2_report.md](RQ2/RQ2_report.md) | ⚠️ Mẫu 50 query (250 cặp), 4 model cục bộ Q4 | Khớp các xu hướng định tính; giá trị F2 tuyệt đối thấp hơn ở model nhỏ; Coder‑14B và R1‑14B nhạy với temperature hơn mức bài báo mô tả |
 | RQ3 — Giải thích của LLM | [RQ3/RQ3_report.md](RQ3/RQ3_report.md) | ⚠️ Định tính trên 13 giải thích; chưa làm Utility study | 10/10 giải thích đúng là hợp lý; 3/3 lỗi đã phân tích là semantic error (FP) |
 | RQ4 — Co²FuLL trong bài toán BCSD | [RQ4/RQ4_report.md](RQ4/RQ4_report.md) | ⚠️ 50 query × 10.000 ứng viên; thiếu Asteria‑Pro; dùng lại dự đoán LLM của RQ2 | Coder‑14B đạt F2 85,3% (bài báo: 88,1%), cao hơn HermesSim+C 16,3% và giảm 42% số hàm cần kiểm tra; HermesSim gốc mạnh bất thường trên mẫu này |
-| RQ5 — Stage 0 trên binary obfuscate | [RQ5/README.md](RQ5/README.md) | 🛠️ Dữ liệu đủ 5 biến thể; C `sub`/`all` dựng lại với bước gỡ substitution (2026-12-03), cần tạo lại IDB/`.dg`. Script bước 6–8 đã có; chưa có embedding, chưa chạy LLM | — |
+| RQ5 — Stage 0 trên binary obfuscate | [RQ5/README.md](RQ5/README.md) | 🛠️ Dữ liệu đủ 5 biến thể; C `sub`/`all` dựng lại với bước gỡ substitution (2026-12-03), IDB/`.dg` đã tạo lại. Script bước 6–8 đã có; chưa có embedding, chưa chạy LLM | — |
 | RQ6 — Stage 0 (detect) có làm thay đổi kết quả trên binary clean không | [RQ6/README.md](RQ6/README.md) | ⚠️ Đã có phần detect và so sánh byte (D dựng lại 2026-12-02). Chưa chạy phần context bổ sung (2b) | Detect nhận nhầm 0/10 binary clean; ép chạy thì 10/10 binary D giống hệt B, nên embedding và pseudocode không đổi; phần context bổ sung chưa đo |
 
 **Phạm vi:** do giới hạn thời gian, RQ2–RQ4 được đánh giá trên mẫu 50 query (250 cặp Top‑5) trong `docs/rq2-preview-50queries/`. 13 cặp phân tích tay ở RQ3 đều thuộc mẫu này.
@@ -31,7 +31,7 @@ Stage 0 đã chạy xong: các tập A–D nằm trong [`Data_RQ5_RQ6/`](../Data
 | Bước | Việc | Code | Trạng thái |
 |---|---|---|---|
 | 0 | Symlink các tập vào `DBs/` | `stage_rq56.py` | ✅ (còn `string_import`) |
-| 1–2 | IDB và `.dg` | `IDA_scripts/cli_idbs.py`, `IDA_scripts/IDA_DG/cli_DG.py` | Thiếu `RQ56_C_sub`, `RQ56_C_all` (phải tạo lại: dựng lại ngày 2026-12-03) và `A`/`C` `string_import` |
+| 1–2 | IDB và `.dg` | `Experiment/scripts/rq56_ida_steps.py` (gọi hàm của `cli_idbs.py`, `cli_DG.py`) | ✅ trừ `A`/`C` `string_import`; C `sub`/`all` tạo lại 2026-12-04 |
 | 3 | Bổ sung context stage 0 cho C | `preprocessing/augment_dg.py` → `DBs/RQ56_C_<variant>_s0-DGs/` | Chưa chạy |
 | 4 | Pseudocode | `IDA_scripts/IDA_code/cli_code.py` | Còn thiếu một phần; `IDA_code.py` cần sửa để bỏ qua hàm decompile lỗi |
 | 5 | Embedding HermesSim | Repo HermesSim → `DBs/RQ56-embedding/RQ56_<S>_hermessim.pkl` | Chưa có (HermesSim chưa cài) |
