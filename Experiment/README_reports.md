@@ -7,7 +7,7 @@
 | RQ3 — Giải thích của LLM | [RQ3/RQ3_report.md](RQ3/RQ3_report.md) | ⚠️ Định tính trên 13 giải thích; chưa làm Utility study | 10/10 giải thích đúng là hợp lý; 3/3 lỗi đã phân tích là semantic error (FP) |
 | RQ4 — Co²FuLL trong bài toán BCSD | [RQ4/RQ4_report.md](RQ4/RQ4_report.md) | ⚠️ 50 query × 10.000 ứng viên; thiếu Asteria‑Pro; dùng lại dự đoán LLM của RQ2 | Coder‑14B đạt F2 85,3% (bài báo: 88,1%), cao hơn HermesSim+C 16,3% và giảm 42% số hàm cần kiểm tra; HermesSim gốc mạnh bất thường trên mẫu này |
 | RQ5 — Stage 0 trên binary obfuscate | [RQ5/README.md](RQ5/README.md) | 🛠️ Dữ liệu đủ 5 biến thể; C `sub`/`all` dựng lại với bước gỡ substitution (2026-12-03), cần tạo lại IDB/`.dg`. Script bước 6–8 đã có; chưa có embedding, chưa chạy LLM | — |
-| RQ6 — Stage 0 (detect) có làm thay đổi kết quả trên binary clean không | [RQ6/README.md](RQ6/README.md) | ⚠️ Đã có phần detect và so sánh byte (D dựng lại 2026-12-02). Chưa chạy phần context bổ sung và phần mở rộng detect ra dữ liệu cũ | Detect nhận nhầm 0/10 binary clean; ép chạy thì 10/10 binary D giống hệt B, nên kết quả Co²FuLL không đổi (khi không bổ sung context) |
+| RQ6 — Stage 0 (detect) có làm thay đổi kết quả trên binary clean không | [RQ6/README.md](RQ6/README.md) | ⚠️ Đã có phần detect và so sánh byte (D dựng lại 2026-12-02). Chưa chạy phần context bổ sung (2b) | Detect nhận nhầm 0/10 binary clean; ép chạy thì 10/10 binary D giống hệt B, nên embedding và pseudocode không đổi; phần context bổ sung chưa đo |
 
 **Phạm vi:** do giới hạn thời gian, RQ2–RQ4 được đánh giá trên mẫu 50 query (250 cặp Top‑5) trong `docs/rq2-preview-50queries/`. 13 cặp phân tích tay ở RQ3 đều thuộc mẫu này.
 
@@ -39,5 +39,5 @@ Stage 0 đã chạy xong: các tập A–D nằm trong [`Data_RQ5_RQ6/`](../Data
 | 7 | LLM Few-Shot | `Experiment/scripts/rq56_llm.py` | Script xong; khoảng 230 giây/cặp trên CPU |
 | 8 | Chỉ số | `Experiment/scripts/rq56_metrics.py` | Script xong |
 
-RQ6: phần detect và so sánh byte đã có kết quả từ dữ liệu. Chỉ khi RQ5 dùng bước 3 mới cần bổ sung context cho D
-trên IDB/`.dg` của B rồi chạy điều kiện `D_<variant>` bằng 3 script trên ([RQ6/README.md](RQ6/README.md), mục 4).
+RQ6: phần detect và so sánh byte đã có kết quả từ dữ liệu. Vì pipeline luôn bổ sung context, RQ6 còn phải bổ sung
+context cho D trên IDB/`.dg` của B rồi chạy điều kiện `D_<variant>` bằng 3 script trên ([RQ6/README.md](RQ6/README.md), mục 4).
