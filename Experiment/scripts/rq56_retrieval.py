@@ -222,7 +222,7 @@ def main():
     ap.add_argument("--per-program", type=int, default=5, help="queries per program (10 programs)")
     ap.add_argument("--seed", type=int, default=2026)
     ap.add_argument("--min-size", type=int, default=50, help="min size (bytes, clean build) of queries/candidates")
-    ap.add_argument("--conds", nargs="*", help="default: every RQ5 condition (A_*, C_*, C-noaug_*)")
+    ap.add_argument("--conds", nargs="*", help="default: every RQ5 condition (A_*, C_*)")
     ap.add_argument("--rq6", action="store_true", help="with no --conds: also D_* conditions")
     ap.add_argument("--model", default="hermessim")
     ap.add_argument("--score", choices=["model+context", "model", "context"], default="model+context",

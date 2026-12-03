@@ -7,7 +7,7 @@ Run from the repo root (Co2FuLL env):
 
 Writes
     Experiment/RQ5/data/metrics.csv          one row per condition (+ "OLLVM" rows pooling sub/bcf/fla/all)
-    Experiment/RQ5/data/metrics_delta.csv    per variant: A vs C vs C-noaug, with C - A
+    Experiment/RQ5/data/metrics_delta.csv    per variant: A vs C, with C - A
     Experiment/RQ5/data/stage0_diag.csv      what stage 0 did per variant (summary*.csv) + query pseudocode length
     Experiment/RQ6/data/metrics.csv          D_<v> vs C_<v> (only if D conditions were run)
 
@@ -110,7 +110,7 @@ def evaluate(conds, args):
         rows.append({"cond": cond, "kind": kind, "variant": v, **retrieval(ranks), **llm_metrics(ans, len(ranks))})
         raw[cond] = (ranks, ans)
     # pooled OLLVM row per kind: concatenate queries and pairs of sub/bcf/fla/all
-    for kind in ("A", "C", "C-noaug", "D"):
+    for kind in ("A", "C", "D"):
         parts = [raw[f"{kind}_{v}"] for v in OLLVM if f"{kind}_{v}" in raw]
         if len(parts) == len(OLLVM):
             ranks = pd.concat([p[0] for p in parts]); ans = pd.concat([p[1] for p in parts])
@@ -176,7 +176,7 @@ def main():
     rq5, rq6 = m[m.kind != "D"], m[m.kind.isin(["C", "D"])]
     od5 = out_dir("A_sub")
     rq5.round(2).to_csv(od5 / "metrics.csv", index=False)
-    d5 = delta(rq5, "A", ["C", "C-noaug"], key)
+    d5 = delta(rq5, "A", ["C"], key)
     d5.round(2).to_csv(od5 / "metrics_delta.csv", index=False)
     stage0_diag().round(1).to_csv(od5 / "stage0_diag.csv", index=False)
     show = [c for c in ["cond", "n_queries", "R@1", "R@5", "MRR", "llm_answered", "llm_F2", "pipe_F2", "pipe_Nv"] if c in m]

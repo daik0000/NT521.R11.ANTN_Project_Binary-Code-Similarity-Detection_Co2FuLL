@@ -8,7 +8,7 @@ What this wrapper adds to llm_judgement.py (which is not modified):
   * results go to saved/Binkit-1.0-dataset/pairs/experiments/rq56/<cond>/<model>#<top_p>#<temp>/few_shot-pseudo_code/,
     one JSON per pair (the save path inside llm_judgement is keyed by pair only, so each condition needs
     its own save_dir).
-  * reuse: C_<v>, C-noaug_<v> and D_<v> send the same pseudocode for the same pair (same C binary, D == B), so a
+  * reuse: C_<v> and D_<v> send the same pseudocode for the same pair (same C binary, D == B), so a
     pair already answered in one of them is copied instead of asked again.
   * pairs whose pseudocode is missing are listed in llm_missing_code_<cond>.csv and skipped.
 
@@ -45,7 +45,7 @@ def load_code(dirs) -> dict:
 
 def reuse_sources(cond: str):
     kind, v = parse_cond(cond)
-    return [] if kind == "A" else [c for c in (f"C_{v}", f"C-noaug_{v}", f"D_{v}") if c != cond]
+    return [] if kind == "A" else [c for c in (f"C_{v}", f"D_{v}") if c != cond]
 
 
 def run_cond(cond: str, args):

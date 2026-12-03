@@ -7,7 +7,6 @@
 |---|---|---|
 | **Base** | A | Binary obfuscate → Co²FuLL |
 | **So sánh** | C | Tập A → stage 0 (`--force`) → Co²FuLL, có bổ sung context từ stage 0 (bước 3) |
-| *(ablation)* | C − bước 3 | Như C nhưng dùng `.dg` gốc của IDA, không bổ sung context |
 
 ---
 
@@ -24,8 +23,8 @@ Stage 0 tác động lên Co²FuLL theo hai đường:
 | **Binary sạch hơn** | Gỡ CFF, patch opaque predicate (BCF), viết lại instruction substitution | IDB, rồi tới embedding, pseudocode (LLM) và `.dg` | `fla`, `bcf`, `sub`, `all` |
 | **Context bổ sung** | Khôi phục import bị giấu và chuỗi bị mã hoá (`recovered_anchors.json`) | Chỉ `.dg` (context), qua `preprocessing/augment_dg.py` | Chủ yếu `string_import`. Các biến thể OLLVM gần như không có anchor hữu ích |
 
-Điều kiện "C − bước 3" chỉ giữ đường thứ nhất. Với `string_import`, binary C giống hệt A, nên "C − bước 3"
-phải cho kết quả **trùng A**. Đây cũng là một phép kiểm tra pipeline.
+Với `string_import`, binary C giống hệt A, nên mọi khác biệt giữa C và A đều đến từ context bổ sung. Với các biến
+thể OLLVM, khác biệt đến chủ yếu từ binary đã được làm sạch.
 
 ## 2. Dữ liệu
 
@@ -79,9 +78,9 @@ Chi tiết ở [`Data_RQ5_RQ6/README.md`](../../Data_RQ5_RQ6/README.md). Tóm t�
 | Truy xuất | HermesSim + Context, hệ số α của tác giả (`saved/Binkit-1.0-dataset/pairs/train/model2best_prop-250530.json`, HermesSim: 0,6) |
 | Top-K | 5 (đúng 5 cặp mỗi truy vấn; điểm bằng nhau thì xếp theo địa chỉ ứng viên) |
 | LLM | `qwen2.5-coder-14b-8k` (Ollama), prompt Few-Shot, `top_p=1.0`, `temperature=0.0` (như RQ3/RQ4) |
-| Số cặp gửi LLM | 50 × 5 × 5 biến thể × 2 (A, C) = 2.500 cặp, thêm tối đa 1.250 cặp cho ablation (cặp trùng với C không hỏi lại). Chạy thử trên máy này (CPU): khoảng 230 giây/cặp, tức khoảng 6–7 ngày cho 2.500 cặp. Nên chạy trên GPU, hoặc giảm số truy vấn (`--per-program 3`) |
+| Số cặp gửi LLM | 50 × 5 × 5 biến thể × 2 (A, C) = 2.500 cặp. Chạy thử trên máy này (CPU): khoảng 230 giây/cặp, tức khoảng 6–7 ngày cho 2.500 cặp. Nên chạy trên GPU, hoặc giảm số truy vấn (`--per-program 3`) |
 
-Điều kiện `<cond>` là `A_<variant>`, `C_<variant>` hoặc `C-noaug_<variant>` (ablation). RQ6 thêm `D_<variant>`.
+Điều kiện `<cond>` là `A_<variant>` hoặc `C_<variant>`. RQ6 thêm `D_<variant>`.
 
 ## 5. Chạy qua pipeline Co²FuLL
 
@@ -133,7 +132,8 @@ done
 
 ### Bước 3: bổ sung context stage 0 (chỉ C)
 
-`.dg` gốc được giữ nguyên để làm ablation. `.dg` có context bổ sung ghi ra thư mục `_s0-DGs` riêng.
+`.dg` có context bổ sung ghi ra thư mục `_s0-DGs` riêng; `.dg` gốc được giữ nguyên, vì `rq56_retrieval.py` so sánh
+hai bản để đánh dấu truy vấn nào có context bị stage 0 thay đổi.
 
 ```bash
 source ~/venvs/co2full_preproc/bin/activate
@@ -187,7 +187,7 @@ A và C có cùng tên file và cùng địa chỉ hàm, nên khoá của hai t�
 ```bash
 $PY Experiment/scripts/rq56_retrieval.py --make-queries          # chỉ khi muốn chọn lại 50 truy vấn
 $PY Experiment/scripts/rq56_retrieval.py                          # mọi điều kiện RQ5 đã đủ đầu vào
-$PY Experiment/scripts/rq56_retrieval.py --conds A_fla C_fla C-noaug_fla
+$PY Experiment/scripts/rq56_retrieval.py --conds A_fla C_fla
 $PY Experiment/scripts/rq56_retrieval.py --score context          # khi chưa có embedding: chỉ context
 ```
 
@@ -204,7 +204,6 @@ Script làm theo `Experiment/scripts/rq4_table3.py` và gọi đúng code của 
 |---|---|---|
 | `A_<variant>` | `DBs/RQ56_A_<variant>-DGs/` | `DBs/RQ56_B-DGs/` |
 | `C_<variant>` | `DBs/RQ56_C_<variant>_s0-DGs/` | `DBs/RQ56_B-DGs/` |
-| `C-noaug_<variant>` | `DBs/RQ56_C_<variant>-DGs/` | `DBs/RQ56_B-DGs/` |
 
 Điều kiện nào thiếu thư mục `.dg` thì bị bỏ qua kèm thông báo. Tuỳ chọn khác: `--per-program`, `--seed`,
 `--min-size`, `--model`, `--topk`, `--rq6`.
@@ -236,8 +235,8 @@ Script gọi `llm_judgement.main` của Co²FuLL (không sửa file gốc), thê
   mỗi điều kiện chỉ nạp pseudocode của **một** tập truy vấn.
 * **Lưu riêng từng điều kiện:** `saved/Binkit-1.0-dataset/pairs/experiments/rq56/<cond>/<model>#1.0#0.0/few_shot-pseudo_code/`,
   mỗi cặp một file JSON.
-* **Không hỏi lại cặp đã có.** `C_<v>`, `C-noaug_<v>` và `D_<v>` gửi cùng pseudocode cho cùng một cặp, nên cặp đã có
-  câu trả lời ở điều kiện này được chép sang điều kiện kia. Chạy lại script thì chỉ hỏi các cặp chưa có kết quả.
+* **Không hỏi lại cặp đã có.** `C_<v>` và `D_<v>` (RQ6) gửi cùng pseudocode cho cùng một cặp, nên cặp đã có câu
+  trả lời ở điều kiện này được chép sang điều kiện kia. Chạy lại script thì chỉ hỏi các cặp chưa có kết quả.
 * **Cặp thiếu pseudocode** được ghi vào `llm_missing_code_<cond>.csv` và bỏ qua.
 
 Tuỳ chọn khác: `--model`, `--url` (mặc định `http://localhost:11434/v1`), `--prompt`, `--top-p`, `--temperature`.
@@ -255,7 +254,7 @@ LLM không được tính; cột `llm_answered` cho biết đã có bao nhiêu c
 | File | Nội dung |
 |---|---|
 | `metrics.csv` | Một dòng cho mỗi điều kiện, thêm dòng `<kind>_OLLVM` gộp 4 biến thể OLLVM |
-| `metrics_delta.csv` | Mỗi biến thể: A, C, C-noaug và các cột `d(C-A)`, `d(C-noaug-A)` |
+| `metrics_delta.csv` | Mỗi biến thể: A, C và các cột `d(C-A)` |
 | `stage0_diag.csv` | Những gì stage 0 làm với từng biến thể (từ `Data_RQ5_RQ6/summary*.csv`), và số dòng pseudocode (trung vị) của hàm truy vấn ở A so với C |
 
 ## 6. Chỉ số đo
@@ -269,8 +268,7 @@ Báo cáo **tách theo từng biến thể**, thêm một dòng gộp 4 biến t
 | Toàn pipeline (như Bảng III) | `pipe_Nv` = số cặp LLM trả lời "yes" (sai định dạng tính là "no"); `pipe_P` = TP/Nv; `pipe_R` = TP/số truy vấn; `pipe_F2` |
 | Chẩn đoán | `stage0_diag.csv`; `queries_ctx_changed` trong `metrics.csv`; báo cáo `augment/<variant>/*.json` của bước 3 |
 
-Bảng chính: 5 biến thể × {A, C} × {R@5, F2 LLM, F2 toàn pipeline}, kèm cột Δ (C − A). Bảng phụ: ablation
-"C − bước 3".
+Bảng chính: 5 biến thể × {A, C} × {R@5, F2 LLM, F2 toàn pipeline}, kèm cột Δ (C − A).
 
 ## 7. Lưu ý khi viết báo cáo
 

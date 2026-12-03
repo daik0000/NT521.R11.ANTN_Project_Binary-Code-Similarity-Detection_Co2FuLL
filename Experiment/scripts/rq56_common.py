@@ -3,7 +3,6 @@
 Conditions (<cond>):
     A_<v>        query: A/<v>   (original .dg)          pool: B (original .dg)        RQ5 base
     C_<v>        query: C/<v>   (.dg + stage-0 context) pool: B (original .dg)        RQ5
-    C-noaug_<v>  query: C/<v>   (original .dg)          pool: B (original .dg)        RQ5 ablation "C - step 3"
     D_<v>        query: C/<v>   (.dg + stage-0 context) pool: B (.dg + D's context)   RQ6 part 2b
 D is byte-identical to B, so D reuses B's IDB, embedding and pseudocode; only its .dg differs.
 """
@@ -36,7 +35,7 @@ def out_dir(cond: str) -> Path:
 
 def parse_cond(cond: str):
     kind, v = cond.split("_", 1)
-    assert kind in ("A", "C", "C-noaug", "D") and v in VARIANTS, f"bad condition {cond!r}"
+    assert kind in ("A", "C", "D") and v in VARIANTS, f"bad condition {cond!r}"
     return kind, v
 
 
@@ -44,11 +43,10 @@ def cond_spec(cond: str) -> dict:
     """Where each input of a condition lives."""
     kind, v = parse_cond(cond)
     qset = f"RQ56_{'A' if kind == 'A' else 'C'}_{v}"
-    query_dg = {"A": f"{qset}-DGs", "C": f"RQ56_C_{v}_s0-DGs",
-                "C-noaug": f"{qset}-DGs", "D": f"RQ56_C_{v}_s0-DGs"}[kind]
+    query_dg = DBS / (f"{qset}-DGs" if kind == "A" else f"RQ56_C_{v}_s0-DGs")
     pool_dg = "RQ56_D_s0-DGs" if kind == "D" else f"{POOL_SET}-DGs"
     return dict(cond=cond, kind=kind, variant=v, query_set=qset, pool_set=POOL_SET,
-                query_dg=DBS / query_dg, pool_dg=DBS / pool_dg,
+                query_dg=query_dg, pool_dg=DBS / pool_dg,
                 # the same DG without stage-0 context, to flag functions whose context changed
                 query_dg_plain=DBS / f"{qset}-DGs", pool_dg_plain=DBS / f"{POOL_SET}-DGs",
                 query_code=DBS / f"{qset}-top_k_code", pool_code=DBS / f"{POOL_SET}-top_k_code",
@@ -56,7 +54,7 @@ def cond_spec(cond: str) -> dict:
 
 
 def all_conds(rq6: bool = False):
-    conds = [f"{k}_{v}" for v in VARIANTS for k in ("A", "C", "C-noaug")]
+    conds = [f"{k}_{v}" for v in VARIANTS for k in ("A", "C")]
     return conds + ([f"D_{v}" for v in VARIANTS] if rq6 else [])
 
 
