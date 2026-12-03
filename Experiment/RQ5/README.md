@@ -46,8 +46,8 @@ Chi tiết ở [`Data_RQ5_RQ6/README.md`](../../Data_RQ5_RQ6/README.md). Tóm t�
 | Bước | A `sub/bcf/fla/all` | C `bcf/fla` | C `sub/all` | B | A, C `string_import` |
 |---|---|---|---|---|---|
 | 0. Dữ liệu (stage 0) | ✅ | ✅ | ✅ dựng lại 2026-12-03 | ✅ | ✅ |
-| 1. IDB | ✅ | ✅ | ✅ tạo lại 2026-12-04 | ✅ | ❌ |
-| 2. `.dg` | ✅ | ✅ | ✅ tạo lại 2026-12-04 | ✅ | ❌ |
+| 1. IDB | ✅ | ✅ | ✅ tạo lại 2026-12-04 | ✅ | ✅ 2026-12-04 |
+| 2. `.dg` | ✅ | ✅ | ✅ tạo lại 2026-12-04 | ✅ | ✅ 2026-12-04 (A và C giống hệt nhau) |
 | 3. Bổ sung context | — | ❌ | ❌ | — | ❌ (chỉ C) |
 | 4. Pseudocode | `sub`, `bcf` 10/10; `fla` 9/10; `all` 2/10 | `bcf` 6/10, `fla` 7/10 | ❌ phải xuất lại | 1/10 | ❌ |
 | 5. Embedding HermesSim | ❌ | ❌ | ❌ | ❌ | ❌ |
@@ -118,7 +118,7 @@ dùng lại đúng hàm `export_idb` và `gen_dependency_graph` của hai script
 ```bash
 export IDA_PATH=/home/rl/ida-pro/extracted/opt/ida-pro/idat
 systemd-run --user --collect --unit=rq56-idb -p MemoryMax=24G -p MemorySwapMax=0 -p WorkingDirectory=$PWD \
-  -E IDA_PATH=$IDA_PATH $PY Experiment/scripts/rq56_ida_steps.py RQ56_A_string_import RQ56_C_string_import --jobs 8
+  -E IDA_PATH=$IDA_PATH $PY Experiment/scripts/rq56_ida_steps.py <S> [<S> ...] --jobs 8
 journalctl --user -u rq56-idb -o cat | grep -E "^==|errors"     # xem tiến độ
 ```
 
@@ -136,7 +136,7 @@ mv DBs/RQ56_C_$v-top_k_code DBs/RQ56_C_${v}-top_k_code_old_<ngày>
 [ -d DBs/RQ56_C_${v}_s0-DGs ] && mv DBs/RQ56_C_${v}_s0-DGs DBs/RQ56_C_${v}_s0-DGs_old_<ngày>
 ```
 
-C `sub` và C `all` đã được tạo lại theo cách này ngày 2026-12-04 (bản cũ ở `*_old_20261203`). `.dg` mới có số node và
+Ngày 2026-12-04, bước này đã chạy cho `A`/`C` `string_import` (lần đầu; `.dg` của A và C giống hệt nhau, đúng vì binary giống hệt) và C `sub`/`all` (tạo lại) (bản cũ ở `*_old_20261203`). `.dg` mới có số node và
 cạnh trùng bản cũ ở cả 20 binary: gỡ substitution chỉ đổi phép tính số học, không đổi lời gọi hàm hay tham chiếu chuỗi.
 
 ### Bước 3: bổ sung context stage 0 (chỉ C)

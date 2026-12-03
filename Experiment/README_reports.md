@@ -30,8 +30,8 @@ Stage 0 đã chạy xong: các tập A–D nằm trong [`Data_RQ5_RQ6/`](../Data
 
 | Bước | Việc | Code | Trạng thái |
 |---|---|---|---|
-| 0 | Symlink các tập vào `DBs/` | `stage_rq56.py` | ✅ (còn `string_import`) |
-| 1–2 | IDB và `.dg` | `Experiment/scripts/rq56_ida_steps.py` (gọi hàm của `cli_idbs.py`, `cli_DG.py`) | ✅ trừ `A`/`C` `string_import`; C `sub`/`all` tạo lại 2026-12-04 |
+| 0 | Symlink các tập vào `DBs/` | `stage_rq56.py` | ✅ |
+| 1–2 | IDB và `.dg` | `Experiment/scripts/rq56_ida_steps.py` (gọi hàm của `cli_idbs.py`, `cli_DG.py`) | ✅ mọi tập (C `sub`/`all` tạo lại, `string_import` tạo mới ngày 2026-12-04) |
 | 3 | Bổ sung context stage 0 cho C | `preprocessing/augment_dg.py` → `DBs/RQ56_C_<variant>_s0-DGs/` | Chưa chạy |
 | 4 | Pseudocode | `IDA_scripts/IDA_code/cli_code.py` | Còn thiếu một phần; `IDA_code.py` cần sửa để bỏ qua hàm decompile lỗi |
 | 5 | Embedding HermesSim | Repo HermesSim → `DBs/RQ56-embedding/RQ56_<S>_hermessim.pkl` | Chưa có (HermesSim chưa cài) |
