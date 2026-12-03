@@ -116,6 +116,11 @@ def _summary(rep: dict) -> dict:
         "cff_patches": uf.get("patches"),
         "opaque_globals": len(uf.get("opaque_globals", [])),
         "opaque_loads_patched": uf.get("opaque_loads_patched", 0),
+        "sub_rewrites": (uf.get("substitution") or {}).get("rewritten", 0),
+        "sub_insns_saved": (uf.get("substitution") or {}).get("removed_insns", 0)
+        - (uf.get("substitution") or {}).get("added_insns", 0)
+        + (uf.get("substitution") or {}).get("dead_insns", 0)
+        + (uf.get("substitution") or {}).get("dead_stores", 0),
         "seconds": rep.get("elapsed_s"),
     }
 
