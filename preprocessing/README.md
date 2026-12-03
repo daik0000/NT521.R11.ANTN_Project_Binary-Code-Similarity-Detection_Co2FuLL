@@ -3,10 +3,11 @@
 Hiện thực của `../preprocessing_pipeline_design.md`. Không sửa file nào của Co2FuLL gốc.
 
 ```
-detect.py            0.1  Obfuscation signal check (entropy, imports, strings, CFF, BCF, packer)
+detect.py            0.1  Obfuscation signal check (entropy, imports, strings, CFF, BCF, sub, packer)
 unpack.py            0.2a UPX -d  →  fallback Qiling OEP + memory dump
 recover_imports.py   0.2b FLOSS + Qiling run-time string scan, dlsym/GetProcAddress hooks
 cff_unflatten.py     0.2c pre-pass: gỡ OLLVM control-flow flattening, tìm biến opaque của BCF
+sub_simplify.py      0.2c pre-pass: viết lại OLLVM instruction substitution về phép toán gốc
 deobfuscate_cfg.py   0.2c Ghidra headless wrapper
 run_pipeline.py      entry point (CLI)
 augment_dg.py        §6.1 (mốc 2) thêm import/string khôi phục được vào đồ thị .dg của Co2FuLL
@@ -523,6 +524,57 @@ còn 14/111 dòng và luôn báo lỗi, `fprintf(stderr, ...)` thành `fprintf(N
 BinKit `-O0` (`bcf`, `all`) bộ lọc mới không còn nhận nhầm global nào và vẫn tìm đủ các biến
 `x`/`y` được dùng (vd. 66/70 ở `elfedit`; 4 biến còn lại không được tham chiếu).
 
+**Instruction substitution (`sub_simplify.py`).** OLLVM `-sub` thay mỗi phép `add`/`sub`/`and`/`or`/`xor` của IR bằng
+một biểu thức tương đương dài hơn: `b + c` → `b - (-c)` hoặc `((b + r) + c) - r` với `r` ngẫu nhiên; `b & c` →
+`(b ^ ~c) & b`; `b | c` → `(b & c) | (b ^ c)`; `b ^ c` → `(~b & c) | (b & ~c)`, ... Hex-Rays (kể cả plugin gooMBA của
+IDA 9.4) để nguyên phần lớn các biểu thức này, nên pseudocode mà Co2FuLL đưa cho LLM khác hẳn bản clean:
+
+```
+sub (IDA):    v5 = (v3 & 0xFFFFFFFFFFFFFF7FLL | ~v3 & 0x80) - 0x557C15224F9674FBLL + 0x557C15224F96747BLL;
+sau stage 0:  v5 = (v3 ^ 0x80) - 128;
+clean:        v5 = (v3 ^ 0x80) - 128;
+```
+
+Ở `-O0`, các lệnh của một mẫu **không** nằm liền nhau: clang nạp hằng một lần ở đầu khối và dùng chung cho nhiều
+mẫu (`mov rax, -1`), các mẫu đan xen nhau, và lệnh dùng cuối cùng sửa thẳng thanh ghi (`xor rax, 0xff`). Vì vậy
+không so khớp chuỗi lệnh cố định mà làm trên luồng dữ liệu của từng khối:
+
+1. **Đồ thị biểu thức.** Thực thi ký hiệu trên 16 thanh ghi 64-bit. Các lệnh ALU thuần thanh ghi (`mov`, `movabs`,
+   `add`, `sub`, `and`, `or`, `xor`, `not`, `neg`, 32 và 64 bit) tạo nút. Mọi lệnh khác (load/store, call, shift, ghi
+   8/16 bit, ...) giữ nguyên và sinh lá mới. Các ô spill trên stack (`[rbp-k]` nằm dưới mọi biến bị lấy địa chỉ) được
+   theo dõi như thanh ghi, vì clang `-O0` cất giá trị (kể cả hằng của mẫu) vào đó trước một `call`.
+2. **Tìm phép toán gốc.** Mỗi nút được tính trên 64 bộ giá trị ngẫu nhiên của các lá, với mật độ bit trộn (1/2, 1/8,
+   7/8, 1/32). Quy hoạch động từ dưới lên chọn dạng rẻ nhất `op(b, c)`, với `b`, `c` là nút bên dưới hoặc hằng, cho
+   cùng giá trị. Các đẳng thức của OLLVM là chính xác, nên phép toán gốc được tìm ra bất kể mẫu nào đã sinh ra nó.
+   Mỗi bước được **z3 chứng minh** trước khi dùng. Chỉ kiểm bằng giá trị ngẫu nhiên là không đủ: OR của vài giá trị
+   ngẫu nhiên gần như luôn có bit 31, nên `x ^ 0x80000000` trông giống `x - 0x80000000` trên mọi mẫu.
+3. **Viết lại tại chỗ.** Các lệnh chỉ phục vụ giá trị đó bị bỏ. Các lệnh khác trong cửa sổ (không phụ thuộc vị trí)
+   được dồn lên, mã mới đặt ở cuối cửa sổ, `nop` lấp phần thừa. Độ dài và địa chỉ của mọi lệnh ngoài cửa sổ không đổi.
+   Thanh ghi còn sống sau cửa sổ phải giữ đúng giá trị. Liveness được tính bằng dataflow trên toàn hàm, có đi qua
+   bảng nhảy của `switch`. Lời gọi trực tiếp chỉ đọc các tham số mà hàm đích đọc. Ở hàm có dạng `-O0`, một `call` chỉ
+   đọc các thanh ghi tham số đã được ghi trong cùng khối.
+4. **Kiểm tra bằng unicorn.** Chạy đoạn từ đầu khối đến hết cửa sổ, cả bản cũ lẫn bản mới, trên cùng các trạng thái
+   ngẫu nhiên, rồi so thanh ghi còn sống và chuỗi lệnh ghi bộ nhớ. Khác nhau, hoặc không chạy trọn được, thì bỏ chỗ
+   viết lại đó.
+5. **Dọn dẹp.** Bỏ lệnh ghi vào ô spill không còn ai đọc trong hàm, và lệnh ALU có kết quả không còn ai dùng.
+
+Chỉ viết lại khi phần bị bỏ có dấu vết của OLLVM:
+
+- một phép NOT (`xor -1`, `not`, hằng -1), `neg`, hoặc phép trừ 32-bit từ 0;
+- một hằng ngẫu nhiên;
+- một giá trị được dùng hai lần (`b` trong `(b ^ ~c) & b`, `r` trong `b + r + c - r`);
+- hoặc đủ cả `and`, `or` và `xor`.
+
+Gộp hằng (`add rax, 0x58; add rax, 0x3a`) hay phép trừ con trỏ của clang (`p + (0 - n)`, 64-bit) là mã bình thường,
+có y hệt trong bản clean, nên không bị đụng tới.
+
+Bước này nằm trong `unflatten_binary`, chạy sau CFF và BCF (biến thể `all` có cả ba). Mặc định (`--sub-simplify auto`)
+nó chỉ chạy khi detect thấy **`sub_pattern`**, tức có ít nhất `SUB_MIN_PATTERNS` = 3 cặp cộng/trừ cùng một hằng ngẫu
+nhiên (`movabs r, R` … `add x, r` … `sub x, r`, hoặc `add x, R` … `sub x, R` ở 32-bit). Điều kiện này áp dụng cả khi
+có `--force`, nên binary clean không bao giờ bị sửa (RQ6: D vẫn giống hệt B). Báo cáo ghi ở
+`stage0_report.json → deobfuscation.unflatten.substitution`: số chỗ viết lại, số lệnh bỏ/thêm, số lệnh ghi stack và
+lệnh chết đã xoá, lý do từng lần từ chối. Chỉ hỗ trợ x86-64.
+
 **Danh sách hàm trên binary đã strip.** Co2FuLL làm việc trên binary strip. `binutil.load_binary`
 lấy hàm từ symbol *và* từ các FDE trong `.eh_frame` (strip không xoá section này; mỗi FDE cho
 đúng địa chỉ + kích thước một hàm, bỏ vùng `.plt*`). Trước đây chỉ dùng symbol: một binary strip vẫn
@@ -549,7 +601,7 @@ của obfuscation.
 | `ql.run()` trên binary tại chỗ | copy vào `rootfs/tmp/` | stub UPX mở `/proc/self/exe`, Qiling yêu cầu file nằm trong rootfs |
 | Docker `obfuscator-llvm/obfuscator` | `icyguider/ollvm` (heroims/obfuscator, LLVM 13) | image trong tài liệu không tồn tại trên Docker Hub |
 | `test_subject.c`: `return tmp[0]` sau `free` | lưu kết quả trước `free` | use-after-free |
-| Thêm signal `bcf_pattern`, `packer_signature` | — | giảm false negative |
+| Thêm signal `bcf_pattern`, `packer_signature`, `sub_pattern` | — | giảm false negative |
 
 ## Giới hạn
 
@@ -563,9 +615,22 @@ của obfuscation.
   không chỉ đổi stack slot thành thanh ghi.
 * Một số hàm `fla` còn 1 khối không giải được (`unresolved_blocks` trong report; BinKit `elfedit`
   `-O0`: 1/42 hàm ở `fla`, 3/42 ở `all`).
-* `-sub` (instruction substitution) chỉ được Ghidra tự rút gọn một phần (vd. `n + 1` vẫn hiện
-  là `-(-1 - n)`), và các biến stack mà `fla` tạo ra (reg2mem) vẫn còn → pseudocode sau xử lý
-  đúng cấu trúc/lời gọi nhưng dài hơn bản clean (duplicate_message: 35 dòng so với 10; bản thô 90).
+* `sub_simplify.py` gỡ khoảng 62–92% số lệnh thừa của `-sub` (mục kết quả bên dưới). Phần còn lại:
+  * mẫu mà toán hạng đã bị ghi đè trước vị trí cần đặt mã mới (`leaf not available`), hoặc mã mới không vừa cửa sổ;
+  * mẫu vắt qua ranh giới khối, vì mỗi cửa sổ nằm trong một khối;
+  * hằng ngẫu nhiên được nạp ngay trước một lời gọi tới hàm ngoài (PLT), vì lời gọi đó bị coi là đọc mọi thanh ghi
+    tham số;
+  * khác biệt do cấp phát thanh ghi (O-LLVM 4.0.1 so với clang 4.0.0), vốn không gỡ được.
+* Các giả định của `sub_simplify.py`, không được z3 hay unicorn kiểm:
+  * `ret` chỉ đọc `rdx` khi khối `ret` có ghi `rdx` (giá trị trả về 128 bit được nạp ngay trước `ret`, như clang `-O0`);
+  * ở binary dạng `-O0` (≥ 90% hàm có `push rbp; mov rbp, rsp`), một `call` chỉ đọc các thanh ghi tham số được ghi
+    trước nó trong cùng khối;
+  * không con trỏ nào trỏ tới các ô stack nằm dưới mọi biến bị lấy địa chỉ.
+
+  Chỉ hỗ trợ x86-64. Bước này tốn thời gian: khoảng 7 phút mỗi binary binutils bản `sub`, 22 phút bản `all`; bộ
+  nhớ khoảng 1,5–1,7 GB mỗi tiến trình.
+* Các biến stack mà `fla` tạo ra (reg2mem) vẫn còn → pseudocode sau xử lý đúng cấu trúc/lời gọi nhưng dài hơn bản
+  clean (duplicate_message: 35 dòng so với 10; bản thô 90).
 * Ngoài phạm vi (theo §7): function fission/fusion, VM-based (VMProtect/Themida).
 * Import recovery, A3 và B3 cần chương trình thực sự chạy tới đoạn code đó. Mặc định stage 0 chạy chương trình **một lần, không
   tham số**, nên binutils chỉ đi tới thông báo usage. A4 (`--run`, `--stdin-file`, `--runs-file`) cho thêm các lần chạy;
@@ -624,6 +689,18 @@ Mốc 4:
 
 Mẫu mới mốc 4: `test_apihash.c`, `test_inputs.c`, `test_datadup.c` (mỗi mẫu có bản `-DCLEAN`).
 
+Instruction substitution:
+- `test_sub_simplify.py`: các khối dựng bằng keystone theo đúng dạng clang `-O0` + OLLVM sinh ra.
+  - **Phải gỡ:** `and` dùng chung hằng -1, `add` với hằng ngẫu nhiên, `(x ^ 0x80) - 0x80`, `or` lồng nhau, phép trừ
+    32-bit qua số âm.
+  - **Không được đụng tới:** mã clean; cờ còn được đọc sau mẫu (`adc`); giá trị trung gian còn được dùng sau mẫu
+    hoặc ở khối sau.
+  - Mỗi ca đều chạy khối cũ và khối mới bằng unicorn để so kết quả. Có thêm test liveness qua bảng nhảy và `ret`,
+    test hồi quy `cmov`, và kiểm tra rằng bước kiểm bằng unicorn bắt được một phép viết lại sai.
+  - Trên BinKit (`slow`): `sub_pattern` bật trên `elfedit` bản `sub`, không bật trên bản clean. `unflatten_binary`
+    viết lại bản `sub` và giữ bản clean nguyên từng byte. Test IDA: pseudocode của `byte_get_signed` sau khi viết
+    lại có dạng như bản clean.
+
 Mẫu mới (`tests/samples/`): `test_callargs.c` (bản clean build bằng `-DCLEAN`), `test_hidden_clean.c` và `test_writes.c`
 (`fwrite`/`write`, từ mẫu thử của tester). Các binary trong
 `tests/bin/` được build bằng `gcc -O0` trên máy không có Docker. `build_samples.sh` build chúng bằng `clang` như các mẫu khác.
@@ -654,10 +731,55 @@ sinh của Ghidra (`local_*`, `uVar*`, `DAT_*`, hằng số); tên hàm gọi, c
 | fla | 2.54 → 1.13 | 60.0 → 1.50 | 23.3 → 1.29 | 0 → 0 | 0.498 → 0.895 | 12% → 83% |
 | all | 5.56 → 1.37 | 95.8 → 1.50 | 52.6 → 0.87 | 1523 → 0 | 0.315 → 0.787 | 12% → 60% |
 
-* `sub`: pipeline không có bước riêng; decompiler của Ghidra đã tự rút gọn gần hết ở `-O0`.
+* `sub`: bảng này đo **trước** khi có `sub_simplify.py`. Decompiler của Ghidra đã tự rút gọn gần hết ở `-O0`,
+  nhưng Hex-Rays (IDA, công cụ Co2FuLL dùng) thì không; xem mục ngay dưới.
 * `fla`: 42 hàm bị flatten được phát hiện, 41 gỡ hoàn toàn (673 patch).
 * Độ giống token là heuristic: không chứng minh tương đương ngữ nghĩa và không bắt được lỗi
   sai tham số/hằng số — hai lỗi ở mục "Cách deobfuscate hoạt động" (BCF fold nhầm global, tham số
   hàm sai) đều được tìm ra bằng cách đọc pseudocode, không phải từ con số này.
 * Cùng chương trình ở `-O2` (đo *trước* khi sửa hai lỗi trên, chưa chạy lại): `bcf` 0.678 → 0.868,
   còn `fla`/`all` gần như không đổi (0.43 → 0.43, 0.29 → 0.32) do giới hạn unflattener ở trên.
+
+### Instruction substitution (`sub_simplify.py`) trên BinKit RQ56
+
+`Data_RQ5_RQ6/A/sub`, mỗi binary chạy qua `unflatten_binary`. Các hàm có trong bản clean `B` được ghép theo tên lấy
+từ ground truth.
+
+- **Lệnh thừa:** số lệnh (không tính `nop`) vượt so với bản clean; con số trong bảng là phần đã gỡ được.
+- **Độ giống:** tỉ lệ khớp của difflib, trung bình theo hàm. Với lệnh máy, thanh ghi và địa chỉ được chuẩn hoá trước
+  khi so. Với pseudocode IDA (Hex-Rays 9.4, có gooMBA), tên tự sinh `v1`/`a1`/`sub_…` được chuẩn hoá.
+
+| Chương trình | Hàm | Lệnh thừa: A → sau | Đã gỡ | Độ giống lệnh máy | Độ giống pseudocode | Hàm pseudocode giống hệt clean |
+|---|---|---|---|---|---|---|
+| fixnt | 36 | 186 → 15 | 92% | 0,983 → 0,993 | 0,998 → 0,998 | 31 → 32 |
+| elfedit | 48 | 1.033 → 223 | 78% | 0,910 → 0,956 | 0,942 → **0,994** | 27 → 40 |
+| a2ps | 923 | 6.075 → 2.295 | 62% | 0,955 → 0,971 | 0,988 → 0,991 | 730 → 770 |
+| nm | 2.003 | 63.812 → 20.699 | 68% | 0,881 → 0,923 | 0,940 → **0,981** | 1.089 → 1.387 |
+| addr2line, ar, as, c++filt, gprof, objcopy | 1.968–2.752 | — | 65–68% | 0,88 → 0,92 | — | — |
+
+- Pseudocode của `byte_get_signed` (elfedit): bản `sub` là
+  `(v3 & 0xFFFFFFFFFFFFFF7FLL | ~v3 & 0x80) - 0x557C15224F9674FBLL + 0x557C15224F96747BLL`; sau khi viết lại là
+  `(v3 ^ 0x80) - 128`, giống hệt bản clean.
+- Hành vi chương trình không đổi: `nm`, `c++filt`, `objcopy`, `ar`, `addr2line`, `elfedit`, `as`, `a2ps`, `fixnt`, cả bản
+  `sub` lẫn `all`, chạy bản gốc và bản đã viết lại trên 33 bộ tham số. Kết quả là 66/66 lần giống nhau về mã thoát,
+  stdout, stderr và file đầu ra. Bộ tham số gồm demangle, liệt kê symbol, `objcopy -O binary`/`--strip-all`, tạo thư
+  viện `ar`, sửa header bằng `elfedit`, assemble một file `.s`, và PostScript của `a2ps` (bỏ dòng ngày giờ). Lần kiểm
+  này đã bắt được một lỗi: bước dọn lệnh chết xoá `mov ecx, 0x19` đứng trước `cmovne ecx, edx`, làm `c++filt -n` không
+  demangle được. Lỗi đã được sửa, có test hồi quy, và từ đó bước dọn lệnh chết cũng phải qua unicorn.
+
+**Biến thể `all`** (CFF + BCF + sub). So với bản C hiện có (đã gỡ CFF và BCF, chưa gỡ sub):
+
+| Chương trình | Độ giống pseudocode với clean: A → C hiện có → C + sub | Hàm giống hệt clean | Hàm có độ giống ≥ 0,8 |
+|---|---|---|---|
+| elfedit | 0,264 → 0,788 → **0,804** | 5 → 21 → 21 | 10% → 60% |
+| fixnt | 0,380 → 0,816 → 0,818 | 10 → 16 → 16 | 28% → 67% |
+| nm | 0,288 → 0,737 → **0,767** | 210 → 508 → 588 / 1.988 | 13% → 59% |
+
+Ở `all`, phần lớn khác biệt còn lại đến từ CFF và BCF (biến stack do reg2mem, khối chết), không phải từ sub. Số lệnh
+máy của `all` không dùng làm chỉ số được, vì phép quét tuyến tính đếm cả khối giả của BCF và dispatcher của CFF vẫn
+còn trong file. Thời gian: 17 giây (`elfedit`) đến 29 phút (`as`) mỗi binary, chạy 6 tiến trình song song trên máy
+16 nhân.
+- Bản clean: `sub_pattern` = 0 trên cả 10 binary, nên bước này không chạy. Nếu ép chạy (`--sub-simplify on`), bộ lọc
+  dấu vết OLLVM giữ nguyên `elfedit` và `fixnt` bản clean, nhưng vẫn viết lại một ít mã clean có cùng dạng (`a2ps`:
+  2 chỗ; `c++filt`: 59 chỗ, chủ yếu các phép NOT và căn lề của zlib/libiberty). Đó là lý do bước này chỉ chạy khi detect
+  thấy `sub_pattern`.

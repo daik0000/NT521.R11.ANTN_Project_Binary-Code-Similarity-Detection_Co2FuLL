@@ -10,6 +10,15 @@ from augment_dg import export_pseudocode, make_idb, run_name_imports
 from conftest import HIDDEN_APIS, sample
 from evaluate_pseudocode import by_name, calls, compare, similarity, tokens
 
+
+def _code_only(binary, funcs):
+    """Functions inside executable sections: IDA 9.4 also lists the hidden API
+    pointer slots in .bss as functions, which Hex-Rays cannot decompile (and the
+    project's IDA_code.py stops on the first one)."""
+    from binutil import load_binary
+    secs = [(s.vaddr, s.vaddr + s.size) for s in load_binary(binary).exec_sections()]
+    return [f for f in funcs if any(lo <= int(f, 16) < hi for lo, hi in secs)]
+
 MAIN_CALLS = {"puts", "snprintf", "free"}
 COPY_CALLS = {"strlen", "malloc", "memset", "strcpy"}
 
@@ -38,7 +47,7 @@ def hidden_named(tmp_path_factory, ida_path, rootfs):
         shutil.copy(idb, db)
         rep = run_name_imports(db, anchors if mode != "none" else _no_anchors(work), mode
                                if mode != "none" else "ptr", work / f"{mode}.json", ida_path)
-        funcs = [f[0] for f in rep["functions_after"]]
+        funcs = _code_only(binary, [f[0] for f in rep["functions_after"]])
         out[mode] = {"report": rep, "db": idb, "code": export_pseudocode(
             db, work / f"{mode}.code.json", funcs, ida_path)}
     out["anchors"] = anchors
@@ -86,9 +95,9 @@ def test_pseudocode_closer_to_clean_build(hidden_named, ida_path, tmp_path):
     clean = tmp_path / "test_hidden_clean"
     shutil.copy(sample("test_hidden_clean"), clean)
     idb = make_idb(clean, tmp_path / "clean.i64", ida_path)
-    funcs = [f[0] for f in run_name_imports(shutil.copy(idb, tmp_path / "c2.i64"),
-                                            _no_anchors(tmp_path), "ptr", tmp_path / "f.json",
-                                            ida_path)["functions_after"]]
+    funcs = _code_only(clean, [f[0] for f in run_name_imports(
+        shutil.copy(idb, tmp_path / "c2.i64"), _no_anchors(tmp_path), "ptr", tmp_path / "f.json",
+        ida_path)["functions_after"]])
     pseudo = {"clean": by_name(export_pseudocode(idb, tmp_path / "clean.code.json", funcs, ida_path))}
     for mode in ("none", "ptr", "plain"):
         pseudo[mode] = by_name(hidden_named[mode]["code"])
