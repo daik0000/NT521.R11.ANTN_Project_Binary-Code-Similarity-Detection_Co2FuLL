@@ -9,13 +9,14 @@
   "format": "elf",
   "arch": "x86_64",
   "os_type": "linux",
-  "is_obfuscated": false,
+  "is_obfuscated": true,
   "signals": {
    "high_entropy": false,
    "few_imports": false,
    "low_strings": false,
    "cff_pattern": false,
    "bcf_pattern": false,
+   "sub_pattern": true,
    "packer_signature": false
   },
   "metrics": {
@@ -50,6 +51,7 @@
    "cff_constants_max": 0,
    "cff_functions": {},
    "bcf_predicates": 0,
+   "sub_patterns": 37,
    "packer_signatures": [],
    "code_scan_supported": true
   }
@@ -90,29 +92,22 @@
   "cff_constants_max": 0,
   "cff_functions": {},
   "bcf_predicates": 0,
+  "sub_patterns": 37,
   "packer_signatures": [],
   "code_scan_supported": true
  },
  "strings": {
   "count": 0,
   "floss": 0,
-  "floss_status": "missing",
-  "floss_error": "'floss' not on PATH",
-  "floss_elapsed_s": 0.0,
-  "floss_types": [
-   "stack",
-   "tight",
-   "decoded"
-  ],
-  "floss_by_type": {
-   "stack": 0,
-   "tight": 0,
-   "decoded": 0
-  },
+  "floss_status": "disabled",
+  "floss_error": null,
+  "floss_elapsed_s": null,
+  "floss_types": null,
+  "floss_by_type": null,
   "floss_cache": null,
   "dynamic": 0,
   "dynamic_status": "ok",
-  "dynamic_elapsed_s": 0.04,
+  "dynamic_elapsed_s": 0.05,
   "dynamic_error": null,
   "call_args": {
    "enabled": true,
@@ -128,8 +123,8 @@
     "stdin_bytes": 0,
     "status": "ok",
     "error": null,
-    "elapsed_s": 0.04,
-    "wall_s": 0.1,
+    "elapsed_s": 0.05,
+    "wall_s": 0.11,
     "strings": 0,
     "records": 0,
     "call_targets": 0
@@ -173,10 +168,26 @@
    "supported": true,
    "functions": [],
    "opaque_globals": [],
-   "patches": 0
+   "patches": 0,
+   "substitution": {
+    "enabled": true,
+    "sub_patterns": 37,
+    "roots": 369,
+    "rewritten": 89,
+    "removed_insns": 249,
+    "added_insns": 109,
+    "rejected": {
+     "leaf not available": 5
+    },
+    "dead_stores": 30,
+    "dead_insns": 1,
+    "functions": 8,
+    "o0_calls": true,
+    "seconds": 1.3
+   }
   },
   "decompiler": "none (pseudocode: IDA, done by the team)"
  },
  "status": "normalized",
- "elapsed_s": 0.4
+ "elapsed_s": 1.9
 }

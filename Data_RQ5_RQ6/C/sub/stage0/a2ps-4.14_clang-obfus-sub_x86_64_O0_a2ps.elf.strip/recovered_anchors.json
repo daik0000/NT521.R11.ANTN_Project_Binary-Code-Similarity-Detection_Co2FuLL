@@ -1,11 +1,11 @@
 {
   "format": 1,
-  "binary": "/tmp/rq56_lb5hv3ld/a2ps-4.14_clang-obfus-sub_x86_64_O0_a2ps.elf/normalized.bin",
+  "binary": "/tmp/rq56_sa53viah/a2ps-4.14_clang-obfus-sub_x86_64_O0_a2ps.elf/normalized.bin",
   "load_base": "0x0",
   "anchors": [
     {
       "kind": "str",
-      "value": "767bf35b_normalized.bin",
+      "value": "363b69a5_normalized.bin",
       "source": "dynamic_heap",
       "data_addr": null,
       "used_at": [],
@@ -111,7 +111,7 @@
     },
     {
       "kind": "str",
-      "value": "767bf35b_normalized.bin",
+      "value": "363b69a5_normalized.bin",
       "source": "dynamic_call_arg",
       "data_addr": null,
       "used_at": [
@@ -130,7 +130,7 @@
     },
     {
       "kind": "str",
-      "value": "767bf35b_normalized.bin",
+      "value": "363b69a5_normalized.bin",
       "source": "dynamic_call_arg",
       "data_addr": null,
       "used_at": [

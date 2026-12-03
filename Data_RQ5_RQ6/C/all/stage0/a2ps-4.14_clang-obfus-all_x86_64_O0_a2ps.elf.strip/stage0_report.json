@@ -16,6 +16,7 @@
    "low_strings": true,
    "cff_pattern": true,
    "bcf_pattern": true,
+   "sub_pattern": true,
    "packer_signature": false
   },
   "metrics": {
@@ -634,6 +635,7 @@
     "sub_68bdf0": 8
    },
    "bcf_predicates": 8719,
+   "sub_patterns": 7151,
    "packer_signatures": [],
    "code_scan_supported": true
   }
@@ -1258,29 +1260,22 @@
    "sub_68bdf0": 8
   },
   "bcf_predicates": 8719,
+  "sub_patterns": 7151,
   "packer_signatures": [],
   "code_scan_supported": true
  },
  "strings": {
   "count": 9,
   "floss": 0,
-  "floss_status": "missing",
-  "floss_error": "'floss' not on PATH",
-  "floss_elapsed_s": 0.0,
-  "floss_types": [
-   "stack",
-   "tight",
-   "decoded"
-  ],
-  "floss_by_type": {
-   "stack": 0,
-   "tight": 0,
-   "decoded": 0
-  },
+  "floss_status": "disabled",
+  "floss_error": null,
+  "floss_elapsed_s": null,
+  "floss_types": null,
+  "floss_by_type": null,
   "floss_cache": null,
   "dynamic": 7,
   "dynamic_status": "ok",
-  "dynamic_elapsed_s": 0.98,
+  "dynamic_elapsed_s": 1.34,
   "dynamic_error": null,
   "call_args": {
    "enabled": true,
@@ -1296,8 +1291,8 @@
     "stdin_bytes": 0,
     "status": "ok",
     "error": null,
-    "elapsed_s": 0.98,
-    "wall_s": 5.81,
+    "elapsed_s": 1.34,
+    "wall_s": 6.46,
     "strings": 7,
     "records": 21,
     "call_targets": 0
@@ -18086,10 +18081,30 @@
    ],
    "patches": 19903,
    "opaque_loads_patched": 17436,
-   "opaque_loads_skipped": 0
+   "opaque_loads_skipped": 0,
+   "substitution": {
+    "enabled": true,
+    "sub_patterns": 7151,
+    "roots": 84840,
+    "rewritten": 2877,
+    "removed_insns": 9661,
+    "added_insns": 3936,
+    "rejected": {
+     "leaf not available": 440,
+     "too long": 13,
+     "two compound operands": 15,
+     "imm64": 100,
+     "kept insn not movable": 13
+    },
+    "dead_stores": 23587,
+    "dead_insns": 258,
+    "functions": 328,
+    "o0_calls": true,
+    "seconds": 300.5
+   }
   },
   "decompiler": "none (pseudocode: IDA, done by the team)"
  },
  "status": "normalized",
- "elapsed_s": 286.0
+ "elapsed_s": 642.8
 }

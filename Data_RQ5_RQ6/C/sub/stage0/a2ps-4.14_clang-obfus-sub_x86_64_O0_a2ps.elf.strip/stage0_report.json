@@ -9,13 +9,14 @@
   "format": "elf",
   "arch": "x86_64",
   "os_type": "linux",
-  "is_obfuscated": false,
+  "is_obfuscated": true,
   "signals": {
    "high_entropy": false,
    "few_imports": false,
    "low_strings": false,
    "cff_pattern": false,
    "bcf_pattern": false,
+   "sub_pattern": true,
    "packer_signature": false
   },
   "metrics": {
@@ -122,6 +123,7 @@
    "cff_constants_max": 0,
    "cff_functions": {},
    "bcf_predicates": 0,
+   "sub_patterns": 1033,
    "packer_signatures": [],
    "code_scan_supported": true
   }
@@ -234,29 +236,22 @@
   "cff_constants_max": 0,
   "cff_functions": {},
   "bcf_predicates": 0,
+  "sub_patterns": 1033,
   "packer_signatures": [],
   "code_scan_supported": true
  },
  "strings": {
   "count": 9,
   "floss": 0,
-  "floss_status": "missing",
-  "floss_error": "'floss' not on PATH",
-  "floss_elapsed_s": 0.0,
-  "floss_types": [
-   "stack",
-   "tight",
-   "decoded"
-  ],
-  "floss_by_type": {
-   "stack": 0,
-   "tight": 0,
-   "decoded": 0
-  },
+  "floss_status": "disabled",
+  "floss_error": null,
+  "floss_elapsed_s": null,
+  "floss_types": null,
+  "floss_by_type": null,
   "floss_cache": null,
   "dynamic": 7,
   "dynamic_status": "ok",
-  "dynamic_elapsed_s": 0.41,
+  "dynamic_elapsed_s": 0.63,
   "dynamic_error": null,
   "call_args": {
    "enabled": true,
@@ -272,8 +267,8 @@
     "stdin_bytes": 0,
     "status": "ok",
     "error": null,
-    "elapsed_s": 0.41,
-    "wall_s": 1.38,
+    "elapsed_s": 0.63,
+    "wall_s": 1.61,
     "strings": 7,
     "records": 21,
     "call_targets": 0
@@ -317,10 +312,33 @@
    "supported": true,
    "functions": [],
    "opaque_globals": [],
-   "patches": 0
+   "patches": 0,
+   "substitution": {
+    "enabled": true,
+    "sub_patterns": 1033,
+    "roots": 14532,
+    "rewritten": 2501,
+    "removed_insns": 8798,
+    "added_insns": 3511,
+    "rejected": {
+     "leaf not available": 308,
+     "live register changed": 1,
+     "imm64": 6,
+     "two compound operands": 2,
+     "flags live": 4,
+     "kept insn not movable": 9,
+     "too long": 2,
+     "dead code not verified": 3
+    },
+    "dead_stores": 612,
+    "dead_insns": 80,
+    "functions": 324,
+    "o0_calls": true,
+    "seconds": 58.9
+   }
   },
   "decompiler": "none (pseudocode: IDA, done by the team)"
  },
  "status": "normalized",
- "elapsed_s": 8.5
+ "elapsed_s": 74.6
 }

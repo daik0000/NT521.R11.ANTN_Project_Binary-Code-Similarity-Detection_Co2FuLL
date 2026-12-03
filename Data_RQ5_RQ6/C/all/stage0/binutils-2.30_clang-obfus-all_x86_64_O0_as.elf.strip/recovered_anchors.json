@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "binary": "/tmp/rq56_r37dq9se/binutils-2.30_clang-obfus-all_x86_64_O0_as.elf/normalized.bin",
+  "binary": "/tmp/rq56_56ou1rh0/binutils-2.30_clang-obfus-all_x86_64_O0_as.elf/normalized.bin",
   "load_base": "0x0",
   "anchors": [
     {
@@ -148,23 +148,11 @@
     },
     {
       "kind": "str",
-      "value": "]4:o:vwXkVQ:sqn",
+      "value": ":o:vwXkVQ:sqn",
       "source": "dynamic_heap",
       "data_addr": null,
       "used_at": [],
-      "runtime_addr": "0x122a0ee",
-      "suspect_leftover": null,
-      "runs": [
-        0
-      ]
-    },
-    {
-      "kind": "str",
-      "value": "]4p,$",
-      "source": "dynamic_heap",
-      "data_addr": null,
-      "used_at": [],
-      "runtime_addr": "0x122a3fe",
+      "runtime_addr": "0x122a0f0",
       "suspect_leftover": null,
       "runs": [
         0

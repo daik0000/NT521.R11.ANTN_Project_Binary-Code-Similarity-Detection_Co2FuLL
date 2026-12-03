@@ -1,8 +1,8 @@
-[OBFUSCATED] /home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/Data_RQ5_RQ6/A/all/binutils-2.30_clang-obfus-all_x86_64_O0_ar.elf.strip — running normalization (signals: low_strings, cff_pattern, bcf_pattern)
+[OBFUSCATED] /home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/Data_RQ5_RQ6/A/all/binutils-2.30_clang-obfus-all_x86_64_O0_ar.elf.strip — running normalization (signals: low_strings, cff_pattern, bcf_pattern, sub_pattern)
   [0.2a] unpack method: none
-  [0.2b] recovered 0 APIs, 2 strings (floss: missing, dynamic: ok, imports: ok)
-[DONE] Output saved to: /tmp/rq56_qv1nwmt2/binutils-2.30_clang-obfus-all_x86_64_O0_ar.elf
-  normalized binary : /tmp/rq56_qv1nwmt2/binutils-2.30_clang-obfus-all_x86_64_O0_ar.elf/normalized.bin
+  [0.2b] recovered 0 APIs, 2 strings (floss: disabled, dynamic: ok, imports: ok)
+[DONE] Output saved to: /tmp/rq56_0kicad82/binutils-2.30_clang-obfus-all_x86_64_O0_ar.elf
+  normalized binary : /tmp/rq56_0kicad82/binutils-2.30_clang-obfus-all_x86_64_O0_ar.elf/normalized.bin
   recovered imports : 0 APIs
   recovered strings : 2 strings
   clean pseudocode  : (skipped)

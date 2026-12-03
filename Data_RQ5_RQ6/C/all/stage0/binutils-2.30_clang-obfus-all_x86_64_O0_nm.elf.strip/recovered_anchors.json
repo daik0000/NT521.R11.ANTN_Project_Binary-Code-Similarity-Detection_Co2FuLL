@@ -1,15 +1,15 @@
 {
   "format": 1,
-  "binary": "/tmp/rq56_svdr9n0m/binutils-2.30_clang-obfus-all_x86_64_O0_nm.elf/normalized.bin",
+  "binary": "/tmp/rq56_pwdf1z5o/binutils-2.30_clang-obfus-all_x86_64_O0_nm.elf/normalized.bin",
   "load_base": "0x0",
   "anchors": [
     {
       "kind": "str",
-      "value": "11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/../bin/../lib/bfd-plugins",
+      "value": "@311.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/../bin/../lib/bfd-plugins",
       "source": "dynamic_heap",
       "data_addr": null,
       "used_at": [],
-      "runtime_addr": "0xef2630",
+      "runtime_addr": "0xef262e",
       "suspect_leftover": null,
       "runs": [
         0
@@ -17,11 +17,11 @@
     },
     {
       "kind": "str",
-      "value": "roject_Binary-Code-Similarity-Detection_Co2FuLL/",
+      "value": "@3p'",
       "source": "dynamic_heap",
       "data_addr": null,
       "used_at": [],
-      "runtime_addr": "0xef27a0",
+      "runtime_addr": "0xef26de",
       "suspect_leftover": null,
       "runs": [
         0
@@ -29,11 +29,11 @@
     },
     {
       "kind": "str",
-      "value": "zed.bin",
+      "value": "@3roject_Binary-Code-Similarity-Detection_Co2FuLL/",
       "source": "dynamic_heap",
       "data_addr": null,
       "used_at": [],
-      "runtime_addr": "0xef2890",
+      "runtime_addr": "0xef279e",
       "suspect_leftover": null,
       "runs": [
         0
@@ -41,15 +41,48 @@
     },
     {
       "kind": "str",
-      "value": "ang-obfus-all_x86_64_O0_debug/",
+      "value": "@3zed.bin",
       "source": "dynamic_heap",
       "data_addr": null,
       "used_at": [],
-      "runtime_addr": "0xef2cf0",
+      "runtime_addr": "0xef288e",
       "suspect_leftover": null,
-      "generated": {
-        "reason": "piece"
-      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "@3@,",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0xef2bae",
+      "suspect_leftover": null,
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "@3ang-obfus-all_x86_64_O0_debug/",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0xef2cee",
+      "suspect_leftover": null,
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "@3 .",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0xef2d6e",
+      "suspect_leftover": null,
       "runs": [
         0
       ]
@@ -116,7 +149,7 @@
     },
     {
       "kind": "str",
-      "value": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/b2958f26_normalized.bin",
+      "value": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/85959289_normalized.bin",
       "source": "dynamic_call_arg",
       "data_addr": null,
       "used_at": [
@@ -135,7 +168,7 @@
     },
     {
       "kind": "str",
-      "value": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/b2958f26_normalized.bin",
+      "value": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/85959289_normalized.bin",
       "source": "dynamic_call_arg",
       "data_addr": null,
       "used_at": [

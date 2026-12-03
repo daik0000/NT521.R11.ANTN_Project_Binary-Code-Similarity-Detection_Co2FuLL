@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "binary": "/tmp/rq56_6o_bfczl/a2ps-4.14_clang-obfus-sub_x86_64_O0_fixnt.elf/normalized.bin",
+  "binary": "/tmp/rq56_r1_5sxlj/a2ps-4.14_clang-obfus-sub_x86_64_O0_fixnt.elf/normalized.bin",
   "load_base": "0x0",
   "anchors": []
 }

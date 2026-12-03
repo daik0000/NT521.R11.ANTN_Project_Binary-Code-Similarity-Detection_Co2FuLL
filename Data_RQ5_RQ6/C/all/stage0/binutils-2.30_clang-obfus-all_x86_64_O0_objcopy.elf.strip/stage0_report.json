@@ -16,6 +16,7 @@
    "low_strings": true,
    "cff_pattern": true,
    "bcf_pattern": true,
+   "sub_pattern": true,
    "packer_signature": false
   },
   "metrics": {
@@ -1921,6 +1922,7 @@
     "sub_e03510": 13
    },
    "bcf_predicates": 32790,
+   "sub_patterns": 26051,
    "packer_signatures": [],
    "code_scan_supported": true
   }
@@ -3832,29 +3834,22 @@
    "sub_e03510": 13
   },
   "bcf_predicates": 32790,
+  "sub_patterns": 26051,
   "packer_signatures": [],
   "code_scan_supported": true
  },
  "strings": {
   "count": 2,
   "floss": 0,
-  "floss_status": "missing",
-  "floss_error": "'floss' not on PATH",
-  "floss_elapsed_s": 0.0,
-  "floss_types": [
-   "stack",
-   "tight",
-   "decoded"
-  ],
-  "floss_by_type": {
-   "stack": 0,
-   "tight": 0,
-   "decoded": 0
-  },
+  "floss_status": "disabled",
+  "floss_error": null,
+  "floss_elapsed_s": null,
+  "floss_types": null,
+  "floss_by_type": null,
   "floss_cache": null,
   "dynamic": 1,
   "dynamic_status": "ok",
-  "dynamic_elapsed_s": 0.85,
+  "dynamic_elapsed_s": 0.84,
   "dynamic_error": null,
   "call_args": {
    "enabled": true,
@@ -3870,8 +3865,8 @@
     "stdin_bytes": 0,
     "status": "ok",
     "error": null,
-    "elapsed_s": 0.85,
-    "wall_s": 19.94,
+    "elapsed_s": 0.84,
+    "wall_s": 19.65,
     "strings": 1,
     "records": 4,
     "call_targets": 0
@@ -34382,10 +34377,35 @@
    ],
    "patches": 101291,
    "opaque_loads_patched": 65580,
-   "opaque_loads_skipped": 0
+   "opaque_loads_skipped": 0,
+   "substitution": {
+    "enabled": true,
+    "sub_patterns": 26051,
+    "roots": 378997,
+    "rewritten": 21857,
+    "removed_insns": 82311,
+    "added_insns": 34089,
+    "rejected": {
+     "leaf not available": 2250,
+     "too long": 422,
+     "imm64": 223,
+     "two compound operands": 159,
+     "dead code not verified": 133,
+     "not proved": 2,
+     "kept insn not movable": 61,
+     "live register changed": 6,
+     "assemble": 1
+    },
+    "dead_stores": 98112,
+    "dead_insns": 2702,
+    "blocks_over_budget": 2,
+    "functions": 1337,
+    "o0_calls": true,
+    "seconds": 1554.7
+   }
   },
   "decompiler": "none (pseudocode: IDA, done by the team)"
  },
  "status": "normalized",
- "elapsed_s": 647.9
+ "elapsed_s": 2272.8
 }

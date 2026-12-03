@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "binary": "/tmp/rq56_qljuubk5/binutils-2.30_clang-obfus-sub_x86_64_O0_as.elf/normalized.bin",
+  "binary": "/tmp/rq56__ojhyc8u/binutils-2.30_clang-obfus-sub_x86_64_O0_as.elf/normalized.bin",
   "load_base": "0x0",
   "anchors": [
     {

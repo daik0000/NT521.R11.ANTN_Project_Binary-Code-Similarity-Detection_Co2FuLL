@@ -16,6 +16,7 @@
    "low_strings": true,
    "cff_pattern": true,
    "bcf_pattern": true,
+   "sub_pattern": true,
    "packer_signature": false
   },
   "metrics": {
@@ -67,6 +68,7 @@
     "sub_412910": 34
    },
    "bcf_predicates": 252,
+   "sub_patterns": 214,
    "packer_signatures": [],
    "code_scan_supported": true
   }
@@ -124,25 +126,18 @@
    "sub_412910": 34
   },
   "bcf_predicates": 252,
+  "sub_patterns": 214,
   "packer_signatures": [],
   "code_scan_supported": true
  },
  "strings": {
   "count": 0,
   "floss": 0,
-  "floss_status": "missing",
-  "floss_error": "'floss' not on PATH",
-  "floss_elapsed_s": 0.0,
-  "floss_types": [
-   "stack",
-   "tight",
-   "decoded"
-  ],
-  "floss_by_type": {
-   "stack": 0,
-   "tight": 0,
-   "decoded": 0
-  },
+  "floss_status": "disabled",
+  "floss_error": null,
+  "floss_elapsed_s": null,
+  "floss_types": null,
+  "floss_by_type": null,
   "floss_cache": null,
   "dynamic": 0,
   "dynamic_status": "ok",
@@ -163,7 +158,7 @@
     "status": "ok",
     "error": null,
     "elapsed_s": 0.06,
-    "wall_s": 0.23,
+    "wall_s": 0.24,
     "strings": 0,
     "records": 0,
     "call_targets": 0
@@ -575,10 +570,26 @@
    ],
    "patches": 770,
    "opaque_loads_patched": 504,
-   "opaque_loads_skipped": 0
+   "opaque_loads_skipped": 0,
+   "substitution": {
+    "enabled": true,
+    "sub_patterns": 214,
+    "roots": 2296,
+    "rewritten": 103,
+    "removed_insns": 298,
+    "added_insns": 127,
+    "rejected": {
+     "leaf not available": 2
+    },
+    "dead_stores": 610,
+    "dead_insns": 4,
+    "functions": 9,
+    "o0_calls": true,
+    "seconds": 7.6
+   }
   },
   "decompiler": "none (pseudocode: IDA, done by the team)"
  },
  "status": "normalized",
- "elapsed_s": 4.0
+ "elapsed_s": 13.2
 }

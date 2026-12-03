@@ -16,6 +16,7 @@
    "low_strings": true,
    "cff_pattern": true,
    "bcf_pattern": true,
+   "sub_pattern": true,
    "packer_signature": false
   },
   "metrics": {
@@ -2153,6 +2154,7 @@
     "sub_f32240": 13
    },
    "bcf_predicates": 37063,
+   "sub_patterns": 29278,
    "packer_signatures": [],
    "code_scan_supported": true
   }
@@ -4296,29 +4298,22 @@
    "sub_f32240": 13
   },
   "bcf_predicates": 37063,
+  "sub_patterns": 29278,
   "packer_signatures": [],
   "code_scan_supported": true
  },
  "strings": {
-  "count": 15,
+  "count": 14,
   "floss": 0,
-  "floss_status": "missing",
-  "floss_error": "'floss' not on PATH",
-  "floss_elapsed_s": 0.0,
-  "floss_types": [
-   "stack",
-   "tight",
-   "decoded"
-  ],
-  "floss_by_type": {
-   "stack": 0,
-   "tight": 0,
-   "decoded": 0
-  },
+  "floss_status": "disabled",
+  "floss_error": null,
+  "floss_elapsed_s": null,
+  "floss_types": null,
+  "floss_by_type": null,
   "floss_cache": null,
-  "dynamic": 15,
+  "dynamic": 14,
   "dynamic_status": "ok",
-  "dynamic_elapsed_s": 6.6,
+  "dynamic_elapsed_s": 6.55,
   "dynamic_error": null,
   "call_args": {
    "enabled": true,
@@ -4334,10 +4329,10 @@
     "stdin_bytes": 0,
     "status": "ok",
     "error": null,
-    "elapsed_s": 6.6,
-    "wall_s": 27.66,
-    "strings": 15,
-    "records": 21,
+    "elapsed_s": 6.55,
+    "wall_s": 27.82,
+    "strings": 14,
+    "records": 20,
     "call_targets": 0
    }
   ],
@@ -4360,14 +4355,14 @@
   "call_targets": []
  },
  "anchors": {
-  "records": 21,
+  "records": 20,
   "import": {
    "distinct": 0,
    "with_data_addr": 0,
    "with_used_at": 0
   },
   "str": {
-   "distinct": 15,
+   "distinct": 14,
    "with_data_addr": 7,
    "with_used_at": 0
   }
@@ -39438,10 +39433,35 @@
    ],
    "patches": 113710,
    "opaque_loads_patched": 74124,
-   "opaque_loads_skipped": 0
+   "opaque_loads_skipped": 0,
+   "substitution": {
+    "enabled": true,
+    "sub_patterns": 29278,
+    "roots": 427731,
+    "rewritten": 25850,
+    "removed_insns": 97881,
+    "added_insns": 40218,
+    "rejected": {
+     "dead code not verified": 151,
+     "leaf not available": 2500,
+     "too long": 489,
+     "kept insn not movable": 78,
+     "imm64": 292,
+     "two compound operands": 159,
+     "live register changed": 6,
+     "assemble": 1,
+     "not proved": 1
+    },
+    "dead_stores": 108760,
+    "dead_insns": 2920,
+    "blocks_over_budget": 2,
+    "functions": 1517,
+    "o0_calls": true,
+    "seconds": 1746.5
+   }
   },
   "decompiler": "none (pseudocode: IDA, done by the team)"
  },
  "status": "normalized",
- "elapsed_s": 746.9
+ "elapsed_s": 2594.1
 }

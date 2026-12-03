@@ -9,13 +9,14 @@
   "format": "elf",
   "arch": "x86_64",
   "os_type": "linux",
-  "is_obfuscated": false,
+  "is_obfuscated": true,
   "signals": {
    "high_entropy": false,
    "few_imports": false,
    "low_strings": false,
    "cff_pattern": false,
    "bcf_pattern": false,
+   "sub_pattern": true,
    "packer_signature": false
   },
   "metrics": {
@@ -131,6 +132,7 @@
    "cff_constants_max": 3,
    "cff_functions": {},
    "bcf_predicates": 0,
+   "sub_patterns": 2882,
    "packer_signatures": [],
    "code_scan_supported": true
   }
@@ -252,29 +254,22 @@
   "cff_constants_max": 3,
   "cff_functions": {},
   "bcf_predicates": 0,
+  "sub_patterns": 2882,
   "packer_signatures": [],
   "code_scan_supported": true
  },
  "strings": {
   "count": 24,
   "floss": 0,
-  "floss_status": "missing",
-  "floss_error": "'floss' not on PATH",
-  "floss_elapsed_s": 0.0,
-  "floss_types": [
-   "stack",
-   "tight",
-   "decoded"
-  ],
-  "floss_by_type": {
-   "stack": 0,
-   "tight": 0,
-   "decoded": 0
-  },
+  "floss_status": "disabled",
+  "floss_error": null,
+  "floss_elapsed_s": null,
+  "floss_types": null,
+  "floss_by_type": null,
   "floss_cache": null,
   "dynamic": 8,
   "dynamic_status": "ok",
-  "dynamic_elapsed_s": 0.91,
+  "dynamic_elapsed_s": 1.23,
   "dynamic_error": null,
   "call_args": {
    "enabled": true,
@@ -290,8 +285,8 @@
     "stdin_bytes": 0,
     "status": "ok",
     "error": null,
-    "elapsed_s": 0.91,
-    "wall_s": 4.28,
+    "elapsed_s": 1.23,
+    "wall_s": 4.89,
     "strings": 8,
     "records": 50,
     "call_targets": 0
@@ -335,10 +330,36 @@
    "supported": true,
    "functions": [],
    "opaque_globals": [],
-   "patches": 0
+   "patches": 0,
+   "substitution": {
+    "enabled": true,
+    "sub_patterns": 2882,
+    "roots": 98004,
+    "rewritten": 18779,
+    "removed_insns": 75974,
+    "added_insns": 30468,
+    "rejected": {
+     "leaf not available": 1159,
+     "too long": 311,
+     "dead code not verified": 38,
+     "assemble": 3,
+     "kept insn not movable": 61,
+     "two compound operands": 76,
+     "imm64": 127,
+     "not proved": 2,
+     "flags live": 75,
+     "live register changed": 5
+    },
+    "dead_stores": 2193,
+    "dead_insns": 647,
+    "blocks_over_budget": 2,
+    "functions": 1168,
+    "o0_calls": true,
+    "seconds": 416.3
+   }
   },
   "decompiler": "none (pseudocode: IDA, done by the team)"
  },
  "status": "normalized",
- "elapsed_s": 31.6
+ "elapsed_s": 477.1
 }

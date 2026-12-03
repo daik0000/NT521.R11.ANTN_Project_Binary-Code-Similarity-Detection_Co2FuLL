@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "binary": "/tmp/rq56_43gqsatb/binutils-2.30_clang-obfus-all_x86_64_O0_gprof.elf/normalized.bin",
+  "binary": "/tmp/rq56_5gy_g6sg/binutils-2.30_clang-obfus-all_x86_64_O0_gprof.elf/normalized.bin",
   "load_base": "0x0",
   "anchors": [
     {
@@ -53,11 +53,11 @@
     },
     {
       "kind": "str",
-      "value": "f.mo",
+      "value": "3f.mo",
       "source": "dynamic_heap",
       "data_addr": null,
       "used_at": [],
-      "runtime_addr": "0xf52fb0",
+      "runtime_addr": "0xf52faf",
       "suspect_leftover": null,
       "runs": [
         0
@@ -65,7 +65,7 @@
     },
     {
       "kind": "str",
-      "value": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/a74ec8d5_normalized.bin",
+      "value": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/49907b22_normalized.bin",
       "source": "dynamic_call_arg",
       "data_addr": null,
       "used_at": [
