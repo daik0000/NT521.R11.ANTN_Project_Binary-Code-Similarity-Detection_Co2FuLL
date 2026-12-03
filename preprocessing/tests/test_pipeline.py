@@ -27,7 +27,7 @@ def test_cli_clean_bypass(tmp_path):
 def test_cli_obfuscated_without_ghidra(tmp_path, rootfs):
     from run_pipeline import main
     r = CliRunner().invoke(main, [str(sample("test_hidden")), "--output-dir", str(tmp_path),
-                                  "--skip-ghidra", "--no-floss"])
+                                  "--skip-ghidra"])
     assert r.exit_code == 0, r.output
     assert "[OBFUSCATED]" in r.output
     out = tmp_path / "test_hidden"

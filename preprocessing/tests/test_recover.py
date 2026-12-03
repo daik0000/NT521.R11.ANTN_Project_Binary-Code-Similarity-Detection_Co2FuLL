@@ -116,7 +116,7 @@ def test_floss_status_kinds(monkeypatch, tmp_path, script, status):
         assert rep["error"]
     details = {}
     monkeypatch.setattr(pp_config, "FLOSS_TIMEOUT", 1)
-    recover_strings(sample("test_hidden"), None, details=details)
+    recover_strings(sample("test_hidden"), None, details=details, use_floss=True)
     assert details["floss_status"] == status and details["dynamic_status"] == "disabled"
 
 
@@ -372,7 +372,7 @@ def test_floss_decodes_hidden_strings():
 @pytest.mark.qiling
 def test_recover_strings_merged(rootfs):
     details = {}
-    merged = recover_strings(sample("test_hidden"), rootfs, details=details)
+    merged = recover_strings(sample("test_hidden"), rootfs, details=details, use_floss=True)
     assert len(merged) == len(set(merged))
     assert set(HIDDEN_STRINGS) <= set(merged)
     assert details["floss_status"] in ("ok", "missing")

@@ -58,7 +58,8 @@ def _dump(path: Path, obj) -> None:
 def run_stage0(binary_path, output_dir="./output", arch=None, os_type=None, rootfs=None,
                force=False, skip_ghidra=False, unflatten=True, use_floss=False,
                unpack_method="auto", echo=print, call_args=True, call_targets=True,
-               runs=None, image_diff=True, floss_types=None, floss_cache=True) -> dict:
+               runs=None, image_diff=True, floss_types=None, floss_cache=True,
+               sub_simplify: bool | None = None) -> dict:
     """Programmatic version of the CLI; returns the stage-0 report.
 
     runs (A4): inputs of the Qiling string runs (recover_imports.parse_run);
@@ -168,7 +169,8 @@ def run_stage0(binary_path, output_dir="./output", arch=None, os_type=None, root
     else:
         drep: dict = {}
         try:
-            run_ghidra_deobfuscate(normalized, pseudo_dir, imports, unflatten, drep)
+            run_ghidra_deobfuscate(normalized, pseudo_dir, imports, unflatten, drep,
+                                   simplify_sub=sub_simplify)
         except Exception as exc:
             drep["error"] = f"{type(exc).__name__}: {exc}"
         report["deobfuscation"] = drep
@@ -176,6 +178,10 @@ def run_stage0(binary_path, output_dir="./output", arch=None, os_type=None, root
         echo(f"  [0.2c] unflattened {len(uf.get('functions', []))} functions "
              f"({uf.get('patches', 0)} patches), opaque globals: {len(uf.get('opaque_globals', []))}"
              + (f"  ERROR: {drep['error']}" if "error" in drep else ""))
+        sb = uf.get("substitution", {})
+        echo(f"  [0.2c] substitution: " + (f"{sb.get('rewritten', 0)} rewrites, "
+             f"{sb.get('removed_insns', 0)} -> {sb.get('added_insns', 0)} insns, "
+             f"{sb.get('functions', 0)} functions" if sb.get("enabled") else sb.get("reason", "-")))
 
     report.update(status="normalized", elapsed_s=round(time.time() - t0, 2))
     _dump(out / "stage0_report.json", report)
@@ -197,6 +203,9 @@ def run_stage0(binary_path, output_dir="./output", arch=None, os_type=None, root
 @click.option("--force", is_flag=True, help="Bỏ qua detection, chạy full pipeline")
 @click.option("--skip-ghidra", is_flag=True, help="Skip step 0.2c (no pseudocode)")
 @click.option("--no-unflatten", is_flag=True, help="Ghidra export without the CFF/BCF pre-pass")
+@click.option("--sub-simplify", type=click.Choice(["auto", "on", "off"]), default="auto",
+              help="Undo OLLVM instruction substitution (sub_simplify.py) in the 0.2c pre-pass: "
+                   "auto = only when detect's sub_pattern fires (also with --force)")
 @click.option("--floss", is_flag=True,
               help="C3 (opt-in, OFF by default): also run FLOSS static string decoding. "
                    "Needs `pip install flare-floss` (~200-300 MB) and adds ~2-10 min/binary "
@@ -223,7 +232,7 @@ def run_stage0(binary_path, output_dir="./output", arch=None, os_type=None, root
 @click.option("--runs-file", type=click.Path(exists=True, dir_okay=False),
               help='A4: JSON list of runs [{"argv": "...", "stdin": "...", "stdin_file": "..."}]')
 def main(binary_path, arch, os_type, rootfs, output_dir, force, skip_ghidra, no_unflatten,
-         floss, unpack_method, no_call_args, no_call_targets, floss_types, no_floss_cache,
+         sub_simplify, floss, unpack_method, no_call_args, no_call_targets, floss_types, no_floss_cache,
          no_image_diff, run_args, stdin_file, runs_file):
     runs = list(run_args) + [{"stdin_file": f} for f in stdin_file]
     if runs_file:
@@ -233,7 +242,8 @@ def main(binary_path, arch, os_type, rootfs, output_dir, force, skip_ghidra, no_
                call_args=not no_call_args, call_targets=not no_call_targets,
                runs=runs or None, image_diff=not no_image_diff,
                floss_types=floss_types.split(",") if floss_types else None,
-               floss_cache=not no_floss_cache)
+               floss_cache=not no_floss_cache,
+               sub_simplify={"auto": None, "on": True, "off": False}[sub_simplify])
 
 
 if __name__ == "__main__":

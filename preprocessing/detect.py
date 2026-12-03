@@ -11,6 +11,8 @@ Signals (any one => obfuscated):
   cff_pattern      a function compares a state value against
                    >= 6 distinct random 32-bit constants    (OLLVM control-flow flattening)
   bcf_pattern      x*(x-1)&1 / y<10 opaque predicates        (OLLVM bogus control flow)  [extra]
+  sub_pattern      a random constant r both added and subtracted
+                   (b + r + c - r and its variants)          (OLLVM substitution)        [extra]
   packer_signature UPX!/UPX0/... markers, ELF without
                    section headers                           (packing)                  [extra]
 
@@ -79,21 +81,61 @@ def _code_regions(info: BinaryInfo):
             yield f"{sec.name}+{i:#x}", sec.vaddr + i, code[i:i + step + 64]
 
 
+def _rand_const(v: int, bits: int) -> bool:
+    """OLLVM's random constant of the add/sub substitutions (not a mask, not small)."""
+    if bits == 64:
+        v &= 0xFFFFFFFFFFFFFFFF
+        return 0xFFFFFFFF < v < 0xFFFFFFFF00000000 and 16 <= bin(v).count("1") <= 48
+    v &= 0xFFFFFFFF
+    return 0x100000 <= v <= 0xFFF00000 and 8 <= bin(v).count("1") <= 24
+
+
+def _sub_rand_pattern(insns, i, x86) -> bool:
+    """OLLVM -sub rand forms at insns[i]: `movabs r, R` then both `add x, r` and
+    `sub x, r` shortly after (64-bit), or `add/sub x, R` then the opposite op with
+    the same immediate R (32-bit)."""
+    ins = insns[i]
+    ops = ins.operands
+    if len(ops) != 2 or ops[1].type != x86.X86_OP_IMM:
+        return False
+    if ins.mnemonic in ("movabs", "mov") and ops[0].type == x86.X86_OP_REG and ops[0].size == 8 \
+            and _rand_const(ops[1].imm, 64):
+        reg, seen = ops[0].reg, set()
+        for j in insns[i + 1:i + 40]:
+            jo = j.operands
+            if j.mnemonic in ("add", "sub") and len(jo) == 2 and jo[1].type == x86.X86_OP_REG \
+                    and jo[1].reg == reg:
+                seen.add(j.mnemonic)
+        return seen == {"add", "sub"}
+    if ins.mnemonic in ("add", "sub") and ops[0].type == x86.X86_OP_REG and ops[0].size == 4 \
+            and _rand_const(ops[1].imm, 32):
+        other = "sub" if ins.mnemonic == "add" else "add"
+        for j in insns[i + 1:i + 8]:
+            jo = j.operands
+            if j.mnemonic == other and len(jo) == 2 and jo[1].type == x86.X86_OP_IMM \
+                    and jo[1].imm & 0xFFFFFFFF == ops[1].imm & 0xFFFFFFFF:
+                return True
+    return False
+
+
 def scan_code_patterns(info: BinaryInfo) -> dict:
-    """Disassemble code and look for CFF dispatchers and BCF opaque predicates."""
+    """Disassemble code and look for CFF dispatchers, BCF opaque predicates and
+    the random-constant add/sub of OLLVM instruction substitution."""
     md = capstone_for(info)
     result = {"cff_constants_max": 0, "cff_functions": {}, "bcf_predicates": 0,
-              "supported": md is not None}
+              "sub_patterns": 0, "supported": md is not None}
     if md is None:
         return result
     import capstone.x86 as x86
 
     for name, start, code in _code_regions(info):
-        insns = list(md.disasm(code, start))
+        insns = [i for i in md.disasm(code, start) if i.mnemonic != ".byte"]
         consts = set()
         bcf = 0
         for i, ins in enumerate(insns):
             mnem = ins.mnemonic
+            if mnem in ("movabs", "mov", "add", "sub") and _sub_rand_pattern(insns, i, x86):
+                result["sub_patterns"] += 1
             if mnem in ("cmp", "sub") and len(ins.operands) == 2 \
                     and ins.operands[1].type == x86.X86_OP_IMM:
                 nxt = [n.mnemonic for n in insns[i + 1:i + 3]]
@@ -149,6 +191,7 @@ def analyze_signals(binary_path) -> dict:
         "low_strings": density < config.STRING_DENSITY_THRESHOLD,
         "cff_pattern": bool(patterns["cff_functions"]),
         "bcf_pattern": patterns["bcf_predicates"] >= config.BCF_MIN_PREDICATES,
+        "sub_pattern": patterns["sub_patterns"] >= config.SUB_MIN_PATTERNS,
         "packer_signature": bool(packer),
     }
     return {
@@ -166,6 +209,7 @@ def analyze_signals(binary_path) -> dict:
             "cff_constants_max": patterns["cff_constants_max"],
             "cff_functions": patterns["cff_functions"],
             "bcf_predicates": patterns["bcf_predicates"],
+            "sub_patterns": patterns["sub_patterns"],
             "packer_signatures": packer,
             "code_scan_supported": patterns["supported"],
         },
@@ -195,5 +239,5 @@ if __name__ == "__main__":
             m = rep["metrics"]
             print(f"[{tag}] {b}  signals={fired}  entropy={m['entropy']}  "
                   f"imports={m['import_count']}  str_density={m['string_density']}  "
-                  f"cff_max={m['cff_constants_max']}  bcf={m['bcf_predicates']}")
+                  f"cff_max={m['cff_constants_max']}  bcf={m['bcf_predicates']}  sub={m['sub_patterns']}")
     sys.exit(rc)

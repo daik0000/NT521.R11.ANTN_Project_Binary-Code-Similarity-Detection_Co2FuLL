@@ -368,7 +368,7 @@ def _stack_anchors(binary, work, ida_path):
     from run_pipeline import run_stage0
     idb = make_idb(binary, work / f"{binary.name}.i64", ida_path)
     run_stage0(binary, work / "stage0", force=True, skip_ghidra=True, unflatten=False,
-               echo=lambda *_: None)
+               use_floss=True, echo=lambda *_: None)          # FLOSS is opt-in
     anchors_path = work / "stage0" / binary.stem / "recovered_anchors.json"
     anchors = json.loads(anchors_path.read_text())["anchors"]
     facts = run_anchor_facts(idb, anchors_path, work / "facts.json", ida_path)

@@ -111,7 +111,7 @@ def test_cli_runs_report(tmp_path, rootfs):
     from run_pipeline import main
     stdin = tmp_path / "in.txt"
     stdin.write_text("unlock please\n")
-    res = CliRunner().invoke(main, [str(sample("test_inputs")), "--force", "--skip-ghidra", "--no-floss",
+    res = CliRunner().invoke(main, [str(sample("test_inputs")), "--force", "--skip-ghidra",
                                     "--output-dir", str(tmp_path), "--run", "", "--run=--debug",
                                     "--stdin-file", str(stdin)])
     assert res.exit_code == 0, res.output

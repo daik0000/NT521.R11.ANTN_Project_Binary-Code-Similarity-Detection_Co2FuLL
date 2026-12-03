@@ -83,7 +83,7 @@ def test_skipped_size(fake_floss, monkeypatch):
     assert rep["status"] == "skipped_size" and "FLOSS_MAX_SIZE_MB" in rep["error"]
     assert _calls(fake_floss) == []
     d = {}
-    recover_strings(sample("test_hidden"), None, details=d)
+    recover_strings(sample("test_hidden"), None, details=d, use_floss=True)
     assert d["floss_status"] == "skipped_size"
 
 
@@ -94,7 +94,7 @@ def test_no_types_is_disabled(fake_floss):
 
 def test_details_count_by_type(fake_floss):
     d = {}
-    recover_strings(sample("test_hidden"), None, details=d)
+    recover_strings(sample("test_hidden"), None, details=d, use_floss=True)
     assert d["floss_by_type"] == {"stack": 1, "tight": 0, "decoded": 1}
     assert d["floss_types"] == ["stack", "tight", "decoded"] and d["floss_cache"] == "stored"
 

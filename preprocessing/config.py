@@ -51,6 +51,10 @@ MIN_IMPORTS = 5
 STRING_DENSITY_THRESHOLD = 0.05
 CFF_MIN_STATE_CONSTANTS = 6     # distinct random-looking constants compared in one function
 BCF_MIN_PREDICATES = 2          # opaque-predicate shaped sequences
+# OLLVM -sub: random-constant add/sub pairs (b + r + c - r ...) needed for sub_pattern.
+# Data_RQ5_RQ6: 0 in each of the 40 clean / bcf / fla / Tigress binaries,
+# 22-3469 in the sub ones, 214-29278 in the all ones
+SUB_MIN_PATTERNS = int(os.environ.get("SUB_MIN_PATTERNS", 3))
 
 
 def default_rootfs(os_type: str, arch: str) -> str:

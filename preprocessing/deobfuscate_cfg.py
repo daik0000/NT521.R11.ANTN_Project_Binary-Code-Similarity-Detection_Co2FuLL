@@ -81,7 +81,8 @@ def run_ghidra_export(binary_path, output_dir, preproc_config: dict | None = Non
 
 
 def run_ghidra_deobfuscate(binary_path, output_dir, recovered_imports: dict | None = None,
-                           unflatten: bool = True, report: dict | None = None) -> Path:
+                           unflatten: bool = True, report: dict | None = None,
+                           simplify_sub: bool | None = None) -> Path:
     """Design API: deobfuscate `binary_path` and write pseudocode to `output_dir`.
 
     Returns the path of the binary that was decompiled (patched or original).
@@ -93,7 +94,7 @@ def run_ghidra_deobfuscate(binary_path, output_dir, recovered_imports: dict | No
     opaque: list = []
     if unflatten:
         patched = output_dir.parent / "deobfuscated.bin"
-        rep = unflatten_binary(binary_path, patched)
+        rep = unflatten_binary(binary_path, patched, simplify_sub=simplify_sub)
         report["unflatten"] = rep
         if rep.get("supported"):
             target, opaque = patched, rep["opaque_globals"]

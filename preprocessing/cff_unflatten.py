@@ -712,13 +712,19 @@ def _mov_reg_zero(reg_name: str) -> bytes | None:
     return None
 
 
-def unflatten_binary(in_path, out_path, patch_opaque_loads: bool = True) -> dict:
+def unflatten_binary(in_path, out_path, patch_opaque_loads: bool = True,
+                     simplify_sub: bool | None = None) -> dict:
     """Patch every flattened function; write the result to out_path.
 
     With `patch_opaque_loads`, every `mov reg, [g]` of a BCF opaque global g (always
     0 at run time) becomes `mov reg32, 0` + NOPs. The opaque predicates then fold in
     *any* decompiler (IDA, Ghidra, ...), so the output binary is clean on its own;
     without it only the Ghidra script (read-only memory trick) removes BCF.
+
+    `simplify_sub` (sub_simplify.py) rewrites OLLVM instruction substitution back
+    to the original operations, after the CFF / BCF patches. None (default): only
+    when detect's sub_pattern fires on the input, also with --force, so a clean
+    binary is never touched; True / False force it on / off. x86-64 only.
     """
     info = load_binary(in_path)
     md = capstone_for(info)
@@ -751,8 +757,33 @@ def unflatten_binary(in_path, out_path, patch_opaque_loads: bool = True) -> dict
         # condition that the CFF patch just relocated, so their old addresses are gone.
         ok, skipped = _patch_opaque_loads(md, replace(info, data=bytes(data)), funcs, set(opaque), data)
         report["opaque_loads_patched"], report["opaque_loads_skipped"] = ok, skipped
+    report["substitution"] = _simplify_substitution(md, info, funcs, data, simplify_sub)
     Path(out_path).write_bytes(bytes(data))
     return report
+
+
+def _simplify_substitution(md, info: BinaryInfo, funcs: list, data: bytearray, enabled) -> dict:
+    import time
+    import config
+    from detect import scan_code_patterns
+    rep: dict = {"enabled": False}
+    if enabled is False:
+        rep["reason"] = "disabled"
+        return rep
+    if info.arch != "x86_64":
+        rep["reason"] = f"x86-64 only ({info.arch})"
+        return rep
+    if enabled is None:
+        n = scan_code_patterns(info)["sub_patterns"]
+        rep["sub_patterns"] = n
+        if n < config.SUB_MIN_PATTERNS:
+            rep["reason"] = f"sub_pattern not detected ({n} < {config.SUB_MIN_PATTERNS})"
+            return rep
+    from sub_simplify import simplify_functions
+    t0 = time.time()
+    rep.update(simplify_functions(md, replace(info, data=bytes(data)), funcs, data))
+    rep["enabled"], rep["seconds"] = True, round(time.time() - t0, 1)
+    return rep
 
 
 def _patch_opaque_loads(md, info: BinaryInfo, funcs: list, opaque: set, data: bytearray) -> tuple:
