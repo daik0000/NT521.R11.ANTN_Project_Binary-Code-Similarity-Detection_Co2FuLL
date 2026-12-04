@@ -25,7 +25,7 @@ Co²FuLL không đổi thì kết quả không đổi). Chỉ phần context b�
 | Đầu vào của Co²FuLL | D so với B | Cần chạy pipeline? |
 |---|---|---|
 | Binary (→ IDB, embedding, pseudocode, `.dg` gốc) | **Giống hệt từng byte** (10/10) | Không: kết quả trùng B |
-| Context bổ sung từ stage 0 (`recovered_anchors.json` → `augment_dg.py`) | Có thể khác: stage 0 khôi phục 59 chuỗi (104 anchor) trên 10 binary clean, phần lớn là chuỗi chương trình tự sinh lúc chạy Có: pipeline luôn có bước bổ sung context (bước 3 của RQ5), nên phải đo (phần 2b) |
+| Context bổ sung từ stage 0 (`recovered_anchors.json` → `augment_dg.py`) | Có thể khác: stage 0 khôi phục 59 chuỗi (104 anchor) trên 10 binary clean, phần lớn là chuỗi chương trình tự sinh lúc chạy. **Đã đo (2026-12-04): giữ 0/104 anchor, `.dg` của D trùng B** | Có: pipeline luôn có bước bổ sung context (bước 3 của RQ5), nên phải đo (phần 2b). Kết quả 0 anchor nên kết quả trùng B |
 
 ## 2. Dữ liệu
 
@@ -56,17 +56,23 @@ vấn từ C, nên cần IDB và `.dg` mới của `RQ56_C_sub` và `RQ56_C_all`
 | **2a. Khi ép chạy** | Số binary D khác B về byte; số hàm gỡ CFF, lệnh opaque, mẫu substitution bị patch | 0 | **0/10** binary khác; 0 / 0 / 0 |
 | | Import/chuỗi khôi phục thêm | Báo cáo | 0 import, 59 chuỗi (104 anchor, phần lớn bị đánh dấu `generated`) |
 | | Thời gian stage 0 thêm vào mỗi binary | Báo cáo | 0,4 / 30 / 47 s (min / trung vị / max; FLOSS tắt) |
-| **2b. Context bổ sung** | Số anchor được giữ sau `augment_dg.py`; ΔR@5, ΔF2 của `D_<v>` so với RQ5 `C_<v>` | \|ΔF2\| ≤ 2 điểm % | Chưa chạy (đầu vào đã đủ cho bước 1) |
+| **2b. Context bổ sung** | Số anchor được giữ sau `augment_dg.py`; ΔR@5, ΔF2 của `D_<v>` so với RQ5 `C_<v>` | \|ΔF2\| ≤ 2 điểm % | **0/104 anchor được giữ** (10/10 binary). `.dg` của D trùng B về node, cạnh và thuộc tính, nên ΔR@5 = ΔF2 = 0 **chính xác** |
 
-**Việc còn lại (theo thứ tự):**
+**Phần 2b đã có kết quả (2026-12-04).** `augment_dg.py` chạy trên IDB và `.dg` của B với `recovered_anchors.json`
+của D (10/10 binary, khoảng 8 giây). Cả 104 anchor (đều là chuỗi, không có import) bị bỏ: 72 vì là chuỗi chương trình
+tự sinh lúc chạy (`program_output`, ví dụ tên file tạm, đường dẫn `/home/.a2ps`), 32 vì không hàm nào dùng
+(`unattached`). File trong `DBs/RQ56_D_s0-DGs/` khác byte với `DBs/RQ56_B-DGs/` chỉ vì được ghi lại; so đồ thị thì
+node, cạnh và thuộc tính trùng hoàn toàn trên cả 10 binary.
 
-1. **Phần 2b, bước 1–2: bổ sung context cho D và đếm `kept`.** Làm được ngay: IDB và `.dg` của B, và
-   `recovered_anchors.json` của D đều đã có; mất khoảng 1 phút. Nếu `kept` = 0 ở cả 10 binary thì `.dg` của D trùng
-   B, và phần 2b kết luận được ngay mà không cần LLM (kết quả `D_<v>` chắc chắn trùng `C_<v>`).
-2. **Phần 2b, bước 3** (chỉ cần khi `kept` > 0): chờ RQ5 chạy xong bước 4–7 cho `C_<v>` (pseudocode, embedding
-   HermesSim, truy xuất, LLM; xem "Việc còn lại" ở mục 3 của [`../RQ5/README.md`](../RQ5/README.md)), rồi chạy
-   `D_<v>`. LLM chỉ phải hỏi các cặp Top-5 mới so với `C_<v>`.
-3. **Viết báo cáo RQ6** từ bảng trên và `Experiment/RQ6/data/metrics.csv`.
+Vì vậy điều kiện `D_<v>` có đúng mọi đầu vào của `C_<v>` (binary, embedding, pseudocode, `.dg` hai phía), nên kết quả
+truy xuất và LLM trùng hoàn toàn. **Không cần chạy bước 3 của phần 2b.** Kết luận RQ6: stage 0 không làm thay đổi đầu
+vào nào của Co²FuLL trên 10 binary clean, kể cả khi bị ép chạy.
+
+**Việc còn lại:**
+
+1. *(tuỳ chọn)* Chạy `D_<v>` bằng 3 script sau khi RQ5 có `C_<v>`, chỉ để kiểm tra pipeline: `rq56_llm.py` sẽ chép
+   toàn bộ câu trả lời từ `C_<v>` và không hỏi LLM cặp nào.
+2. **Viết báo cáo RQ6** từ bảng trên.
 
 ## 4. Các bước chạy
 
@@ -114,9 +120,9 @@ deactivate
 
 **Bước 2: xem số anchor được giữ** (trường `kept`) trong `Experiment/RQ6/data/augment/*.json`. Đây là lượng nhiễu
 stage 0 đưa vào context của binary clean. Nếu bằng 0 ở cả 10 binary, context của D trùng B, nên bước 3 phải cho kết
-quả `D_<v>` trùng hoàn toàn `C_<v>` (một phép kiểm tra pipeline).
+quả `D_<v>` trùng hoàn toàn `C_<v>` (một phép kiểm tra pipeline). **Kết quả 2026-12-04: `kept` = 0 ở cả 10 binary.**
 
-**Bước 3:** chạy điều kiện `D_<variant>` bằng 3 script của RQ5 (mục 5, bước 6–8 trong
+**Bước 3** (chỉ cần khi bước 2 có `kept` > 0; hiện không cần)**:** chạy điều kiện `D_<variant>` bằng 3 script của RQ5 (mục 5, bước 6–8 trong
 [`../RQ5/README.md`](../RQ5/README.md)). `D_<v>` giống hệt `C_<v>` của RQ5, chỉ đổi `.dg` phía ứng viên:
 
 | Điều kiện | Truy vấn | `.dg` phía truy vấn | `.dg` phía ứng viên | Embedding, pseudocode |
@@ -153,6 +159,6 @@ Báo cáo ΔR@5 và ΔF2 trên toàn bộ truy vấn, và riêng trên các truy
 
 | File | Nội dung |
 |---|---|
-| `augment/<bin>.json` | Báo cáo `augment_dg.py` cho D (phần 2b, bước 1) |
+| `augment/<bin>.json` | Báo cáo `augment_dg.py` cho D (phần 2b, bước 1). **Đã có** (10 file, 2026-12-04) |
 | `pairs_D_<v>.pkl.gz`, `ranks_D_<v>.csv`, `top5_D_<v>.csv` | `rq56_retrieval.py` (phần 2b, bước 3) |
 | `metrics.csv` | `rq56_metrics.py`: D so với C |

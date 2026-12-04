@@ -7,7 +7,7 @@
 | RQ3 — Giải thích của LLM | [RQ3/RQ3_report.md](RQ3/RQ3_report.md) | ⚠️ Định tính trên 13 giải thích; chưa làm Utility study | 10/10 giải thích đúng là hợp lý; 3/3 lỗi đã phân tích là semantic error (FP) |
 | RQ4 — Co²FuLL trong bài toán BCSD | [RQ4/RQ4_report.md](RQ4/RQ4_report.md) | ⚠️ 50 query × 10.000 ứng viên; thiếu Asteria‑Pro; dùng lại dự đoán LLM của RQ2 | Coder‑14B đạt F2 85,3% (bài báo: 88,1%), cao hơn HermesSim+C 16,3% và giảm 42% số hàm cần kiểm tra; HermesSim gốc mạnh bất thường trên mẫu này |
 | RQ5 — Stage 0 trên binary obfuscate | [RQ5/README.md](RQ5/README.md) | 🛠️ Dữ liệu đủ 5 biến thể; C `sub`/`all` dựng lại với bước gỡ substitution (2026-12-03), IDB/`.dg` đã tạo lại. Đã xong bước 1–3 cho mọi tập; script bước 6–8 đã có. Còn lại: pseudocode (bước 4), embedding HermesSim (bước 5), chạy bước 6–8 | — |
-| RQ6 — Stage 0 (detect) có làm thay đổi kết quả trên binary clean không | [RQ6/README.md](RQ6/README.md) | ⚠️ Đã có phần detect và so sánh byte (D dựng lại 2026-12-02). Chưa chạy phần context bổ sung (2b) | Detect nhận nhầm 0/10 binary clean; ép chạy thì 10/10 binary D giống hệt B, nên embedding và pseudocode không đổi; phần context bổ sung chưa đo |
+| RQ6 — Stage 0 (detect) có làm thay đổi kết quả trên binary clean không | [RQ6/README.md](RQ6/README.md) | ✅ Đủ dữ liệu cho cả 3 phần (detect, so sánh byte, context bổ sung 2b đo ngày 2026-12-04); còn viết báo cáo | Detect nhận nhầm 0/10 binary clean; ép chạy thì 10/10 binary D giống hệt B, nên embedding và pseudocode không đổi; context bổ sung giữ 0/104 anchor, `.dg` của D trùng B, nên kết quả Co²FuLL không đổi |
 
 **Phạm vi:** do giới hạn thời gian, RQ2–RQ4 được đánh giá trên mẫu 50 query (250 cặp Top‑5) trong `docs/rq2-preview-50queries/`. 13 cặp phân tích tay ở RQ3 đều thuộc mẫu này.
 
@@ -39,10 +39,9 @@ Stage 0 đã chạy xong: các tập A–D nằm trong [`Data_RQ5_RQ6/`](../Data
 | 7 | LLM Few-Shot | `Experiment/scripts/rq56_llm.py` | Script xong; khoảng 230 giây/cặp trên CPU |
 | 8 | Chỉ số | `Experiment/scripts/rq56_metrics.py` | Script xong |
 
-RQ6: phần detect và so sánh byte đã có kết quả từ dữ liệu. Vì pipeline luôn bổ sung context, RQ6 còn phải bổ sung
-context cho D trên IDB/`.dg` của B (làm được ngay) rồi chạy điều kiện `D_<variant>` bằng 3 script trên
-([RQ6/README.md](RQ6/README.md), mục 3–4). Nếu D giữ 0 anchor thì phần 2b kết luận được ngay, không cần LLM.
+RQ6: đã có kết quả đủ cả ba phần mà không cần chạy LLM. Detect nhận nhầm 0/10 binary clean; ép chạy thì D giống hệt
+B về byte; context bổ sung cho D (2026-12-04) giữ 0/104 anchor nên `.dg` trùng B ([RQ6/README.md](RQ6/README.md), mục 3).
 
 **Việc còn lại, theo thứ tự:** (1) wrapper bỏ qua hàm decompile lỗi cho bước 4 và thêm `string_import` vào danh sách
 hàm; (2) xuất pseudocode còn thiếu; (3) cài HermesSim, sinh embedding cho 11 tập; (4) chạy bước 6–8 cho `A_<v>`,
-`C_<v>` (LLM tối đa 2.500 cặp, ≈ 230 giây/cặp); (5) RQ6 phần 2b; (6) viết báo cáo RQ5, RQ6.
+`C_<v>` (LLM tối đa 2.500 cặp, ≈ 230 giây/cặp); (5) viết báo cáo RQ5, RQ6.
