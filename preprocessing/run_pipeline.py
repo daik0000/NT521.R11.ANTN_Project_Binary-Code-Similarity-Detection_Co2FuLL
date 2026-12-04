@@ -210,7 +210,7 @@ def run_stage0(binary_path, output_dir="./output", arch=None, os_type=None, root
               help="C3 (opt-in, OFF by default): also run FLOSS static string decoding. "
                    "Needs `pip install flare-floss` (~200-300 MB) and adds ~2-10 min/binary "
                    "(up to the 600 s timeout; ~6 GB RAM/process). Complementary to the Qiling "
-                   "runs; see preprocessing/README.md.")
+                   "runs; see preprocessing/DETAILS.md.")
 @click.option("--unpack-method", type=click.Choice(["auto", "upx", "qiling", "none"]), default="auto")
 @click.option("--no-call-args", is_flag=True,
               help="Do not record string arguments of library calls (B3, source dynamic_call_arg)")
