@@ -33,7 +33,7 @@ Stage 0 đã chạy xong: các tập A–D nằm trong [`Data_RQ5_RQ6/`](../Data
 | 0 | Symlink các tập vào `DBs/` | `stage_rq56.py` | ✅ |
 | 1–2 | IDB và `.dg` | `Experiment/scripts/rq56_ida_steps.py` (gọi hàm của `cli_idbs.py`, `cli_DG.py`) | ✅ mọi tập (C `sub`/`all` tạo lại, `string_import` tạo mới ngày 2026-12-04) |
 | 3 | Bổ sung context stage 0 cho C | `preprocessing/augment_dg.py` → `DBs/RQ56_C_<variant>_s0-DGs/` | ✅ 2026-12-04: `string_import` giữ 58/448 anchor; OLLVM 0 |
-| 4 | Pseudocode | `IDA_scripts/IDA_code/cli_code.py` | ⏳ Thiếu nhiều: B 1/10, A `all` 2/10, C `sub`/`all` và `string_import` chưa có. `IDA_code.py` dừng khi decompile lỗi, cần wrapper bỏ qua hàm lỗi |
+| 4 | Pseudocode | `Experiment/scripts/rq56_ida_code.py` (gọi `get_pseudo` của `IDA_code.py`) | ⏳ Script xong; còn phải chạy: B 1/10, A `all` 2/10, C `sub`/`all` và `string_import` chưa có |
 | 5 | Embedding HermesSim | Repo HermesSim → `DBs/RQ56-embedding/RQ56_<S>_hermessim.pkl` | Chưa có (HermesSim chưa cài) |
 | 6 | Truy xuất Top-5 | `Experiment/scripts/rq56_retrieval.py` | Script xong; đã có `RQ5/data/queries.csv` (50 truy vấn) |
 | 7 | LLM Few-Shot | `Experiment/scripts/rq56_llm.py` | Script xong; khoảng 230 giây/cặp trên CPU |
@@ -42,6 +42,5 @@ Stage 0 đã chạy xong: các tập A–D nằm trong [`Data_RQ5_RQ6/`](../Data
 RQ6: đã có kết quả đủ cả ba phần mà không cần chạy LLM. Detect nhận nhầm 0/10 binary clean; ép chạy thì D giống hệt
 B về byte; context bổ sung cho D (2026-12-04) giữ 0/104 anchor nên `.dg` trùng B ([RQ6/README.md](RQ6/README.md), mục 3).
 
-**Việc còn lại, theo thứ tự:** (1) wrapper bỏ qua hàm decompile lỗi cho bước 4 và thêm `string_import` vào danh sách
-hàm; (2) xuất pseudocode còn thiếu; (3) cài HermesSim, sinh embedding cho 11 tập; (4) chạy bước 6–8 cho `A_<v>`,
-`C_<v>` (LLM tối đa 2.500 cặp, ≈ 230 giây/cặp); (5) viết báo cáo RQ5, RQ6.
+**Việc còn lại, theo thứ tự:** (1) xuất pseudocode còn thiếu (bước 4); (2) cài HermesSim, sinh embedding cho 11 tập;
+(3) chạy bước 6–8 cho `A_<v>`, `C_<v>` (LLM tối đa 2.500 cặp, ≈ 230 giây/cặp); (4) viết báo cáo RQ5, RQ6.
