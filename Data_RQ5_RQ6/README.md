@@ -76,6 +76,13 @@ Từ đó, mỗi tập đi qua các bước Co²FuLL (IDB → `.dg` → pseudoco
 pseudocode của tập đó trong `IDBs/` và `DBs/` đã cũ và phải tạo lại. Lệnh ở mục 5, bước 1–2 của
 [`Experiment/RQ5/README.md`](../Experiment/RQ5/README.md).
 
+**Tình trạng trong pipeline (2026-12-04).** Mọi tập đã có IDB, `.dg` (bước 1–2) và `.dg` có context stage 0 của C
+(bước 3, `DBs/RQ56_C_<variant>_s0-DGs/`). IDB, `.dg` và pseudocode cũ của C `sub`/`all` được giữ ở các thư mục
+`*_old_20261203` để đối chiếu, không dùng cho thí nghiệm. Còn thiếu: pseudocode (bước 4, nhiều tập chưa đủ, kể cả B),
+embedding HermesSim (bước 5), và context của D cho RQ6 (`DBs/RQ56_D_s0-DGs/`). Chi tiết và thứ tự việc còn lại ở mục 3
+của [`Experiment/RQ5/README.md`](../Experiment/RQ5/README.md) và mục 3 của
+[`Experiment/RQ6/README.md`](../Experiment/RQ6/README.md).
+
 ## 4. Stage 0 đã làm gì với C và D
 
 `build_sets.py` và `build_string_import.py` chạy `run_stage0(..., force=True, skip_ghidra=True)` rồi
@@ -107,6 +114,7 @@ pseudocode của tập đó trong `IDBs/` và `DBs/` đã cũ và phải tạo l
 | 2026-12-01 | Thêm biến thể `string_import` | A, C `string_import` |
 | 2026-12-02 | Dựng lại D (FLOSS tắt). D vẫn giống hệt B | D |
 | 2026-12-03 | Dựng lại với bước gỡ instruction substitution. **Cả 20 binary đổi byte** | C `sub`, C `all` |
+| 2026-12-04 | Không đổi dữ liệu. Tạo lại IDB và `.dg` cho C `sub`/`all` và tạo mới cho `string_import`, rồi bổ sung context stage 0 cho C | C (trong `IDBs/`, `DBs/`) |
 
 ## 6. Dựng lại (chỉ khi stage 0 thay đổi)
 

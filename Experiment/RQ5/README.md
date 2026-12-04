@@ -41,7 +41,7 @@ Chi tiết ở [`Data_RQ5_RQ6/README.md`](../../Data_RQ5_RQ6/README.md). Tóm t�
 `<variant>` là một trong `sub`, `bcf`, `fla`, `all`, `string_import`. Trong `DBs/` và `IDBs/`, mỗi tập có tên
 `RQ56_<A|C>_<variant>` hoặc `RQ56_B`; dưới đây ký hiệu chung là `<S>`.
 
-## 3. Trạng thái (2026-12-03)
+## 3. Trạng thái (2026-12-04)
 
 | Bước | A `sub/bcf/fla/all` | C `bcf/fla` | C `sub/all` | B | A, C `string_import` |
 |---|---|---|---|---|---|
@@ -49,23 +49,38 @@ Chi tiết ở [`Data_RQ5_RQ6/README.md`](../../Data_RQ5_RQ6/README.md). Tóm t�
 | 1. IDB | ✅ | ✅ | ✅ tạo lại 2026-12-04 | ✅ | ✅ 2026-12-04 |
 | 2. `.dg` | ✅ | ✅ | ✅ tạo lại 2026-12-04 | ✅ | ✅ 2026-12-04 (A và C giống hệt nhau) |
 | 3. Bổ sung context | — | ✅ 2026-12-04 | ✅ 2026-12-04 | — | ✅ 2026-12-04 (chỉ C) |
-| 4. Pseudocode | `sub`, `bcf` 10/10; `fla` 9/10; `all` 2/10 | `bcf` 6/10, `fla` 7/10 | ❌ phải xuất lại | 1/10 | ❌ |
+| 4. Pseudocode | `sub`, `bcf` 10/10; `fla` 9/10; `all` 2/10 | `bcf` 6/10, `fla` 7/10 | ❌ chưa có (bản cũ đã cất sang `*-top_k_code_old_20261203`) | **1/10** | ❌ chưa có trong danh sách hàm |
 | 5. Embedding HermesSim | ❌ | ❌ | ❌ | ❌ | ❌ |
 | 6–8. Truy xuất, LLM, chỉ số | Script đã có, chờ bước 4–5 | | | | |
 
-* **C `sub` và C `all` đã khác bản cũ.** Ngày 2026-12-03, hai tập này được dựng lại với bước gỡ instruction
-  substitution (`preprocessing/sub_simplify.py`). Cả 20 binary đều đã đổi byte. IDB, `.dg` và pseudocode đang có
-  trong `IDBs/RQ56_C_{sub,all}`, `DBs/RQ56_C_{sub,all}-DGs` và `DBs/RQ56_C_{sub,all}-top_k_code` được tạo từ binary
-  **cũ**. IDB và `.dg` đã được tạo lại ngày 2026-12-04 (bước 1–2 ở mục 5); pseudocode còn phải xuất lại (bước 4). Địa chỉ hàm không đổi, nên danh sách hàm cho bước 4 vẫn dùng được.
+* **Bước 1–3 đã xong cho mọi tập.** C `sub`/`all` (dựng lại 2026-12-03 với bước gỡ instruction substitution, cả 20
+  binary đổi byte) đã có IDB và `.dg` mới; bản cũ được cất sang `IDBs/RQ56_C_{sub,all}_old_20261203` và
+  `DBs/RQ56_C_{sub,all}-DGs_old_20261203`. Địa chỉ hàm không đổi, nên danh sách hàm cho bước 4 vẫn dùng được.
+* **Kết quả bước 3:** OLLVM giữ 0 anchor, nên `.dg` có context của C OLLVM trùng `.dg` gốc; chênh lệch C − A ở
+  OLLVM chỉ đến từ binary đã làm sạch. `string_import` giữ 58/448 anchor trên cả 10 binary (chi tiết ở bước 3, mục 5).
 * **Pseudocode còn thiếu** vì `IDA_scripts/IDA_code/IDA_code.py` dừng hẳn khi Hex-Rays không decompile được một
   hàm. `Experiment/RQ5/data/step4a_ida_code.log` có 10 lỗi như vậy, ví dụ `interr_exc_t` trên `objcopy` bản `all`.
-  Cần sửa script này để bỏ qua hàm lỗi trước khi chạy lại bước 4.
   * File `DBs/RQ56_A_fla-top_k_code/binutils/binutils-2.30_clang-obfus-fla_x86_64_O0_objcopy.elf.strip.json` rỗng
     (0 byte, sót lại từ lần IDA lỗi). Các script bước 7–8 coi nó là thiếu; nên xoá rồi xuất lại.
+  * `Experiment/RQ5/data/rq56_idb_path2func_eas.json` chưa có 20 IDB `string_import`.
 * **Chưa có embedding.** Repo Co²FuLL chỉ có embedding dựng sẵn cho BinKit. Code sinh embedding nằm ở repo
   HermesSim, hiện chưa được cài trên máy.
 * **Đã chọn 50 truy vấn:** `Experiment/RQ5/data/queries.csv` (seed 2026). Script bước 6–8 đã chạy thử trọn một
   vòng trên A_sub (context, 1 cặp LLM), rồi xoá kết quả thử.
+
+### Việc còn lại (theo thứ tự)
+
+1. **Sửa lỗi dừng của bước 4.** `IDA_code.py` là file gốc của Co²FuLL, không sửa trực tiếp: viết một wrapper trong
+   `Experiment/scripts/` bỏ qua hàm decompile lỗi (giống cách `rq56_ida_steps.py` làm cho bước 1–2).
+2. **Thêm `string_import` vào `rq56_idb_path2func_eas.json`** (20 IDB `RQ56_{A,C}_string_import`).
+3. **Xuất pseudocode (bước 4)** cho phần còn thiếu: B 9/10, A `fla` 1 (xoá file rỗng trước), A `all` 8, C `bcf` 4,
+   C `fla` 3, C `sub`/`all` 20, `string_import` 20. Chỉ cần đủ cho hàm có trong Top-5, nhưng xuất đủ cả tập thì
+   bước 7 không phải bỏ cặp nào.
+4. **Cài HermesSim và sinh embedding (bước 5)** cho 11 tập: `RQ56_B`, `RQ56_A_<v>`, `RQ56_C_<v>`. Trong lúc chờ,
+   có thể chạy bước 6 với `--score context` để kiểm tra pipeline, nhưng kết quả chính phải dùng `model+context`.
+5. **Chạy bước 6–8** cho 10 điều kiện `A_<v>`, `C_<v>`. Bước 7 tốn thời gian nhất: 10 điều kiện × 50 truy vấn × 5
+   ứng viên = tối đa 2.500 cặp, khoảng 230 giây/cặp trên CPU (≈ 160 giờ với 1 luồng), trừ các cặp trùng.
+6. **Viết `Experiment/RQ5/RQ5_report.md`** từ `metrics.csv`, `metrics_delta.csv`, `stage0_diag.csv`.
 
 ## 4. Thiết lập thí nghiệm
 
@@ -321,7 +336,7 @@ Bảng chính: 5 biến thể × {A, C} × {R@5, F2 LLM, F2 toàn pipeline}, kè
 |---|---|---|
 | `rq56_idb_path2func_eas.json` | 4 | Đã có, cần thêm `string_import` |
 | `step4a_ida_code.log` | 4 | Log lần chạy trước |
-| `augment/<variant>/<bin>.json` | 3 | Chưa có |
+| `augment/<variant>/<bin>.json` | 3 | **Đã có** (50 file, 2026-12-04) |
 | `queries.csv` | 6 | **Đã có** (50 truy vấn, seed 2026) |
 | `pairs_<cond>.pkl.gz`, `ranks_<cond>.csv`, `top5_<cond>.csv` | 6 | Chưa có |
 | `llm_missing_code_<cond>.csv` | 7 | Chỉ có khi thiếu pseudocode |

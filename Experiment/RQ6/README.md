@@ -43,11 +43,11 @@ Vì D giống hệt B, **dùng lại IDB, `.dg`, pseudocode và embedding của 
 `DBs/RQ56-embedding/RQ56_B_hermessim.pkl`). Không tạo `RQ56_D` trong `DBs/`, và không có IDB nào của D phải tạo lại.
 
 Lần dựng lại C `sub`/`all` ngày 2026-12-03 không đụng tới B hay D: bước gỡ instruction substitution chỉ chạy khi
-detect thấy `sub_pattern`, kể cả khi có `--force`, và tín hiệu này bằng 0 trên cả 10 binary clean. Bước tạo lại IDB
-của `RQ56_C_sub` và `RQ56_C_all` (mục 5 của [`../RQ5/README.md`](../RQ5/README.md)) có ảnh hưởng tới RQ6 ở phần 2b,
-vì phần đó dùng truy vấn từ C.
+detect thấy `sub_pattern`, kể cả khi có `--force`, và tín hiệu này bằng 0 trên cả 10 binary clean. Phần 2b dùng truy
+vấn từ C, nên cần IDB và `.dg` mới của `RQ56_C_sub` và `RQ56_C_all`; hai tập này đã được tạo lại ngày 2026-12-04, cùng
+`.dg` có context của C (`DBs/RQ56_C_<v>_s0-DGs/`).
 
-## 3. Kết quả đã có (2026-12-03)
+## 3. Kết quả đã có (2026-12-04)
 
 | Phần | Chỉ số | Kỳ vọng | Kết quả |
 |---|---|---|---|
@@ -56,7 +56,17 @@ vì phần đó dùng truy vấn từ C.
 | **2a. Khi ép chạy** | Số binary D khác B về byte; số hàm gỡ CFF, lệnh opaque, mẫu substitution bị patch | 0 | **0/10** binary khác; 0 / 0 / 0 |
 | | Import/chuỗi khôi phục thêm | Báo cáo | 0 import, 59 chuỗi (104 anchor, phần lớn bị đánh dấu `generated`) |
 | | Thời gian stage 0 thêm vào mỗi binary | Báo cáo | 0,4 / 30 / 47 s (min / trung vị / max; FLOSS tắt) |
-| **2b. Context bổ sung** | Số anchor được giữ sau `augment_dg.py`; ΔR@5, ΔF2 của `D_<v>` so với RQ5 `C_<v>` | \|ΔF2\| ≤ 2 điểm % | Chưa chạy |
+| **2b. Context bổ sung** | Số anchor được giữ sau `augment_dg.py`; ΔR@5, ΔF2 của `D_<v>` so với RQ5 `C_<v>` | \|ΔF2\| ≤ 2 điểm % | Chưa chạy (đầu vào đã đủ cho bước 1) |
+
+**Việc còn lại (theo thứ tự):**
+
+1. **Phần 2b, bước 1–2: bổ sung context cho D và đếm `kept`.** Làm được ngay: IDB và `.dg` của B, và
+   `recovered_anchors.json` của D đều đã có; mất khoảng 1 phút. Nếu `kept` = 0 ở cả 10 binary thì `.dg` của D trùng
+   B, và phần 2b kết luận được ngay mà không cần LLM (kết quả `D_<v>` chắc chắn trùng `C_<v>`).
+2. **Phần 2b, bước 3** (chỉ cần khi `kept` > 0): chờ RQ5 chạy xong bước 4–7 cho `C_<v>` (pseudocode, embedding
+   HermesSim, truy xuất, LLM; xem "Việc còn lại" ở mục 3 của [`../RQ5/README.md`](../RQ5/README.md)), rồi chạy
+   `D_<v>`. LLM chỉ phải hỏi các cặp Top-5 mới so với `C_<v>`.
+3. **Viết báo cáo RQ6** từ bảng trên và `Experiment/RQ6/data/metrics.csv`.
 
 ## 4. Các bước chạy
 
