@@ -103,7 +103,7 @@ của [`Experiment/RQ5/README.md`](../Experiment/RQ5/README.md) và mục 3 củ
   yếu ở `string_import`.
 * OLLVM không giấu import, nên không binary OLLVM nào có import khôi phục.
 * Gỡ chưa hết: khoảng 15–18% hàm flatten còn khối chưa gỡ; bước gỡ substitution còn sót 8–38% số lệnh thừa (xem
-  "Giới hạn" trong [`preprocessing/README.md`](../preprocessing/README.md)).
+  "Giới hạn" trong [`preprocessing/DETAILS.md`](../preprocessing/DETAILS.md)).
 
 ## 5. Lịch sử dựng
 

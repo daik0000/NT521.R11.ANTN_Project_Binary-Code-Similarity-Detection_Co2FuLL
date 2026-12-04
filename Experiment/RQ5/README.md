@@ -328,7 +328,7 @@ Bảng chính: 5 biến thể × {A, C} × {R@5, F2 LLM, F2 toàn pipeline}, kè
 * **Tigress chỉ tác động lên `main()`**, và mỗi binary chỉ có 1–2 API bị giấu. Hiệu ứng của bước 3 sẽ tập trung ở
   `main` và các hàm gần nó, nên báo cáo thêm kết quả riêng cho các truy vấn có context thay đổi (`query_ctx_changed`).
 * **Stage 0 chưa gỡ hết obfuscate:** khoảng 15–18% số hàm flatten còn khối chưa gỡ được; bước gỡ substitution còn sót
-  8–38% số lệnh thừa (xem mục "Giới hạn" trong [`preprocessing/README.md`](../../preprocessing/README.md)).
+  8–38% số lệnh thừa (xem mục "Giới hạn" trong [`preprocessing/DETAILS.md`](../../preprocessing/DETAILS.md)).
 * **Compiler khác nhau:** clean là clang 4.0.0, OLLVM là O-LLVM 4.0.1, `string_import` là clang 23.1.5. Phần khác
   biệt này giống nhau giữa A và C nên không ảnh hưởng tới Δ. Tuy vậy, không nên so giá trị tuyệt đối của
   `string_import` với các biến thể OLLVM.

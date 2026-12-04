@@ -207,7 +207,7 @@ sudo apt-get install -y upx-ucl
 echo "[*] (TUỲ CHỌN) Cài FLOSS — chỉ cần khi bật giải mã chuỗi tĩnh bằng cờ --floss."
 # FLOSS mặc định TẮT (opt-in). Nếu bật (run_pipeline.py --floss / use_floss=True):
 #   - cài ~200-300 MB; thêm ~2-10 phút/binary (đo thật: ~5,7 h cho 50 binary RQ56),
-#     ~6 GB RAM/tiến trình. Xem preprocessing/README.md mục FLOSS.
+#     ~6 GB RAM/tiến trình. Xem preprocessing/DETAILS.md mục FLOSS.
 # pip install flare-floss
 
 echo "[*] Download Qiling rootfs..."
