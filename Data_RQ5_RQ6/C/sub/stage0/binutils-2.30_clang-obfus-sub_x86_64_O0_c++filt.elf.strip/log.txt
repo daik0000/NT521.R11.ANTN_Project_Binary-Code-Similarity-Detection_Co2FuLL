@@ -1,8 +1,8 @@
-[FORCED] /home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/Data_RQ5_RQ6/A/sub/binutils-2.30_clang-obfus-sub_x86_64_O0_c++filt.elf.strip — running normalization (signals: none)
+[OBFUSCATED] /home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/Data_RQ5_RQ6/A/sub/binutils-2.30_clang-obfus-sub_x86_64_O0_c++filt.elf.strip — running normalization (signals: sub_pattern)
   [0.2a] unpack method: none
-  [0.2b] recovered 0 APIs, 0 strings
-[DONE] Output saved to: /tmp/rq56_hxa7cfvk/binutils-2.30_clang-obfus-sub_x86_64_O0_c++filt.elf
-  normalized binary : /tmp/rq56_hxa7cfvk/binutils-2.30_clang-obfus-sub_x86_64_O0_c++filt.elf/normalized.bin
+  [0.2b] recovered 0 APIs, 0 strings (floss: disabled, dynamic: ok, imports: ok)
+[DONE] Output saved to: /tmp/rq56_4vtyebj7/binutils-2.30_clang-obfus-sub_x86_64_O0_c++filt.elf
+  normalized binary : /tmp/rq56_4vtyebj7/binutils-2.30_clang-obfus-sub_x86_64_O0_c++filt.elf/normalized.bin
   recovered imports : 0 APIs
   recovered strings : 0 strings
   clean pseudocode  : (skipped)

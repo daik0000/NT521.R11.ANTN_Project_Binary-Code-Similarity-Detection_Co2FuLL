@@ -1,0 +1,20 @@
+[
+  " Update the ELF header of ELF files",
+  "  --input-mach <machine>      Set input machine type to <machine>\n  --output-mach <machine>     Set output machine type to <machine>\n  --input-type <type>         Set input file type to <type>\n  --output-type <type>        Set output file type to <type>\n  --input-osabi <osabi>       Set input OSABI to <osabi>\n  --output-osabi <osabi>      Set output OSABI to <osabi>\n  -h --help                   Display this information\n  -v --version                Display the version number of %s",
+  "Usage: %s <option(s)> elffile(s)",
+  "<http://www.sourceware.org/bugzilla/>",
+  "setlocale",
+  " The options are:",
+  "Report bugs to %s",
+  "Usage: elfedit <option(s)> elffile(s)",
+  "  --input-mach <machine>      Set input machine type to <machine>",
+  "  --output-mach <machine>     Set output machine type to <machine>",
+  "  --input-type <type>         Set input file type to <type>",
+  "  --output-type <type>        Set output file type to <type>",
+  "  --input-osabi <osabi>       Set input OSABI to <osabi>",
+  "  --output-osabi <osabi>      Set output OSABI to <osabi>",
+  "  -h --help                   Display this information",
+  "  -v --version                Display the version number of elfedit",
+  "Report bugs to <http://www.sourceware.org/bugzilla/>",
+  "GNU elfedit (GNU Binutils) 2.30"
+]

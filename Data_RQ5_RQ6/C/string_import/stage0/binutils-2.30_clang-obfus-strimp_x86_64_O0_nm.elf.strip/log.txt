@@ -1,0 +1,13 @@
+[FORCED] /home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/Data_RQ5_RQ6/A/string_import/binutils-2.30_clang-obfus-strimp_x86_64_O0_nm.elf.strip — running normalization (signals: none)
+  [0.2a] unpack method: none
+  [0.2b] recovered 1 APIs, 36 strings (floss: missing, dynamic: ok, imports: ok)
+         run 0 argv=[] stdin=0B: ok 0.51s, 12 strings
+         run 1 argv=['--help'] stdin=0B: ok 0.39s, 9 strings
+         run 2 argv=['--version'] stdin=0B: ok 0.4s, 7 strings
+         run 3 argv=[] stdin=22B: ok 0.58s, 10 strings
+[DONE] Output saved to: /tmp/rq56_3puv5br_/binutils-2.30_clang-obfus-strimp_x86_64_O0_nm.elf
+  normalized binary : /tmp/rq56_3puv5br_/binutils-2.30_clang-obfus-strimp_x86_64_O0_nm.elf/normalized.bin
+  recovered imports : 1 APIs
+  recovered strings : 36 strings
+  clean pseudocode  : (skipped)
+  [0.2c] unflattened 0 functions (0 patches), opaque globals 0, opaque loads patched 0

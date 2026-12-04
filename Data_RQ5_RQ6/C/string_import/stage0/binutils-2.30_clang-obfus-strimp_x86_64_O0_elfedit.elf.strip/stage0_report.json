@@ -1,0 +1,252 @@
+{
+ "input": "A/string_import/binutils-2.30_clang-obfus-strimp_x86_64_O0_elfedit.elf.strip",
+ "arch": "x86_64",
+ "os_type": "linux",
+ "rootfs": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host",
+ "forced": true,
+ "detection": {
+  "path": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/Data_RQ5_RQ6/A/string_import/binutils-2.30_clang-obfus-strimp_x86_64_O0_elfedit.elf.strip",
+  "format": "elf",
+  "arch": "x86_64",
+  "os_type": "linux",
+  "is_obfuscated": false,
+  "signals": {
+   "high_entropy": false,
+   "few_imports": false,
+   "low_strings": false,
+   "cff_pattern": false,
+   "bcf_pattern": false,
+   "packer_signature": false
+  },
+  "metrics": {
+   "entropy": 4.9124,
+   "import_count": 37,
+   "imports": [
+    "__assert_fail",
+    "__errno_location",
+    "__isoc23_strtoul",
+    "abort",
+    "calloc",
+    "dlsym",
+    "exit",
+    "fclose",
+    "ferror",
+    "fflush",
+    "fopen",
+    "fprintf",
+    "fputc",
+    "fread",
+    "free",
+    "fseek",
+    "ftell",
+    "fwrite",
+    "getc",
+    "getopt_long",
+    "malloc",
+    "memcmp",
+    "memcpy",
+    "memmove",
+    "printf",
+    "realloc",
+    "rewind",
+    "sbrk",
+    "snprintf",
+    "stat",
+    "strcasecmp",
+    "strcmp",
+    "strdup",
+    "strerror",
+    "strlen",
+    "strtoul",
+    "vfprintf"
+   ],
+   "string_density": 0.0647,
+   "cff_constants_max": 0,
+   "cff_functions": {},
+   "bcf_predicates": 0,
+   "packer_signatures": [],
+   "code_scan_supported": true
+  }
+ },
+ "unpack": {
+  "method": "none",
+  "details": {}
+ },
+ "detection_after_unpack": {
+  "entropy": 4.9124,
+  "import_count": 37,
+  "imports": [
+   "__assert_fail",
+   "__errno_location",
+   "__isoc23_strtoul",
+   "abort",
+   "calloc",
+   "dlsym",
+   "exit",
+   "fclose",
+   "ferror",
+   "fflush",
+   "fopen",
+   "fprintf",
+   "fputc",
+   "fread",
+   "free",
+   "fseek",
+   "ftell",
+   "fwrite",
+   "getc",
+   "getopt_long",
+   "malloc",
+   "memcmp",
+   "memcpy",
+   "memmove",
+   "printf",
+   "realloc",
+   "rewind",
+   "sbrk",
+   "snprintf",
+   "stat",
+   "strcasecmp",
+   "strcmp",
+   "strdup",
+   "strerror",
+   "strlen",
+   "strtoul",
+   "vfprintf"
+  ],
+  "string_density": 0.0647,
+  "cff_constants_max": 0,
+  "cff_functions": {},
+  "bcf_predicates": 0,
+  "packer_signatures": [],
+  "code_scan_supported": true
+ },
+ "strings": {
+  "count": 18,
+  "floss": 0,
+  "floss_status": "missing",
+  "floss_error": "'floss' not on PATH",
+  "floss_elapsed_s": 0.0,
+  "floss_types": [
+   "stack",
+   "tight",
+   "decoded"
+  ],
+  "floss_by_type": {
+   "stack": 0,
+   "tight": 0,
+   "decoded": 0
+  },
+  "floss_cache": null,
+  "dynamic": 18,
+  "dynamic_status": "ok",
+  "dynamic_elapsed_s": 0.24,
+  "dynamic_error": null,
+  "call_args": {
+   "enabled": true,
+   "call_sites_hooked": 197,
+   "api_calls_seen": 20,
+   "records": 18,
+   "generated": 33
+  },
+  "runs": [
+   {
+    "run": 0,
+    "argv": [],
+    "stdin_bytes": 0,
+    "status": "ok",
+    "error": null,
+    "elapsed_s": 0.07,
+    "wall_s": 0.19,
+    "strings": 6,
+    "records": 11,
+    "call_targets": 0
+   },
+   {
+    "run": 1,
+    "argv": [
+     "--help"
+    ],
+    "stdin_bytes": 0,
+    "status": "ok",
+    "error": null,
+    "elapsed_s": 0.06,
+    "wall_s": 0.09,
+    "strings": 17,
+    "records": 27,
+    "call_targets": 0
+   },
+   {
+    "run": 2,
+    "argv": [
+     "--version"
+    ],
+    "stdin_bytes": 0,
+    "status": "ok",
+    "error": null,
+    "elapsed_s": 0.05,
+    "wall_s": 0.08,
+    "strings": 2,
+    "records": 3,
+    "call_targets": 0
+   },
+   {
+    "run": 3,
+    "argv": [],
+    "stdin_bytes": 22,
+    "status": "ok",
+    "error": null,
+    "elapsed_s": 0.06,
+    "wall_s": 0.07,
+    "strings": 6,
+    "records": 11,
+    "call_targets": 0
+   }
+  ],
+  "image_diff": {
+   "enabled": true,
+   "snapshot": true,
+   "snapshot_bytes": 32768,
+   "changed_strings": 21,
+   "static_duplicates": 0,
+   "code_duplicates": 0,
+   "pointer_bytes": 284
+  }
+ },
+ "imports": {
+  "count": 3,
+  "apis": [
+   "setlocale"
+  ],
+  "libraries": [],
+  "status": "ok",
+  "error": null,
+  "call_targets": []
+ },
+ "anchors": {
+  "records": 29,
+  "import": {
+   "distinct": 1,
+   "with_data_addr": 1,
+   "with_used_at": 1
+  },
+  "str": {
+   "distinct": 20,
+   "with_data_addr": 7,
+   "with_used_at": 7
+  }
+ },
+ "deobfuscation": {
+  "unflatten": {
+   "input": "normalized.bin",
+   "output": "C/string_import/binutils-2.30_clang-obfus-strimp_x86_64_O0_elfedit.elf.strip",
+   "supported": true,
+   "functions": [],
+   "opaque_globals": [],
+   "patches": 0
+  },
+  "decompiler": "none (pseudocode: IDA, done by the team)"
+ },
+ "status": "normalized",
+ "elapsed_s": 1.2
+}

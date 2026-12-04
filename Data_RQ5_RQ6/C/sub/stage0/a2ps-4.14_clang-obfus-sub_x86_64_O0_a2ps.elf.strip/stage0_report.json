@@ -2,20 +2,21 @@
  "input": "A/sub/a2ps-4.14_clang-obfus-sub_x86_64_O0_a2ps.elf.strip",
  "arch": "x86_64",
  "os_type": "linux",
- "rootfs": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_glibc236",
+ "rootfs": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host",
  "forced": true,
  "detection": {
   "path": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/Data_RQ5_RQ6/A/sub/a2ps-4.14_clang-obfus-sub_x86_64_O0_a2ps.elf.strip",
   "format": "elf",
   "arch": "x86_64",
   "os_type": "linux",
-  "is_obfuscated": false,
+  "is_obfuscated": true,
   "signals": {
    "high_entropy": false,
    "few_imports": false,
    "low_strings": false,
    "cff_pattern": false,
    "bcf_pattern": false,
+   "sub_pattern": true,
    "packer_signature": false
   },
   "metrics": {
@@ -122,6 +123,7 @@
    "cff_constants_max": 0,
    "cff_functions": {},
    "bcf_predicates": 0,
+   "sub_patterns": 1033,
    "packer_signatures": [],
    "code_scan_supported": true
   }
@@ -234,20 +236,74 @@
   "cff_constants_max": 0,
   "cff_functions": {},
   "bcf_predicates": 0,
+  "sub_patterns": 1033,
   "packer_signatures": [],
   "code_scan_supported": true
  },
  "strings": {
-  "count": 33,
-  "floss": 30,
-  "dynamic": 3,
-  "dynamic_error": "OSError: AF_UNIX path too long"
+  "count": 9,
+  "floss": 0,
+  "floss_status": "disabled",
+  "floss_error": null,
+  "floss_elapsed_s": null,
+  "floss_types": null,
+  "floss_by_type": null,
+  "floss_cache": null,
+  "dynamic": 7,
+  "dynamic_status": "ok",
+  "dynamic_elapsed_s": 0.63,
+  "dynamic_error": null,
+  "call_args": {
+   "enabled": true,
+   "call_sites_hooked": 2732,
+   "api_calls_seen": 98,
+   "records": 13,
+   "generated": 6
+  },
+  "runs": [
+   {
+    "run": 0,
+    "argv": [],
+    "stdin_bytes": 0,
+    "status": "ok",
+    "error": null,
+    "elapsed_s": 0.63,
+    "wall_s": 1.61,
+    "strings": 7,
+    "records": 21,
+    "call_targets": 0
+   }
+  ],
+  "image_diff": {
+   "enabled": true,
+   "snapshot": true,
+   "snapshot_bytes": 8192,
+   "changed_strings": 0,
+   "static_duplicates": 0,
+   "code_duplicates": 0,
+   "pointer_bytes": 0
+  }
  },
  "imports": {
   "count": 0,
   "apis": [],
   "libraries": [],
-  "error": "OSError: AF_UNIX path too long"
+  "status": "ok",
+  "error": null,
+  "call_targets": []
+ },
+ "anchors": {
+  "records": 20,
+  "import": {
+   "distinct": 0,
+   "with_data_addr": 0,
+   "with_used_at": 0
+  },
+  "str": {
+   "distinct": 9,
+   "with_data_addr": 0,
+   "with_used_at": 6
+  }
  },
  "deobfuscation": {
   "unflatten": {
@@ -256,10 +312,33 @@
    "supported": true,
    "functions": [],
    "opaque_globals": [],
-   "patches": 0
+   "patches": 0,
+   "substitution": {
+    "enabled": true,
+    "sub_patterns": 1033,
+    "roots": 14532,
+    "rewritten": 2501,
+    "removed_insns": 8798,
+    "added_insns": 3511,
+    "rejected": {
+     "leaf not available": 308,
+     "live register changed": 1,
+     "imm64": 6,
+     "two compound operands": 2,
+     "flags live": 4,
+     "kept insn not movable": 9,
+     "too long": 2,
+     "dead code not verified": 3
+    },
+    "dead_stores": 612,
+    "dead_insns": 80,
+    "functions": 324,
+    "o0_calls": true,
+    "seconds": 58.9
+   }
   },
   "decompiler": "none (pseudocode: IDA, done by the team)"
  },
  "status": "normalized",
- "elapsed_s": 553.0
+ "elapsed_s": 74.6
 }

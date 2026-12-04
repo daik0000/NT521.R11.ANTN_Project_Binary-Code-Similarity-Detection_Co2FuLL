@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "binary": "/tmp/rq56_rboyssr9/binutils-2.30_clang-obfus-sub_x86_64_O0_elfedit.elf/normalized.bin",
+  "load_base": "0x0",
+  "anchors": [
+    {
+      "kind": "str",
+      "value": "6tils.mo",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x60c0ef",
+      "suspect_leftover": null,
+      "runs": [
+        0
+      ]
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "nodes_added": [],
+  "nodes_replaced": [],
+  "edges_added": 0,
+  "edges_extended": 0,
+  "resolver_edges_removed": [],
+  "encrypted_api_name_nodes_removed": [],
+  "anchors": 20,
+  "kept": 0,
+  "dropped": [
+    {
+      "kind": "str",
+      "value": "0f99d075_normalized.bin",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "a2ps",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "/etc/localtime",
+      "reason": "unattached",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "nisplus",
+      "reason": "unattached",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "ql_vm",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "/home/.a2ps",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "level1.ppd",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "0f99d075_normalized.bin",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "0f99d075_normalized.bin",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "ql_vm",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "ql_vm",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "/home/.a2ps/a2psrc",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "./.a2psrc",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "/home/.a2ps",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "/home/.a2ps",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "/home/.a2ps",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "level1.ppd",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "/home/.a2ps",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "level1.ppd",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "level1.ppd",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    }
+  ],
+  "db_filter": {
+    "checked": true,
+    "ignored_by_context": []
+  },
+  "groups": []
+}

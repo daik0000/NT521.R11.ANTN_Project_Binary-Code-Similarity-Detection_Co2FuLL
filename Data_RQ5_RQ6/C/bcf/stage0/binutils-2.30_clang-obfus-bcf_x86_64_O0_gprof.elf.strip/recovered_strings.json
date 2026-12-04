@@ -1,4 +1,7 @@
 [
   "gprof",
-  "_mcount"
+  "mcount",
+  "_mcount",
+  "f.mo",
+  "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/d93c65fd_normalized.bin"
 ]

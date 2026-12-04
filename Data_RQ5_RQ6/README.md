@@ -1,109 +1,131 @@
 # Dữ liệu cho RQ5 và RQ6
 
-Bốn tập binary dùng cho hai thí nghiệm mở rộng. Thiết kế thí nghiệm, luồng chạy và chỉ số đo xem ở
+Thư mục này chứa các tập binary **đã qua stage 0**, sẵn sàng đưa vào pipeline Co²FuLL cũ. Stage 0 đã chạy xong;
+không cần chạy lại để làm thí nghiệm. Cách dùng dữ liệu để chạy thí nghiệm xem ở
 [`Experiment/RQ5/README.md`](../Experiment/RQ5/README.md) và [`Experiment/RQ6/README.md`](../Experiment/RQ6/README.md).
 
-| Tập | Nội dung | Dùng cho |
+| Tập | Nội dung | Vai trò |
 |---|---|---|
-| **A** | Binary obfuscate (`sub`, `bcf`, `fla`, `all`), đã strip | RQ5 base |
-| **B** | Binary clean, đã strip | RQ6 base; tập ứng viên của RQ5 |
-| **C** | A sau stage 0 (`--force`) | RQ5 so sánh |
-| **D** | B sau stage 0 (`--force`) | RQ6 so sánh |
-
-**Chưa có pseudocode.** Nhóm sẽ dùng IDA Pro để xuất pseudocode, embedding và context cho cả 4 tập.
+| **A** | Binary obfuscate, đã strip. 5 biến thể: `sub`, `bcf`, `fla`, `all` (OLLVM), `string_import` (Tigress) | RQ5: truy vấn, điều kiện base |
+| **B** | Binary clean, đã strip | RQ5: tập ứng viên. RQ6: base |
+| **C** | A sau stage 0 (`--force`) | RQ5: truy vấn, điều kiện so sánh |
+| **D** | B sau stage 0 (`--force`) | RQ6: so sánh |
 
 ## 1. Nguồn gốc
 
-* Lấy từ `Data_advance/selected_10_O0/`: binary build sẵn của **BinKit**, x86-64, `-O0`, còn symbol và DWARF.
-  * Obfuscate: Obfus dataset, Obfuscator-LLVM 4.0.1 (`clang-obfus-{sub,bcf,fla,all}`).
-  * Clean: Normal dataset, clang 4.0.0.
-* 10 chương trình: a2ps-4.14 (`a2ps`, `fixnt`); binutils-2.30 (`addr2line`, `ar`, `as`, `c++filt`,
-  `elfedit`, `gprof`, `nm`, `objcopy`).
-* Strip bằng `strip --strip-all` (giống bối cảnh BinKit `*-strip` mà Co²FuLL dùng). Tên file theo quy ước
-  BinKit/Co²FuLL: `<package>_<compiler>_x86_64_O0_<program>.elf.strip`.
+10 chương trình, x86-64, `-O0`: a2ps-4.14 (`a2ps`, `fixnt`) và binutils-2.30 (`addr2line`, `ar`, `as`, `c++filt`,
+`elfedit`, `gprof`, `nm`, `objcopy`).
+
+| Biến thể | Nguồn | Obfuscate | Compiler | Tên file |
+|---|---|---|---|---|
+| clean (B) | `Data_advance/selected_10_O0/clean/`, BinKit Normal | — | clang 4.0.0 | `<pkg>_clang-4.0_x86_64_O0_<prog>.elf.strip` |
+| `sub`, `bcf`, `fla`, `all` | `Data_advance/selected_10_O0/<variant>/`, BinKit Obfus | Obfuscator-LLVM 4.0.1 | O-LLVM 4.0.1 | `<pkg>_clang-obfus-<variant>_x86_64_O0_<prog>.elf.strip` |
+| `string_import` | `Data_advance/string_import/combined/`, nhóm tự build | Tigress: giấu import sau `dlopen`/`dlsym`, mã hoá chuỗi (`EncodeStrings`), chỉ trong `main()` | clang 23.1.5 | `<pkg>_clang-obfus-strimp_x86_64_O0_<prog>.elf.strip` |
+
+* Binary được strip bằng `strip --strip-all`, giống bối cảnh BinKit `*-strip` mà Co²FuLL dùng.
+* `string_import` không có bản clean riêng; tên hàm của nó gần như trùng hết với B (ví dụ `nm`: 2.010/2.015 tên),
+  nên tập ứng viên của nó cũng là B.
 
 ## 2. Cấu trúc thư mục
 
 ```
 Data_RQ5_RQ6/
-├── A/{sub,bcf,fla,all}/<bin>.elf.strip          # 40 binary obfuscate
-├── B/<bin>.elf.strip                            # 10 binary clean
-├── C/{sub,bcf,fla,all}/<bin>.elf.strip          # A sau stage 0, CÙNG TÊN FILE với A
+├── A/{sub,bcf,fla,all,string_import}/<bin>.elf.strip     # 50 binary obfuscate
+├── B/<bin>.elf.strip                                     # 10 binary clean
+├── C/{sub,bcf,fla,all,string_import}/<bin>.elf.strip     # A sau stage 0, CÙNG TÊN FILE với A
 │   └── <variant>/stage0/<bin>/
-│       ├── stage0_report.json                   # detect, unpack, chuỗi, kết quả gỡ CFF/BCF từng hàm
-│       ├── recovered_imports.json               # {"0x<addr>": "<api>"} (rỗng với bộ này)
-│       ├── recovered_strings.json               # chuỗi FLOSS + chuỗi lúc chạy (Qiling)
+│       ├── stage0_report.json        # detect, chuỗi/import, kết quả gỡ CFF/BCF/substitution
+│       ├── recovered_anchors.json    # import + chuỗi khôi phục, kèm nơi dùng → đầu vào của augment_dg.py
+│       ├── recovered_imports.json, recovered_strings.json
 │       └── log.txt
-├── D/<bin>.elf.strip  +  D/stage0/<bin>/...     # B sau stage 0, cùng cấu trúc với C
-├── ground_truth/{clean,sub,bcf,fla,all}/<bin>.json   # {"0x<addr>": {"name", "size"}}
-├── summary.csv                                  # một dòng cho mỗi binary C/D (bảng ở mục 4)
-├── build_sets.py                                # script dựng toàn bộ thư mục này
-└── build.log, build_part1.log                   # log các lần chạy
+├── D/<bin>.elf.strip  +  D/stage0/<bin>/...              # B sau stage 0, cùng cấu trúc với C
+├── ground_truth/{clean,sub,bcf,fla,all,string_import}/<bin>.json   # {"0x<addr>": {"name", "size"}}
+├── summary.csv                       # một dòng cho mỗi binary C (OLLVM) và D
+├── summary_string_import.csv         # một dòng cho mỗi binary C/string_import
+├── build_sets.py, build_string_import.py                 # script dựng (đã chạy)
+└── build.log, build_part1.log
 ```
 
-* **Địa chỉ hàm không đổi giữa A↔C và B↔D**: stage 0 patch binary tại chỗ (không có binary nào bị
-  pack, nên không có bước unpack làm dời địa chỉ). Vì vậy `ground_truth/<variant>/` dùng chung cho cả
-  A và C, `ground_truth/clean/` dùng chung cho cả B và D.
+* **Địa chỉ hàm không đổi giữa A và C, giữa B và D.** Stage 0 patch binary tại chỗ. Vì vậy
+  `ground_truth/<variant>/` dùng chung cho A và C, `ground_truth/clean/` dùng chung cho B và D.
 * Ground truth lấy từ bảng symbol của binary **chưa strip**: mọi `STT_FUNC` có địa chỉ.
-* Dung lượng: A 141 MB, B 13 MB, C 152 MB, D 13 MB, ground truth 5,7 MB; tổng 323 MB.
+* `C/{sub,all}/stage0_old_20261203/` là bản C cũ (trước bước gỡ substitution), giữ lại để đối chiếu.
+  Không dùng cho thí nghiệm và không cần commit.
 
-## 3. Stage 0 đã làm gì với C và D
+## 3. Đưa dữ liệu vào pipeline Co²FuLL
 
-`build_sets.py` chạy `run_stage0(..., force=True, skip_ghidra=True)` rồi `unflatten_binary(...)`:
-
-| Bước | Việc | Ảnh hưởng tới file `.elf.strip` của C/D |
-|---|---|---|
-| 0.1 | Detect (entropy, import, mật độ chuỗi, mẫu CFF, mẫu BCF, chữ ký packer) | Không. Kết quả ghi ở `detection` trong báo cáo; `--force` ép chạy tiếp dù detect nói clean |
-| 0.2a | Unpack (UPX → Qiling) | Không: không binary nào bị pack (`unpack = none`) |
-| 0.2b | Khôi phục import và chuỗi (FLOSS + Qiling) | Không. Chỉ ghi `recovered_*.json` (để bổ sung context nếu nhóm muốn) |
-| 0.2c | Gỡ CFF (patch nhảy thẳng tới khối thật) + **patch lệnh đọc biến opaque BCF thành hằng 0** | **Có**: đây là phần làm binary sạch, để IDA (hay decompiler bất kỳ) tự rút gọn |
-
-Không chạy Ghidra, và không xuất pseudocode.
-
-## 4. Số liệu
-
-Tổng hợp từ `summary.csv` (mỗi dòng 10 binary):
-
-| Biến thể | Detect là obfuscate (khi chưa ép) | Tín hiệu | Hàm flatten tìm thấy | Gỡ hoàn toàn | Biến opaque | Lệnh đọc opaque đã patch | Binary bị đổi byte | Thời gian/binary (min / trung vị / max) |
-|---|---|---|---|---|---|---|---|---|
-| clean (→ D) | **0/10** | — | 0 | — | 0 | 0 | **0/10** | 8 / 621 / 630 s |
-| sub | **0/10** | — | 0 | — | 0 | 0 | **0/10** | 8 / 626 / 630 s |
-| bcf | 10/10 | `bcf_pattern` 10, `low_strings` 9 | 0 | — | 8.242 | 432.128 | 10/10 | 9 / 679 / 704 s |
-| fla | 10/10 | `cff_pattern` 10, `low_strings` 9 | 12.985 | 11.087 (85,4%) | 0 | 0 | 10/10 | 12 / 492 / 661 s |
-| all | 10/10 | `cff_pattern` 10, `bcf_pattern` 10, `low_strings` 9 | 14.425 | 11.882 (82,4%) | 8.272 | 441.100 | 10/10 | 18 / 1.070 / 1.264 s |
-
-**Rút ra được ngay (chưa cần IDA):**
-
-* **RQ6, phần 1 và 2a:** detect **không nhận nhầm** binary clean nào (0/10). Khi ép chạy, stage 0 **không
-  đổi một byte nào** của 10 binary clean (`cmp B/x D/x` đều giống nhau). Vậy embedding, pseudocode và
-  context từ IDA của D trùng hoàn toàn với B. Chỉ còn khác ở `recovered_strings.json` (14 chuỗi cho cả
-  10 binary), và chỉ có tác dụng nếu nhóm đưa chúng vào context.
-* **`sub` không được phát hiện và không được xử lý:** 0/10 bị detect, và C/sub giống hệt A/sub từng byte.
-  Stage 0 chưa có bước xử lý instruction substitution. Ở RQ5, kết quả `sub` của C sẽ trùng với A (trừ
-  phần context bổ sung).
-* Khoảng 15–18% số hàm flatten còn ít nhất một khối chưa gỡ được (`unresolved_blocks` trong báo cáo):
-  các hàm này chỉ được làm sạch một phần.
-* Không binary nào có import bị giấu (`recovered_apis = 0`), điều này đúng với OLLVM (OLLVM không giấu import).
-
-## 5. Lưu ý về chuỗi khôi phục (`recovered_strings.json`)
-
-* **FLOSS hết thời gian (600 giây) ở phần lớn binary lớn.** Số binary có 0 chuỗi FLOSS: clean 8/10,
-  sub 9/10, bcf 10/10, fla 0/10, all 2/10. Thời gian khoảng 620–630 giây ở clean/sub chính là FLOSS chạy
-  hết thời gian. Ở các binary này, `recovered_strings.json` chỉ có chuỗi Qiling thu được lúc chạy.
-* FLOSS bị giới hạn 6 GB RAM (`FLOSS_MAX_MEM_GB`). Không có giới hạn này, một lần chạy FLOSS đã lên
-  54 GB và làm sập cả phiên desktop.
-* Muốn chuỗi đầy đủ hơn: tăng `FLOSS_TIMEOUT` rồi chạy lại riêng bước 0.2b. Việc này không ảnh hưởng tới
-  các file binary đã làm sạch.
-
-## 6. Dựng lại
+Co²FuLL đọc binary từ `DBs/<tập>/<proj>/<bin>`. Script `stage_rq56.py` ở thư mục gốc tạo symlink:
 
 ```bash
-source ~/venvs/co2full_preproc/bin/activate
-# chạy trong một systemd unit có MemoryMax để một tiến trình ngốn RAM không kéo sập cả phiên desktop
-systemd-run --user --collect --unit=rq56-build -p MemoryMax=36G -p WorkingDirectory=$PWD \
-  bash -c 'source ~/venvs/co2full_preproc/bin/activate; python Data_RQ5_RQ6/build_sets.py --jobs 4 > Data_RQ5_RQ6/build.log 2>&1'
+python stage_rq56.py                       # mọi tập
+python stage_rq56.py --sets C_sub C_all    # một số tập
 ```
 
-Script bỏ qua các binary đã có `stage0_report.json`. Muốn làm lại một binary thì xoá thư mục
-`stage0/<bin>/` của nó. Với 4 luồng, toàn bộ mất khoảng 2–3 giờ (bản `all` của các binary binutils lớn
-mất khoảng 18–21 phút mỗi binary).
+| Thư mục `Data_RQ5_RQ6/` | Tên tập trong `DBs/`, `IDBs/` |
+|---|---|
+| `A/<variant>/` | `RQ56_A_<variant>` |
+| `C/<variant>/` | `RQ56_C_<variant>` |
+| `B/` | `RQ56_B` |
+| `D/` | Không cần: D giống hệt B, dùng lại `RQ56_B` |
+
+Từ đó, mỗi tập đi qua các bước Co²FuLL (IDB → `.dg` → pseudocode → embedding → truy xuất → LLM), xem mục 5 của
+[`Experiment/RQ5/README.md`](../Experiment/RQ5/README.md). Riêng C và D có thêm bước bổ sung context từ
+`recovered_anchors.json`.
+
+**Khi một tập C được dựng lại** (ví dụ C `sub`/`all` ngày 2026-12-03): symlink vẫn đúng, nhưng IDB, `.dg` và
+pseudocode của tập đó trong `IDBs/` và `DBs/` đã cũ và phải tạo lại. Lệnh ở mục 5, bước 1–2 của
+[`Experiment/RQ5/README.md`](../Experiment/RQ5/README.md).
+
+**Tình trạng trong pipeline (2026-12-04).** Mọi tập đã có IDB, `.dg` (bước 1–2) và `.dg` có context stage 0 của C
+(bước 3, `DBs/RQ56_C_<variant>_s0-DGs/`). IDB, `.dg` và pseudocode cũ của C `sub`/`all` được giữ ở các thư mục
+`*_old_20261203` để đối chiếu, không dùng cho thí nghiệm. Còn thiếu: pseudocode (bước 4, nhiều tập chưa đủ, kể cả B),
+và embedding HermesSim (bước 5). Context của D cho RQ6 (`DBs/RQ56_D_s0-DGs/`) đã có: giữ 0/104 anchor, trùng `.dg` của B. Chi tiết và thứ tự việc còn lại ở mục 3
+của [`Experiment/RQ5/README.md`](../Experiment/RQ5/README.md) và mục 3 của
+[`Experiment/RQ6/README.md`](../Experiment/RQ6/README.md).
+
+## 4. Stage 0 đã làm gì với C và D
+
+`build_sets.py` và `build_string_import.py` chạy `run_stage0(..., force=True, skip_ghidra=True)` rồi
+`unflatten_binary(...)`. FLOSS tắt. Qiling chạy một lần cho C OLLVM và D; chạy 4 lần cho C `string_import`
+(không tham số, `--help`, `--version`, có stdin).
+
+| Biến thể | Detect (khi chưa ép) | Binary C so với A | Context khôi phục (`recovered_anchors.json`, cả 10 binary) | Thời gian/binary (min / trung vị / max) |
+|---|---|---|---|---|
+| `sub` | 10/10 (`sub_pattern`) | 141.224 mẫu substitution được viết lại, bớt 363.345 lệnh | 102 chuỗi | 2 / 477 / 545 s |
+| `bcf` | 10/10 (`bcf_pattern`) | 432.128 lệnh đọc 8.242 biến opaque được đổi thành hằng 0 | 103 chuỗi | 0,8 / 88 / 122 s |
+| `fla` | 10/10 (`cff_pattern`) | 12.985 hàm flatten, 11.087 (85,4%) gỡ hết | 103 chuỗi | 1,2 / 147 / 206 s |
+| `all` | 10/10 (`cff`, `bcf`, `sub_pattern`) | 14.425 hàm flatten, 11.882 (82,4%) gỡ hết; 441.100 lệnh đọc opaque được patch; 153.370 mẫu substitution được viết lại, bớt 1.013.139 lệnh | 105 chuỗi | 13 / 1.994 / 2.594 s |
+| `string_import` | 1/10 (`low_strings`, chỉ `fixnt`) | **Giống hệt A**: không có gì để patch | 436 chuỗi, 12 import (`setlocale`, `getopt_long`, `signal`, `getpid`) | 1 / 26 / 42 s |
+| clean (→ D) | **0/10** | **D giống hệt B** từng byte | 104 chuỗi | 0,4 / 30 / 47 s |
+
+* Với các biến thể OLLVM, phần lớn chuỗi khôi phục là chuỗi chương trình tự sinh lúc chạy (đường dẫn, biến môi
+  trường và mảnh của chúng), bị đánh dấu `generated` và bị `augment_dg.py` loại. Context bổ sung có ý nghĩa chủ
+  yếu ở `string_import`.
+* OLLVM không giấu import, nên không binary OLLVM nào có import khôi phục.
+* Gỡ chưa hết: khoảng 15–18% hàm flatten còn khối chưa gỡ; bước gỡ substitution còn sót 8–38% số lệnh thừa (xem
+  "Giới hạn" trong [`preprocessing/README.md`](../preprocessing/README.md)).
+
+## 5. Lịch sử dựng
+
+| Ngày | Việc | Tập |
+|---|---|---|
+| 2026-11-27 | Dựng A–D lần đầu (FLOSS bật) | A, B, C, D |
+| 2026-12-01 | Dựng lại C OLLVM (FLOSS tắt). Byte của binary không đổi | C `sub/bcf/fla/all` |
+| 2026-12-01 | Thêm biến thể `string_import` | A, C `string_import` |
+| 2026-12-02 | Dựng lại D (FLOSS tắt). D vẫn giống hệt B | D |
+| 2026-12-03 | Dựng lại với bước gỡ instruction substitution. **Cả 20 binary đổi byte** | C `sub`, C `all` |
+| 2026-12-04 | Không đổi dữ liệu. Tạo lại IDB và `.dg` cho C `sub`/`all` và tạo mới cho `string_import`, rồi bổ sung context stage 0 cho C và D | C, D (trong `IDBs/`, `DBs/`) |
+
+## 6. Dựng lại (chỉ khi stage 0 thay đổi)
+
+```bash
+# chạy ngoài cgroup của VS Code, có giới hạn RAM (mỗi job tới ~2,5 GB)
+systemd-run --user --collect --unit=rq56-build -p MemoryMax=24G -p MemorySwapMax=0 -p WorkingDirectory=$PWD \
+  bash -c 'source ~/venvs/co2full_preproc/bin/activate; python Data_RQ5_RQ6/build_sets.py --jobs 8 > Data_RQ5_RQ6/build.log 2>&1'
+python Data_RQ5_RQ6/build_string_import.py --jobs 6        # biến thể string_import
+```
+
+* Hai script bỏ qua binary đã có `stage0/<bin>/stage0_report.json`. Muốn làm lại một tập, cất thư mục `stage0/`
+  của tập đó (ví dụ `mv C/sub/stage0 C/sub/stage0_old_<ngày>`) rồi chạy lại.
+* `build_sets.py` viết lại `summary.csv`; `build_string_import.py` viết lại `summary_string_import.csv`.
+* Sau khi dựng lại, tạo lại IDB, `.dg` và pseudocode của tập đó (mục 3).

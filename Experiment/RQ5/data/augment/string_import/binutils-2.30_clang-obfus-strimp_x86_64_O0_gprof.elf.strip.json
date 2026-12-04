@@ -1,0 +1,324 @@
+{
+  "nodes_added": [
+    "0x1ae288",
+    "0x1ae2f0",
+    "0x1ae2d4",
+    "0x1ae3d0",
+    "0x1ae490",
+    "0x1ae5d0",
+    "0x1ae3a8"
+  ],
+  "nodes_replaced": [],
+  "edges_added": 7,
+  "edges_extended": 0,
+  "resolver_edges_removed": [],
+  "encrypted_api_name_nodes_removed": [],
+  "anchors": 25,
+  "kept": 7,
+  "dropped": [
+    {
+      "kind": "str",
+      "value": "getopt_long",
+      "reason": "api_or_library_name",
+      "source": "dynamic_image",
+      "data_addr": "0x1ae424",
+      "range": [
+        "0x1ae424",
+        "0x1ae430"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "@(#) Copyright (c) 1983 Regents of the University of California.\n All rights reserved.\n",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0x1ae4f0",
+      "range": [
+        "0x1ae4f0",
+        "0x1ae548"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "mcount",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "_mcount",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "getopt_long",
+      "reason": "api_or_library_name",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "GPROF_PATH",
+      "reason": "has_global_location",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/195cfbd7_normalized.bin",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "Usage: /home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/00e00899_normalized.bin [-[abcDhilLsTvwxyz]] [-[ACeEfFJnNOpPqSQZ][name]] [-I dirs]",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "Report bugs to <http://www.sourceware.org/bugzilla/>",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/00e00899_normalized.bin",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "GNU gprof (GNU Binutils) 2.30",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "Based on BSD gprof, copyright 1983 Regents of the University of California.",
+      "reason": "unattached",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "This program is free software.  This program has absolutely no warranty.",
+      "reason": "unattached",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "GNU gprof %s\n",
+      "reason": "has_global_location",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "Based on BSD gprof, copyright 1983 Regents of the University of California.\n",
+      "reason": "has_global_location",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "This program is free software.  This program has absolutely no warranty.\n",
+      "reason": "has_global_location",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/ed3b0bc4_normalized.bin",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    }
+  ],
+  "db_filter": {
+    "checked": true,
+    "ignored_by_context": []
+  },
+  "groups": [
+    {
+      "kind": "str",
+      "value": "GPROF_PATH",
+      "sources": [
+        "dynamic_image"
+      ],
+      "data_addrs": [
+        "0x1ae288"
+      ],
+      "users": {
+        "0x3ffe0": {
+          "evidence": [
+            "xref_data"
+          ],
+          "refs": [
+            "0x409e5",
+            "0x409f1"
+          ]
+        }
+      },
+      "suspect_leftover": null
+    },
+    {
+      "kind": "str",
+      "value": "aA::bBcC::d::De:E:f:F:hiI:J::k:lLm:n:N:O:p::P::q::Q::rR:sS:t:Tvw:xyzZ::",
+      "sources": [
+        "dynamic_image"
+      ],
+      "data_addrs": [
+        "0x1ae2f0"
+      ],
+      "users": {
+        "0x3ffe0": {
+          "evidence": [
+            "xref_data"
+          ],
+          "refs": [
+            "0x400a6",
+            "0x400c0"
+          ]
+        }
+      },
+      "suspect_leftover": null
+    },
+    {
+      "kind": "str",
+      "value": "GNU gprof %s\n",
+      "sources": [
+        "dynamic_image"
+      ],
+      "data_addrs": [
+        "0x1ae2d4"
+      ],
+      "users": {
+        "0x3ffe0": {
+          "evidence": [
+            "xref_data"
+          ],
+          "refs": [
+            "0x4077c",
+            "0x40799"
+          ]
+        }
+      },
+      "suspect_leftover": null
+    },
+    {
+      "kind": "str",
+      "value": "This program is free software.  This program has absolutely no warranty.\n",
+      "sources": [
+        "dynamic_image"
+      ],
+      "data_addrs": [
+        "0x1ae3d0"
+      ],
+      "users": {
+        "0x3ffe0": {
+          "evidence": [
+            "xref_data"
+          ],
+          "refs": [
+            "0x407d2",
+            "0x407de"
+          ]
+        }
+      },
+      "suspect_leftover": null
+    },
+    {
+      "kind": "str",
+      "value": "Based on BSD gprof, copyright 1983 Regents of the University of California.\n",
+      "sources": [
+        "dynamic_image"
+      ],
+      "data_addrs": [
+        "0x1ae490"
+      ],
+      "users": {
+        "0x3ffe0": {
+          "evidence": [
+            "xref_data"
+          ],
+          "refs": [
+            "0x407b3",
+            "0x407bf"
+          ]
+        }
+      },
+      "suspect_leftover": null
+    },
+    {
+      "kind": "str",
+      "value": "(GNU Binutils) 2.30",
+      "sources": [
+        "dynamic_image"
+      ],
+      "data_addrs": [
+        "0x1ae5d0"
+      ],
+      "users": {
+        "0x3ffe0": {
+          "evidence": [
+            "xref_data"
+          ],
+          "refs": [
+            "0x4078d",
+            "0x407a0"
+          ]
+        }
+      },
+      "suspect_leftover": null
+    },
+    {
+      "kind": "import",
+      "value": "getopt_long",
+      "sources": [
+        "dlsym",
+        "call_target"
+      ],
+      "data_addrs": [
+        "0x1ae3a8"
+      ],
+      "users": {
+        "0x3ffe0": {
+          "evidence": [
+            "xref_slot",
+            "call_site"
+          ],
+          "refs": [
+            "0x400b2",
+            "0x400d1"
+          ]
+        }
+      },
+      "suspect_leftover": null
+    }
+  ]
+}

@@ -11,6 +11,10 @@
 #   qiling_rootfs/x8664_linux_glibc236
 #                                   glibc 2.36 rootfs (Debian 12) — needed for
 #                                   binaries that use GLIBC_2.34+ symbols
+#   qiling_rootfs/x8664_linux_host  this machine's own glibc (newest) + a libfl
+#                                   stub — for binaries needing GLIBC_2.38+
+#                                   (e.g. the Tigress string_import set); first
+#                                   rootfs candidate in config.py. No Docker.
 set -euo pipefail
 cd "$(dirname "$0")"
 HERE="$PWD"
@@ -63,6 +67,47 @@ if [[ ! -f "$R/lib/x86_64-linux-gnu/libc.so.6" ]]; then
     done
     "$DOCKER" rm "$cid" >/dev/null
     cp "$R/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2" "$R/lib64/"
+fi
+
+echo "[*] Host-glibc rootfs (x8664_linux_host) — this machine's glibc, for binaries"
+echo "    needing GLIBC_2.38+ (e.g. the Tigress string_import set); no Docker ..."
+H="qiling_rootfs/x8664_linux_host"
+if [[ ! -f "$H/lib/x86_64-linux-gnu/libc.so.6" ]]; then
+    mkdir -p "$H/lib/x86_64-linux-gnu" "$H/lib64" "$H/etc" "$H/tmp"
+    # copy a shared lib from the x86-64 dirs ONLY (never /usr/libx32 = x32 ABI,
+    # which `ldconfig -p` may list first and would be wrong for LP64 binaries)
+    copy_host_lib() {
+        local so="$1" d
+        for d in /lib/x86_64-linux-gnu /usr/lib/x86_64-linux-gnu; do
+            if [[ -e "$d/$so" ]]; then cp -L "$d/$so" "$H/lib/x86_64-linux-gnu/$so"; return 0; fi
+        done
+        return 1
+    }
+    for so in libc.so.6 libm.so.6 libgcc_s.so.1; do
+        copy_host_lib "$so" || echo "    [!] $so not found on host — host rootfs incomplete"
+    done
+    cp -L /lib64/ld-linux-x86-64.so.2 "$H/lib64/" 2>/dev/null \
+        || cp -L /usr/lib64/ld-linux-x86-64.so.2 "$H/lib64/" 2>/dev/null \
+        || echo "    [!] ld-linux-x86-64.so.2 not found"
+    # libdl / libpthread are merged into libc on glibc >= 2.34
+    ln -sf libc.so.6 "$H/lib/x86_64-linux-gnu/libdl.so.2"
+    ln -sf libc.so.6 "$H/lib/x86_64-linux-gnu/libpthread.so.0"
+    copy_host_lib libpaper.so.2 || true          # a2ps needs it; optional
+    # libfl.so.2 (flex runtime) is usually not installed. A tiny stub (yywrap/
+    # yylex) is enough for ar/as to LOAD — they only touch the lexer for MRI/asm
+    # scripts, which the recovery runs (--help/--version/...) never exercise.
+    if [[ ! -e "$H/lib/x86_64-linux-gnu/libfl.so.2" ]]; then
+        if command -v gcc >/dev/null; then
+            tmpc="$(mktemp --suffix=.c)"
+            printf 'int yywrap(void){return 1;}\nint yylex(void){return 0;}\nchar *yytext=0;\n' > "$tmpc"
+            gcc -shared -fPIC -Wl,-soname,libfl.so.2 \
+                -o "$H/lib/x86_64-linux-gnu/libfl.so.2" "$tmpc" \
+                && echo "    built libfl.so.2 stub" || echo "    [!] libfl stub build failed"
+            rm -f "$tmpc"
+        else
+            echo "    [!] gcc missing — no libfl.so.2 stub (ar/as may fail to emulate)"
+        fi
+    fi
 fi
 
 cat <<EOF

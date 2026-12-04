@@ -2,20 +2,21 @@
  "input": "A/sub/binutils-2.30_clang-obfus-sub_x86_64_O0_elfedit.elf.strip",
  "arch": "x86_64",
  "os_type": "linux",
- "rootfs": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_glibc236",
+ "rootfs": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host",
  "forced": true,
  "detection": {
   "path": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/Data_RQ5_RQ6/A/sub/binutils-2.30_clang-obfus-sub_x86_64_O0_elfedit.elf.strip",
   "format": "elf",
   "arch": "x86_64",
   "os_type": "linux",
-  "is_obfuscated": false,
+  "is_obfuscated": true,
   "signals": {
    "high_entropy": false,
    "few_imports": false,
    "low_strings": false,
    "cff_pattern": false,
    "bcf_pattern": false,
+   "sub_pattern": true,
    "packer_signature": false
   },
   "metrics": {
@@ -66,6 +67,7 @@
    "cff_constants_max": 0,
    "cff_functions": {},
    "bcf_predicates": 0,
+   "sub_patterns": 22,
    "packer_signatures": [],
    "code_scan_supported": true
   }
@@ -122,20 +124,74 @@
   "cff_constants_max": 0,
   "cff_functions": {},
   "bcf_predicates": 0,
+  "sub_patterns": 22,
   "packer_signatures": [],
   "code_scan_supported": true
  },
  "strings": {
-  "count": 0,
+  "count": 1,
   "floss": 0,
-  "dynamic": 0,
-  "dynamic_error": null
+  "floss_status": "disabled",
+  "floss_error": null,
+  "floss_elapsed_s": null,
+  "floss_types": null,
+  "floss_by_type": null,
+  "floss_cache": null,
+  "dynamic": 1,
+  "dynamic_status": "ok",
+  "dynamic_elapsed_s": 0.07,
+  "dynamic_error": null,
+  "call_args": {
+   "enabled": true,
+   "call_sites_hooked": 255,
+   "api_calls_seen": 12,
+   "records": 0,
+   "generated": 11
+  },
+  "runs": [
+   {
+    "run": 0,
+    "argv": [],
+    "stdin_bytes": 0,
+    "status": "ok",
+    "error": null,
+    "elapsed_s": 0.07,
+    "wall_s": 0.16,
+    "strings": 1,
+    "records": 2,
+    "call_targets": 0
+   }
+  ],
+  "image_diff": {
+   "enabled": true,
+   "snapshot": true,
+   "snapshot_bytes": 4096,
+   "changed_strings": 0,
+   "static_duplicates": 0,
+   "code_duplicates": 0,
+   "pointer_bytes": 0
+  }
  },
  "imports": {
   "count": 0,
   "apis": [],
   "libraries": [],
-  "error": null
+  "status": "ok",
+  "error": null,
+  "call_targets": []
+ },
+ "anchors": {
+  "records": 1,
+  "import": {
+   "distinct": 0,
+   "with_data_addr": 0,
+   "with_used_at": 0
+  },
+  "str": {
+   "distinct": 1,
+   "with_data_addr": 0,
+   "with_used_at": 0
+  }
  },
  "deobfuscation": {
   "unflatten": {
@@ -144,10 +200,28 @@
    "supported": true,
    "functions": [],
    "opaque_globals": [],
-   "patches": 0
+   "patches": 0,
+   "substitution": {
+    "enabled": true,
+    "sub_patterns": 22,
+    "roots": 1805,
+    "rewritten": 248,
+    "removed_insns": 1187,
+    "added_insns": 441,
+    "rejected": {
+     "flags live": 1,
+     "leaf not available": 27,
+     "too long": 40
+    },
+    "dead_stores": 30,
+    "dead_insns": 34,
+    "functions": 23,
+    "o0_calls": true,
+    "seconds": 5.7
+   }
   },
   "decompiler": "none (pseudocode: IDA, done by the team)"
  },
  "status": "normalized",
- "elapsed_s": 15.9
+ "elapsed_s": 6.8
 }

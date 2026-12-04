@@ -1,0 +1,384 @@
+{
+  "format": 1,
+  "binary": "/tmp/rq56_b8utri5h/binutils-2.30_clang-obfus-strimp_x86_64_O0_gprof.elf/normalized.bin",
+  "load_base": "0x555555554000",
+  "anchors": [
+    {
+      "kind": "str",
+      "value": "GPROF_PATH",
+      "source": "dynamic_image",
+      "data_addr": "0x1ae288",
+      "used_at": [],
+      "size": 10,
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "aA::bBcC::d::De:E:f:F:hiI:J::k:lLm:n:N:O:p::P::q::Q::rR:sS:t:Tvw:xyzZ::",
+      "source": "dynamic_image",
+      "data_addr": "0x1ae2f0",
+      "used_at": [],
+      "size": 71,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "getopt_long",
+      "source": "dynamic_image",
+      "data_addr": "0x1ae424",
+      "used_at": [],
+      "size": 11,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "@(#) Copyright (c) 1983 Regents of the University of California.\n All rights reserved.\n",
+      "source": "dynamic_image",
+      "data_addr": "0x1ae4f0",
+      "used_at": [],
+      "size": 87,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "mcount",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555705c38",
+      "suspect_leftover": {
+        "reason": "tail_of",
+        "of": "_mcount"
+      },
+      "generated": {
+        "reason": "piece"
+      },
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "_mcount",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555706568",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "piece"
+      },
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "getopt_long",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x40051"
+      ],
+      "api": "dlsym",
+      "arg": "arg1",
+      "region": "image",
+      "arg_addr": "0x1ae424",
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "GPROF_PATH",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x409f8"
+      ],
+      "api": "getenv",
+      "arg": "arg0",
+      "region": "image",
+      "arg_addr": "0x1ae288",
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/195cfbd7_normalized.bin",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x39763"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "stack",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "Usage: /home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/00e00899_normalized.bin [-[abcDhilLsTvwxyz]] [-[ACeEfFJnNOpPqSQZ][name]] [-I dirs]",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555705010",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "Report bugs to <http://www.sourceware.org/bugzilla/>",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555557053a9",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/00e00899_normalized.bin",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x40e93"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "stack",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "GNU gprof %s\n",
+      "source": "dynamic_image",
+      "data_addr": "0x1ae2d4",
+      "used_at": [],
+      "size": 13,
+      "runs": [
+        2
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "This program is free software.  This program has absolutely no warranty.\n",
+      "source": "dynamic_image",
+      "data_addr": "0x1ae3d0",
+      "used_at": [],
+      "size": 73,
+      "runs": [
+        2
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "Based on BSD gprof, copyright 1983 Regents of the University of California.\n",
+      "source": "dynamic_image",
+      "data_addr": "0x1ae490",
+      "used_at": [],
+      "size": 76,
+      "runs": [
+        2
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "(GNU Binutils) 2.30",
+      "source": "dynamic_image",
+      "data_addr": "0x1ae5d0",
+      "used_at": [],
+      "size": 19,
+      "static_duplicate": true,
+      "runs": [
+        2
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "GNU gprof (GNU Binutils) 2.30",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555705010",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        2
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "Based on BSD gprof, copyright 1983 Regents of the University of California.",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x55555570502e",
+      "suspect_leftover": null,
+      "runs": [
+        2
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "This program is free software.  This program has absolutely no warranty.",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x55555570507a",
+      "suspect_leftover": null,
+      "runs": [
+        2
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "GNU gprof %s\n",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x407a9"
+      ],
+      "api": "printf",
+      "arg": "arg0",
+      "region": "image",
+      "arg_addr": "0x1ae2d4",
+      "runs": [
+        2
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "Based on BSD gprof, copyright 1983 Regents of the University of California.\n",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x407c8"
+      ],
+      "api": "printf",
+      "arg": "arg0",
+      "region": "image",
+      "arg_addr": "0x1ae490",
+      "runs": [
+        2
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "This program is free software.  This program has absolutely no warranty.\n",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x407e7"
+      ],
+      "api": "printf",
+      "arg": "arg0",
+      "region": "image",
+      "arg_addr": "0x1ae3d0",
+      "runs": [
+        2
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/ed3b0bc4_normalized.bin",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x39763"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "stack",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        3
+      ]
+    },
+    {
+      "kind": "import",
+      "value": "getopt_long",
+      "source": "dlsym",
+      "data_addr": "0x1ae3a8",
+      "used_at": [
+        "0x400d1"
+      ],
+      "library": "",
+      "slots": [
+        "0x1ae3a8"
+      ],
+      "resolver_call_site": "0x40051",
+      "resolved_value": "0x7fffb7ffd600"
+    },
+    {
+      "kind": "import",
+      "value": "getopt_long",
+      "source": "call_target",
+      "data_addr": null,
+      "used_at": [
+        "0x400d1"
+      ],
+      "slots": [],
+      "library": "",
+      "resolved_value": "0x7fffb7ffd600",
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    }
+  ]
+}

@@ -1,0 +1,284 @@
+{
+  "nodes_added": [
+    "0x19db33",
+    "0x19db81",
+    "recovered:str:2",
+    "0x19db00"
+  ],
+  "nodes_replaced": [],
+  "edges_added": 5,
+  "edges_extended": 0,
+  "resolver_edges_removed": [],
+  "encrypted_api_name_nodes_removed": [],
+  "anchors": 26,
+  "kept": 4,
+  "dropped": [
+    {
+      "kind": "str",
+      "value": "getopt_long",
+      "reason": "api_or_library_name",
+      "source": "dynamic_image",
+      "data_addr": "0x19db75",
+      "range": [
+        "0x19db75",
+        "0x19db81"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "getopt_long",
+      "reason": "api_or_library_name",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "Usage: /home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/c82dfd35_normalized.bin [options] [mangled names]",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "  [-_|--strip-underscore]     Ignore first leading underscore",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "  [-n|--no-strip-underscore]  Do not ignore a leading underscore (default)",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "  [-s|--format {none,auto,gnu,lucid,arm,hp,edg,gnu-v3,java,gnat,dlang,rust}]",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "Report bugs to <http://www.sourceware.org/bugzilla/>.",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/c82dfd35_normalized.bin",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "GNU c++filt (GNU Binutils) 2.30",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "c++filt",
+      "reason": "has_global_location",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "test",
+      "reason": "program_output",
+      "source": "dynamic_image",
+      "data_addr": "0x1913b0",
+      "range": [
+        "0x1913b0",
+        "0x1913b5"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "_Z3foov",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "0x401000",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "_Z3foov",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "0x401000",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "0x401000",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "0x401000",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "test",
+      "reason": "has_global_location",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "test",
+      "reason": "has_global_location",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "test",
+      "reason": "has_global_location",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    }
+  ],
+  "db_filter": {
+    "checked": true,
+    "ignored_by_context": []
+  },
+  "groups": [
+    {
+      "kind": "str",
+      "value": "_hinps:tv",
+      "sources": [
+        "dynamic_image"
+      ],
+      "data_addrs": [
+        "0x19db33"
+      ],
+      "users": {
+        "0x328e0": {
+          "evidence": [
+            "xref_data"
+          ],
+          "refs": [
+            "0x329a7",
+            "0x329c1"
+          ]
+        }
+      },
+      "suspect_leftover": null
+    },
+    {
+      "kind": "str",
+      "value": "c++filt",
+      "sources": [
+        "dynamic_image"
+      ],
+      "data_addrs": [
+        "0x19db81"
+      ],
+      "users": {
+        "0x328e0": {
+          "evidence": [
+            "xref_data"
+          ],
+          "refs": [
+            "0x32a80",
+            "0x32a8c"
+          ]
+        }
+      },
+      "suspect_leftover": null
+    },
+    {
+      "kind": "str",
+      "value": "foo()",
+      "sources": [
+        "dynamic_call_arg"
+      ],
+      "data_addrs": [],
+      "users": {
+        "0x13f170": {
+          "evidence": [
+            "call_arg"
+          ],
+          "refs": [
+            "0x13f190"
+          ]
+        },
+        "0x33880": {
+          "evidence": [
+            "call_arg"
+          ],
+          "refs": [
+            "0x3393f"
+          ]
+        }
+      },
+      "suspect_leftover": null
+    },
+    {
+      "kind": "import",
+      "value": "getopt_long",
+      "sources": [
+        "dlsym",
+        "call_target"
+      ],
+      "data_addrs": [
+        "0x19db00"
+      ],
+      "users": {
+        "0x328e0": {
+          "evidence": [
+            "xref_slot",
+            "call_site"
+          ],
+          "refs": [
+            "0x329b3",
+            "0x329d2"
+          ]
+        }
+      },
+      "suspect_leftover": null
+    }
+  ]
+}

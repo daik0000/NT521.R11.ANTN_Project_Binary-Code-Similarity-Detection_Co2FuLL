@@ -1,7 +1,8 @@
 """End-to-end stage 0 (design 8.2 'Test CFG deobfuscation' + 8.3 criteria + section 6).
 
 One session fixture runs evaluate.run_all() — the whole pipeline on every
-sample, Ghidra included (~5–8 min) — and the tests assert on its results.
+sample, Ghidra included (~30 s on 16 cores, 3 jobs; ~15 s per binary) — and the tests
+assert on its results.
 """
 import json
 
@@ -26,12 +27,20 @@ def test_cli_clean_bypass(tmp_path):
 def test_cli_obfuscated_without_ghidra(tmp_path, rootfs):
     from run_pipeline import main
     r = CliRunner().invoke(main, [str(sample("test_hidden")), "--output-dir", str(tmp_path),
-                                  "--skip-ghidra", "--no-floss"])
+                                  "--skip-ghidra"])
     assert r.exit_code == 0, r.output
     assert "[OBFUSCATED]" in r.output
     out = tmp_path / "test_hidden"
     imports = json.loads((out / "recovered_imports.json").read_text())
     assert set(imports.values()) == HIDDEN_APIS
+    # what the pipeline writes, not only what recover_strings_dynamic returns:
+    # strong freed-buffer leftovers stay in the anchors (marked) but not in the list
+    strings = json.loads((out / "recovered_strings.json").read_text())
+    anchors = json.loads((out / "recovered_anchors.json").read_text())["anchors"]
+    heap = [a for a in anchors if a["source"] == "dynamic_heap"]
+    assert any((a["suspect_leftover"] or {}).get("reason") == "tcache_tail" for a in heap), heap
+    assert not any(s.endswith("ecoded") and s != "secret message decoded" for s in strings)
+    assert "secret message decoded" in strings
 
 
 # ---------------------------------------------------------------- full evaluation

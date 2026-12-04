@@ -244,6 +244,22 @@ def extract_strings(data: bytes, min_len: int = 4) -> list:
     return out
 
 
+def extract_strings_at(data: bytes, min_len: int = 4, newlines: bool = False) -> list:
+    """Like extract_strings, but [(offset_in_data, string), ...] sorted by offset.
+
+    newlines=True also accepts \r and \n inside ASCII strings, so a C string
+    like "sum=%d\n" is returned whole — as IDA shows it — instead of without
+    its newline (min_len then counts the other characters only)."""
+    cls = rb"[\x20-\x7e\t\r\n]" if newlines else rb"[\x20-\x7e\t]"
+    out = [(m.start(), m.group().decode("ascii")) for m in re.finditer(cls + rb"+", data)
+           if len(m.group().strip(b"\r\n")) >= min_len] if newlines else \
+        [(m.start(), m.group().decode("ascii"))
+         for m in re.finditer(rb"[\x20-\x7e\t]{%d,}" % min_len, data)]
+    for m in re.finditer(rb"(?:[\x20-\x7e]\x00){%d,}" % min_len, data):
+        out.append((m.start(), m.group().decode("utf-16le")))
+    return sorted(out)
+
+
 def printable_string_bytes(data: bytes, min_len: int = 4) -> int:
     return sum(len(m.group()) for m in re.finditer(rb"[\x20-\x7e\t]{%d,}" % min_len, data))
 

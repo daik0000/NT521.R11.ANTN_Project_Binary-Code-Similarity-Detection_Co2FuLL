@@ -1,0 +1,355 @@
+{
+  "nodes_added": [
+    "0xe4c0",
+    "0xe4f0",
+    "0xe730",
+    "0xe760",
+    "0xe790",
+    "0xe6e0",
+    "0xe4b0"
+  ],
+  "nodes_replaced": [],
+  "edges_added": 7,
+  "edges_extended": 0,
+  "resolver_edges_removed": [],
+  "encrypted_api_name_nodes_removed": [],
+  "anchors": 29,
+  "kept": 7,
+  "dropped": [
+    {
+      "kind": "str",
+      "value": "setlocale",
+      "reason": "api_or_library_name",
+      "source": "dynamic_image",
+      "data_addr": "0xe786",
+      "range": [
+        "0xe786",
+        "0xe790"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "setlocale",
+      "reason": "api_or_library_name",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "Usage: %s <option(s)> elffile(s)\n",
+      "reason": "has_global_location",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": " Update the ELF header of ELF files\n",
+      "reason": "has_global_location",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": " The options are:\n",
+      "reason": "has_global_location",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "  --input-mach <machine>      Set input machine type to <machine>\n  --output-mach <machine>     Set output machine type to <machine>\n  --input-type <type>         Set input file type to <type>\n  --output-type <type>        Set output file type to <type>\n  --input-osabi <osabi>       Set input OSABI to <osabi>\n  --output-osabi <osabi>      Set output OSABI to <osabi>\n  -h --help                   Display this information\n  -v --version                Display the version number of %s\n",
+      "reason": "has_global_location",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "Usage: elfedit <option(s)> elffile(s)",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": " Update the ELF header of ELF files",
+      "reason": "unattached",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": " The options are:",
+      "reason": "unattached",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "  --input-mach <machine>      Set input machine type to <machine>",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "  --output-mach <machine>     Set output machine type to <machine>",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "  --input-type <type>         Set input file type to <type>",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "  --output-type <type>        Set output file type to <type>",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "  --input-osabi <osabi>       Set input OSABI to <osabi>",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "  --output-osabi <osabi>      Set output OSABI to <osabi>",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "  -h --help                   Display this information",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "  -v --version                Display the version number of elfedit",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "Report bugs to <http://www.sourceware.org/bugzilla/>",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "Report bugs to %s\n",
+      "reason": "has_global_location",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "<http://www.sourceware.org/bugzilla/>",
+      "reason": "has_global_location",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "GNU elfedit (GNU Binutils) 2.30",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    }
+  ],
+  "db_filter": {
+    "checked": true,
+    "ignored_by_context": []
+  },
+  "groups": [
+    {
+      "kind": "str",
+      "value": " Update the ELF header of ELF files\n",
+      "sources": [
+        "dynamic_image"
+      ],
+      "data_addrs": [
+        "0xe4c0"
+      ],
+      "users": {
+        "0x6820": {
+          "evidence": [
+            "xref_data"
+          ],
+          "refs": [
+            "0x685e",
+            "0x686e"
+          ]
+        }
+      },
+      "suspect_leftover": null
+    },
+    {
+      "kind": "str",
+      "value": "  --input-mach <machine>      Set input machine type to <machine>\n  --output-mach <machine>     Set output machine type to <machine>\n  --input-type <type>         Set input file type to <type>\n  --output-type <type>        Set output file type to <type>\n  --input-osabi <osabi>       Set input OSABI to <osabi>\n  --output-osabi <osabi>      Set output OSABI to <osabi>\n  -h --help                   Display this information\n  -v --version                Display the version number of %s\n",
+      "sources": [
+        "dynamic_image"
+      ],
+      "data_addrs": [
+        "0xe4f0"
+      ],
+      "users": {
+        "0x6820": {
+          "evidence": [
+            "xref_data"
+          ],
+          "refs": [
+            "0x68a4",
+            "0x68bb"
+          ]
+        }
+      },
+      "suspect_leftover": null
+    },
+    {
+      "kind": "str",
+      "value": "Usage: %s <option(s)> elffile(s)\n",
+      "sources": [
+        "dynamic_image"
+      ],
+      "data_addrs": [
+        "0xe730"
+      ],
+      "users": {
+        "0x6820": {
+          "evidence": [
+            "xref_data"
+          ],
+          "refs": [
+            "0x6834",
+            "0x684b"
+          ]
+        }
+      },
+      "suspect_leftover": null
+    },
+    {
+      "kind": "str",
+      "value": "<http://www.sourceware.org/bugzilla/>",
+      "sources": [
+        "dynamic_image"
+      ],
+      "data_addrs": [
+        "0xe760",
+        "0xe700"
+      ],
+      "users": {
+        "0x6820": {
+          "evidence": [
+            "xref_data"
+          ],
+          "refs": [
+            "0x68ce",
+            "0x68da",
+            "0x68ff",
+            "0x6916"
+          ]
+        }
+      },
+      "suspect_leftover": null
+    },
+    {
+      "kind": "str",
+      "value": " The options are:\n",
+      "sources": [
+        "dynamic_image"
+      ],
+      "data_addrs": [
+        "0xe790"
+      ],
+      "users": {
+        "0x6820": {
+          "evidence": [
+            "xref_data"
+          ],
+          "refs": [
+            "0x6881",
+            "0x6891"
+          ]
+        }
+      },
+      "suspect_leftover": null
+    },
+    {
+      "kind": "str",
+      "value": "Report bugs to %s\n",
+      "sources": [
+        "dynamic_image"
+      ],
+      "data_addrs": [
+        "0xe6e0"
+      ],
+      "users": {
+        "0x6820": {
+          "evidence": [
+            "xref_data"
+          ],
+          "refs": [
+            "0x68ee",
+            "0x690f"
+          ]
+        }
+      },
+      "suspect_leftover": null
+    },
+    {
+      "kind": "import",
+      "value": "setlocale",
+      "sources": [
+        "dlsym"
+      ],
+      "data_addrs": [
+        "0xe4b0"
+      ],
+      "users": {
+        "0x6180": {
+          "evidence": [
+            "xref_slot",
+            "call_site"
+          ],
+          "refs": [
+            "0x621c",
+            "0x623c"
+          ]
+        }
+      },
+      "suspect_leftover": null
+    }
+  ]
+}

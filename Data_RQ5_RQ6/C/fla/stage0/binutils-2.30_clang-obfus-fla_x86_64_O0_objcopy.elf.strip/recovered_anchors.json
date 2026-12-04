@@ -1,0 +1,57 @@
+{
+  "format": 1,
+  "binary": "/tmp/rq56_pqgcobl4/binutils-2.30_clang-obfus-fla_x86_64_O0_objcopy.elf/normalized.bin",
+  "load_base": "0x0",
+  "anchors": [
+    {
+      "kind": "str",
+      "value": "tils.mo",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x9ede70",
+      "suspect_leftover": null,
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/191472a4_normalized.bin",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x422fad"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "stack",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/191472a4_normalized.bin",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x494be2"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "stack",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        0
+      ]
+    }
+  ]
+}

@@ -1,12 +1,12 @@
 [
-  "syntax error, unexpected %s, expecting %s",
-  "syntax error, unexpected $end, expecting tSTYLE",
-  "syntax error, unexpected %s",
-  "NCES",
-  "tFILPHABETS",
-  "ntation ",
-  "ntation A2F",
-  "c92628cb_normalized.bin",
+  "66a5ebfd_normalized.bin",
   "a2ps",
-  "/etc/localtime"
+  "/etc/localtime",
+  "nisplus",
+  "ql_vm",
+  ";-.mo",
+  "/home/.a2ps",
+  "level1.ppd",
+  "/home/.a2ps/a2psrc",
+  "./.a2psrc"
 ]

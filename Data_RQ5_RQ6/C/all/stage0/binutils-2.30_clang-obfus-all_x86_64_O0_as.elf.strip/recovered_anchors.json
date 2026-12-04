@@ -1,0 +1,234 @@
+{
+  "format": 1,
+  "binary": "/tmp/rq56_56ou1rh0/binutils-2.30_clang-obfus-all_x86_64_O0_as.elf/normalized.bin",
+  "load_base": "0x0",
+  "anchors": [
+    {
+      "kind": "str",
+      "value": "0123456789",
+      "source": "dynamic_image",
+      "data_addr": "0x12213f0",
+      "used_at": [],
+      "size": 10,
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "0123456789",
+      "source": "dynamic_image",
+      "data_addr": "0x12214f0",
+      "used_at": [],
+      "size": 10,
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "abcdefghijklmnopqrstuvwxyz",
+      "source": "dynamic_image",
+      "data_addr": "0x1221501",
+      "used_at": [],
+      "size": 26,
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "abcdefghijklmnopqrstuvwxyz{",
+      "source": "dynamic_image",
+      "data_addr": "0x1221521",
+      "used_at": [],
+      "size": 27,
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "0123456789",
+      "source": "dynamic_image",
+      "data_addr": "0x12215f0",
+      "used_at": [],
+      "size": 10,
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "abcdefghijklmnopqrstuvwxyz",
+      "source": "dynamic_image",
+      "data_addr": "0x1221601",
+      "used_at": [],
+      "size": 26,
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "abcdefghijklmnopqrstuvwxyz",
+      "source": "dynamic_image",
+      "data_addr": "0x1221621",
+      "used_at": [],
+      "size": 26,
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "()*+,-./0123456789:",
+      "source": "dynamic_image",
+      "data_addr": "0x12216e8",
+      "used_at": [],
+      "size": 19,
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "@ABCDEFGHIJKLMNOPQRSTUVWXYZ[",
+      "source": "dynamic_image",
+      "data_addr": "0x1221700",
+      "used_at": [],
+      "size": 28,
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "abcdefghijklmnopqrstuvwxyz{|}~",
+      "source": "dynamic_image",
+      "data_addr": "0x1221721",
+      "used_at": [],
+      "size": 30,
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "0123456789",
+      "source": "dynamic_image",
+      "data_addr": "0x12217f0",
+      "used_at": [],
+      "size": 10,
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+      "source": "dynamic_image",
+      "data_addr": "0x1221801",
+      "used_at": [],
+      "size": 26,
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "abcdefghijklmnopqrstuvwxyz",
+      "source": "dynamic_image",
+      "data_addr": "0x1221821",
+      "used_at": [],
+      "size": 26,
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": ":o:vwXkVQ:sqn",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x122a0f0",
+      "suspect_leftover": null,
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "*Qf\t",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x12588d0",
+      "suspect_leftover": null,
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": ">%a\t",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x125c0b0",
+      "suspect_leftover": null,
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "b\t?\t",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x125daa0",
+      "suspect_leftover": null,
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "HDC\t",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x125f990",
+      "suspect_leftover": null,
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": ";O\t\t",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x1263810",
+      "suspect_leftover": null,
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": ",oT\t",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x1263870",
+      "suspect_leftover": null,
+      "runs": [
+        0
+      ]
+    }
+  ]
+}

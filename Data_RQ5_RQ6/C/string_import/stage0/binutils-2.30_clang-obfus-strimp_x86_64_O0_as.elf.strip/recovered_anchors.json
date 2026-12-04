@@ -1,0 +1,2033 @@
+{
+  "format": 1,
+  "binary": "/tmp/rq56_etph9b7f/binutils-2.30_clang-obfus-strimp_x86_64_O0_as.elf/normalized.bin",
+  "load_base": "0x555555554000",
+  "anchors": [
+    {
+      "kind": "str",
+      "value": "-JLMRWZa::Dfg::I:o:vwX",
+      "source": "dynamic_image",
+      "data_addr": "0x2aa180",
+      "used_at": [],
+      "size": 22,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "0123456789",
+      "source": "dynamic_image",
+      "data_addr": "0x2aa8c0",
+      "used_at": [],
+      "size": 10,
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "0123456789",
+      "source": "dynamic_image",
+      "data_addr": "0x2aa9c0",
+      "used_at": [],
+      "size": 10,
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "abcdefghijklmnopqrstuvwxyz",
+      "source": "dynamic_image",
+      "data_addr": "0x2aa9d1",
+      "used_at": [],
+      "size": 26,
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "abcdefghijklmnopqrstuvwxyz{",
+      "source": "dynamic_image",
+      "data_addr": "0x2aa9f1",
+      "used_at": [],
+      "size": 27,
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "0123456789",
+      "source": "dynamic_image",
+      "data_addr": "0x2aaac0",
+      "used_at": [],
+      "size": 10,
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "abcdefghijklmnopqrstuvwxyz",
+      "source": "dynamic_image",
+      "data_addr": "0x2aaad1",
+      "used_at": [],
+      "size": 26,
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "abcdefghijklmnopqrstuvwxyz",
+      "source": "dynamic_image",
+      "data_addr": "0x2aaaf1",
+      "used_at": [],
+      "size": 26,
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "()*+,-./0123456789:",
+      "source": "dynamic_image",
+      "data_addr": "0x2aabb8",
+      "used_at": [],
+      "size": 19,
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "@ABCDEFGHIJKLMNOPQRSTUVWXYZ[",
+      "source": "dynamic_image",
+      "data_addr": "0x2aabd0",
+      "used_at": [],
+      "size": 28,
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "abcdefghijklmnopqrstuvwxyz{|}~",
+      "source": "dynamic_image",
+      "data_addr": "0x2aabf1",
+      "used_at": [],
+      "size": 30,
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "0123456789",
+      "source": "dynamic_image",
+      "data_addr": "0x2aacc0",
+      "used_at": [],
+      "size": 10,
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+      "source": "dynamic_image",
+      "data_addr": "0x2aacd1",
+      "used_at": [],
+      "size": 26,
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "abcdefghijklmnopqrstuvwxyz",
+      "source": "dynamic_image",
+      "data_addr": "0x2aacf1",
+      "used_at": [],
+      "size": 26,
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "a.out",
+      "source": "dynamic_image",
+      "data_addr": "0x2afa14",
+      "used_at": [],
+      "size": 5,
+      "static_duplicate": true,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "%d warnings",
+      "source": "dynamic_image",
+      "data_addr": "0x2afac1",
+      "used_at": [],
+      "size": 11,
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "setlocale",
+      "source": "dynamic_image",
+      "data_addr": "0x2afb8f",
+      "used_at": [],
+      "size": 9,
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": ".gasversion.",
+      "source": "dynamic_image",
+      "data_addr": "0x2afb99",
+      "used_at": [],
+      "size": 12,
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "%d errors",
+      "source": "dynamic_image",
+      "data_addr": "0x2afc64",
+      "used_at": [],
+      "size": 9,
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": ";e:o:vwXkVQ:sqn",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x55555580601e",
+      "suspect_leftover": null,
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": ";ePc",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x55555580636e",
+      "suspect_leftover": null,
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": ";e0]",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555815d4e",
+      "suspect_leftover": null,
+      "runs": [
+        0
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "*Qf\t",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555834800",
+      "suspect_leftover": null,
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": ">%a\t",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555837fe0",
+      "suspect_leftover": null,
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "b\t?\t",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555558399d0",
+      "suspect_leftover": null,
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "HDC\t",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x55555583b8c0",
+      "suspect_leftover": null,
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": ";O\t\t",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x55555583f740",
+      "suspect_leftover": null,
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": ",oT\t",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x55555583f7a0",
+      "suspect_leftover": null,
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "setlocale",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x5acd6"
+      ],
+      "api": "dlsym",
+      "arg": "arg1",
+      "region": "image",
+      "arg_addr": "0x2afb8f",
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "-JLMRWZa::Dfg::I:o:vwX",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x1afd6b"
+      ],
+      "api": "strlen",
+      "arg": "arg0",
+      "region": "image",
+      "arg_addr": "0x2aa180",
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "-JLMRWZa::Dfg::I:o:vwX",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x1afeef"
+      ],
+      "api": "strlen",
+      "arg": "arg0",
+      "region": "image",
+      "arg_addr": "0x2aa180",
+      "runs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": ".gasversion.",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x82c20"
+      ],
+      "api": "strlen",
+      "arg": "arg0",
+      "region": "image",
+      "arg_addr": "0x2afb99",
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": ".gasversion.",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x6eb3e"
+      ],
+      "api": "strlen",
+      "arg": "arg0",
+      "region": "heap",
+      "arg_addr": null,
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "%d warnings",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x5b0be"
+      ],
+      "api": "sprintf",
+      "arg": "arg1",
+      "region": "image",
+      "arg_addr": "0x2afac1",
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "%d errors",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x5b11f"
+      ],
+      "api": "sprintf",
+      "arg": "arg1",
+      "region": "image",
+      "arg_addr": "0x2afc64",
+      "runs": [
+        0,
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           btver1, btver2",
+      "source": "dynamic_image",
+      "data_addr": "0x29cae0",
+      "used_at": [],
+      "size": 41,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "dver1, bdver2, bdver3, bdver4, znver1,",
+      "source": "dynamic_image",
+      "data_addr": "0x29cb0a",
+      "used_at": [],
+      "size": 38,
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "-JLMRWZa::Dfg::I:o:vwXkVQ:sqn",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555806010",
+      "suspect_leftover": null,
+      "runs": [
+        1,
+        2
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "           don't require `%' prefix for registers",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555806910",
+      "suspect_leftover": null,
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           lock addl $0x0, (%{re}sp)",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555806ab6",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "Report bugs to <http://www.sourceware.org/bugzilla/>",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555806ba2",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": " i386, i486, i586, i686,",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555806bd7",
+      "suspect_leftover": null,
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           pentium, pentiumpro, pentiumii, pentiumiii, pentium4,",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555806bf0",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           prescott, nocona, core, core2, corei7, l1om, k1om,",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555806c41",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           iamcu, k6, k6_2, athlon, opteron, k8, amdfam10,",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555806c8f",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           bdver1, bdver2, bdver3, bdver4, znver1, btver1,",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555806cda",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           btver2",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555806d25",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa679d"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           8087, 287, 387, 687, mmx, sse, sse2, sse3, ssse3,",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555806d7e",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           sse4.1, sse4.2, sse4, avx, avx2, avx512f, avx512cd,",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555806dcb",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           avx512er, avx512pf, avx512dq, avx512bw, avx512vl,",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555806e1a",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           vmx, vmfunc, smx, xsave, xsaveopt, xsavec, xsaves,",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555806e67",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           aes, pclmul, fsgsbase, rdrnd, f16c, bmi2, fma, fma4,",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555806eb5",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           xop, lwp, movbe, cx16, ept, lzcnt, hle, rtm, invpcid,",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555806f05",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           clflush, nop, syscall, rdtscp, 3dnow, 3dnowa,",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555806f56",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           padlock, svme, sse4a, abm, bmi, tbm, adx, rdseed,",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555806f9f",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           prfchw, smap, mpx, sha, clflushopt, prefetchwt1, se1,",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555806fec",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           clwb, avx512ifma, avx512vbmi, avx512_4fmaps,",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x55555580703d",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           avx512_4vnniw, avx512_vpopcntdq, avx512_vbmi2,",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555807085",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           avx512_vnni, avx512_bitalg, clzero, mwaitx, ospke,",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555558070cf",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           rdpid, ptwrite, cet, gfni, vaes, vpclmulqdq, no87,",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x55555580711d",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           no287, no387, no687, nommx, nosse, nosse2, nosse3,",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x55555580716b",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           nossse3, nosse4.1, nosse4.2, nosse4, noavx, noavx2,",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555558071b9",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           noavx512f, noavx512cd, noavx512er, noavx512pf,",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555807208",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           noavx512dq, noavx512bw, noavx512vl, noavx512ifma,",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555807252",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           noavx512vbmi, noavx512_4fmaps, noavx512_4vnniw,",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x55555580729f",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           noavx512_vpopcntdq, noavx512_vbmi2, noavx512_vnni,",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555558072ea",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           noavx512_bitalg",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555807338",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa679d"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           generic32, generic64, i8086, i186, i286, i386, i486,",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x55555580739e",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           i586, i686, pentium, pentiumpro, pentiumii,",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555558073ee",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           pentiumiii, pentium4, prescott, nocona, core, core2,",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555807435",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           corei7, l1om, k1om, iamcu, k6, k6_2, athlon, opteron,",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555807485",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           k8, amdfam10, bdver1, bdver2, bdver3, bdver4, znver1,",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x5555558074d6",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "  -mnaked-reg  ",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555807901",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "piece"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/4d780789_normalized.bin",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x5dfb0"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "stack",
+      "arg_addr": null,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           generic32, generic64, i386, i486, i586, i686,",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0xa673c"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "image",
+      "arg_addr": "0x29cae0",
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           pentium, pentiumpro, pentiumii, pentiumiii, pentium4,",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0xa673c"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "image",
+      "arg_addr": "0x29cae0",
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           prescott, nocona, core, core2, corei7, l1om, k1om,",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0xa673c"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "image",
+      "arg_addr": "0x29cae0",
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           iamcu, k6, k6_2, athlon, opteron, k8, amdfam10,",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0xa673c"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "image",
+      "arg_addr": "0x29cae0",
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           bdver1, bdver2, bdver3, bdver4, znver1, btver1,",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0xa673c"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "image",
+      "arg_addr": "0x29cae0",
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           btver2",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x9a9c2"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "image",
+      "arg_addr": "0x29cae0",
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa679d"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           8087, 287, 387, 687, mmx, sse, sse2, sse3, ssse3,",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0xa673c"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "image",
+      "arg_addr": "0x29cae0",
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           sse4.1, sse4.2, sse4, avx, avx2, avx512f, avx512cd,",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0xa673c"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "image",
+      "arg_addr": "0x29cae0",
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           avx512er, avx512pf, avx512dq, avx512bw, avx512vl,",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0xa673c"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "image",
+      "arg_addr": "0x29cae0",
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           vmx, vmfunc, smx, xsave, xsaveopt, xsavec, xsaves,",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0xa673c"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "image",
+      "arg_addr": "0x29cae0",
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           aes, pclmul, fsgsbase, rdrnd, f16c, bmi2, fma, fma4,",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0xa673c"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "image",
+      "arg_addr": "0x29cae0",
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           xop, lwp, movbe, cx16, ept, lzcnt, hle, rtm, invpcid,",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0xa673c"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "image",
+      "arg_addr": "0x29cae0",
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           clflush, nop, syscall, rdtscp, 3dnow, 3dnowa,",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0xa673c"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "image",
+      "arg_addr": "0x29cae0",
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           padlock, svme, sse4a, abm, bmi, tbm, adx, rdseed,",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0xa673c"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "image",
+      "arg_addr": "0x29cae0",
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           prfchw, smap, mpx, sha, clflushopt, prefetchwt1, se1,",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0xa673c"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "image",
+      "arg_addr": "0x29cae0",
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           clwb, avx512ifma, avx512vbmi, avx512_4fmaps,",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0xa673c"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "image",
+      "arg_addr": "0x29cae0",
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           avx512_4vnniw, avx512_vpopcntdq, avx512_vbmi2,",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0xa673c"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "image",
+      "arg_addr": "0x29cae0",
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           avx512_vnni, avx512_bitalg, clzero, mwaitx, ospke,",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0xa673c"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "image",
+      "arg_addr": "0x29cae0",
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           rdpid, ptwrite, cet, gfni, vaes, vpclmulqdq, no87,",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0xa673c"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "image",
+      "arg_addr": "0x29cae0",
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           no287, no387, no687, nommx, nosse, nosse2, nosse3,",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0xa673c"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "image",
+      "arg_addr": "0x29cae0",
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           nossse3, nosse4.1, nosse4.2, nosse4, noavx, noavx2,",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0xa673c"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "image",
+      "arg_addr": "0x29cae0",
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           noavx512f, noavx512cd, noavx512er, noavx512pf,",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0xa673c"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "image",
+      "arg_addr": "0x29cae0",
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           noavx512dq, noavx512bw, noavx512vl, noavx512ifma,",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0xa673c"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "image",
+      "arg_addr": "0x29cae0",
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           noavx512vbmi, noavx512_4fmaps, noavx512_4vnniw,",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0xa673c"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "image",
+      "arg_addr": "0x29cae0",
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           noavx512_vpopcntdq, noavx512_vbmi2, noavx512_vnni,",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0xa673c"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "image",
+      "arg_addr": "0x29cae0",
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           noavx512_bitalg",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x9a9c2"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "image",
+      "arg_addr": "0x29cae0",
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa679d"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           generic32, generic64, i8086, i186, i286, i386, i486,",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0xa673c"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "image",
+      "arg_addr": "0x29cae0",
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           i586, i686, pentium, pentiumpro, pentiumii,",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0xa673c"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "image",
+      "arg_addr": "0x29cae0",
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           pentiumiii, pentium4, prescott, nocona, core, core2,",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0xa673c"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "image",
+      "arg_addr": "0x29cae0",
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           corei7, l1om, k1om, iamcu, k6, k6_2, athlon, opteron,",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0xa673c"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "image",
+      "arg_addr": "0x29cae0",
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           k8, amdfam10, bdver1, bdver2, bdver3, bdver4, znver1,",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0xa673c"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "image",
+      "arg_addr": "0x29cae0",
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "                           btver1, btver2",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x9a9c2"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg2",
+      "region": "image",
+      "arg_addr": "0x29cae0",
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0xa66f9"
+      },
+      "runs": [
+        1
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "GNU assembler (GNU Binutils) 2.30",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555806910",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        2
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "This assembler was configured for a target of `x86_64-pc-linux-gnu'.",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x555555806a0a",
+      "suspect_leftover": null,
+      "generated": {
+        "reason": "stdout"
+      },
+      "runs": [
+        2
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "_Z3foov\n0x401000\ntest\n",
+      "source": "dynamic_image",
+      "data_addr": "0x2a1be0",
+      "used_at": [],
+      "size": 22,
+      "generated": {
+        "reason": "argv_env"
+      },
+      "runs": [
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "test",
+      "source": "dynamic_image",
+      "data_addr": "0x2afda0",
+      "used_at": [],
+      "size": 4,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0x5a938"
+      },
+      "runs": [
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "n:o:vwXkVQ:sqn",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x55555580601f",
+      "suspect_leftover": null,
+      "runs": [
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "1000",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "used_at": [],
+      "runtime_addr": "0x55555584920c",
+      "suspect_leftover": null,
+      "runs": [
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "_Z3foov",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x77d96"
+      ],
+      "api": "strncpy",
+      "arg": "arg1",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0x5a938"
+      },
+      "runs": [
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "_z3foov",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x6edb4"
+      ],
+      "api": "strlen",
+      "arg": "arg0",
+      "region": "stack",
+      "arg_addr": null,
+      "runs": [
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "no such instruction: `_z3foov'",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x76a2e"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg5",
+      "region": "stack",
+      "arg_addr": null,
+      "generated": {
+        "reason": "formatted",
+        "api": "vsnprintf",
+        "call_site": "0x7696d"
+      },
+      "runs": [
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "junk at end of line, first unrecognized character is `0'",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x76a2e"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg5",
+      "region": "stack",
+      "arg_addr": null,
+      "generated": {
+        "reason": "formatted",
+        "api": "vsnprintf",
+        "call_site": "0x7696d"
+      },
+      "runs": [
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "test",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x77d96"
+      ],
+      "api": "strncpy",
+      "arg": "arg1",
+      "region": "heap",
+      "arg_addr": null,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0x5a938"
+      },
+      "runs": [
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "test",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x6edb4"
+      ],
+      "api": "strlen",
+      "arg": "arg0",
+      "region": "stack",
+      "arg_addr": null,
+      "generated": {
+        "reason": "composed",
+        "api": "memcpy",
+        "call_site": "0x5a938"
+      },
+      "runs": [
+        3
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "number of operands mismatch for `test'",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "used_at": [
+        "0x76a2e"
+      ],
+      "api": "fprintf",
+      "arg": "%s@arg5",
+      "region": "stack",
+      "arg_addr": null,
+      "generated": {
+        "reason": "formatted",
+        "api": "vsnprintf",
+        "call_site": "0x7696d"
+      },
+      "runs": [
+        3
+      ]
+    },
+    {
+      "kind": "import",
+      "value": "setlocale",
+      "source": "dlsym",
+      "data_addr": "0x2afa08",
+      "used_at": [
+        "0x5ad2c",
+        "0x5ad4c"
+      ],
+      "library": "",
+      "slots": [
+        "0x2afa08"
+      ],
+      "resolver_call_site": "0x5acd6",
+      "resolved_value": "0x7fffb7e11290"
+    }
+  ]
+}

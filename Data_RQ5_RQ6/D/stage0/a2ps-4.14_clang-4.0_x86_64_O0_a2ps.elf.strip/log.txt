@@ -1,8 +1,8 @@
 [FORCED] /home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/Data_RQ5_RQ6/B/a2ps-4.14_clang-4.0_x86_64_O0_a2ps.elf.strip — running normalization (signals: none)
   [0.2a] unpack method: none
-  [0.2b] recovered 0 APIs, 10 strings
-[DONE] Output saved to: /tmp/rq56_qvd5jfg4/a2ps-4.14_clang-4.0_x86_64_O0_a2ps.elf
-  normalized binary : /tmp/rq56_qvd5jfg4/a2ps-4.14_clang-4.0_x86_64_O0_a2ps.elf/normalized.bin
+  [0.2b] recovered 0 APIs, 10 strings (floss: disabled, dynamic: ok, imports: ok)
+[DONE] Output saved to: /tmp/rq56_bcvrit28/a2ps-4.14_clang-4.0_x86_64_O0_a2ps.elf
+  normalized binary : /tmp/rq56_bcvrit28/a2ps-4.14_clang-4.0_x86_64_O0_a2ps.elf/normalized.bin
   recovered imports : 0 APIs
   recovered strings : 10 strings
   clean pseudocode  : (skipped)
