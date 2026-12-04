@@ -1,0 +1,1135 @@
+{
+  "nodes_added": [
+    "0x2aa180",
+    "0x2afa14",
+    "0x2afac1",
+    "0x2afb99",
+    "0x2afc64",
+    "recovered:str:5",
+    "0x2afa08"
+  ],
+  "nodes_replaced": [],
+  "edges_added": 7,
+  "edges_extended": 0,
+  "resolver_edges_removed": [],
+  "encrypted_api_name_nodes_removed": [],
+  "anchors": 120,
+  "kept": 7,
+  "dropped": [
+    {
+      "kind": "str",
+      "value": "0123456789",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0x2aa8c0",
+      "range": [
+        "0x2aa8c0",
+        "0x2aa8cb"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "0123456789",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0x2aa9c0",
+      "range": [
+        "0x2aa9c0",
+        "0x2aa9cb"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "abcdefghijklmnopqrstuvwxyz",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0x2aa9d1",
+      "range": [
+        "0x2aa9d1",
+        "0x2aa9ec"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "abcdefghijklmnopqrstuvwxyz{",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0x2aa9f1",
+      "range": [
+        "0x2aa9f0",
+        "0x2aaa0d"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "0123456789",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0x2aaac0",
+      "range": [
+        "0x2aaac0",
+        "0x2aaacb"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "abcdefghijklmnopqrstuvwxyz",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0x2aaad1",
+      "range": [
+        "0x2aaad1",
+        "0x2aaaec"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "abcdefghijklmnopqrstuvwxyz",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0x2aaaf1",
+      "range": [
+        "0x2aaaf1",
+        "0x2aab0c"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "()*+,-./0123456789:",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0x2aabb8",
+      "range": [
+        "0x2aabb8",
+        "0x2aabcc"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "@ABCDEFGHIJKLMNOPQRSTUVWXYZ[",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0x2aabd0",
+      "range": [
+        "0x2aabd0",
+        "0x2aabed"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "abcdefghijklmnopqrstuvwxyz{|}~",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0x2aabf1",
+      "range": [
+        "0x2aabf1",
+        "0x2aac10"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "0123456789",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0x2aacc0",
+      "range": [
+        "0x2aacc0",
+        "0x2aaccb"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0x2aacd1",
+      "range": [
+        "0x2aacd1",
+        "0x2aacec"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "abcdefghijklmnopqrstuvwxyz",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0x2aacf1",
+      "range": [
+        "0x2aacf0",
+        "0x2aad0c"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "setlocale",
+      "reason": "api_or_library_name",
+      "source": "dynamic_image",
+      "data_addr": "0x2afb8f",
+      "range": [
+        "0x2afb8f",
+        "0x2afb99"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": ";e:o:vwXkVQ:sqn",
+      "reason": "unattached",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": ";ePc",
+      "reason": "unattached",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": ";e0]",
+      "reason": "unattached",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "*Qf\t",
+      "reason": "unattached",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": ">%a\t",
+      "reason": "unattached",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "b\t?\t",
+      "reason": "unattached",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "HDC\t",
+      "reason": "unattached",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": ";O\t\t",
+      "reason": "unattached",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": ",oT\t",
+      "reason": "unattached",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "setlocale",
+      "reason": "api_or_library_name",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "-JLMRWZa::Dfg::I:o:vwX",
+      "reason": "has_global_location",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "-JLMRWZa::Dfg::I:o:vwX",
+      "reason": "has_global_location",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": ".gasversion.",
+      "reason": "has_global_location",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": ".gasversion.",
+      "reason": "has_global_location",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "%d warnings",
+      "reason": "has_global_location",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "%d errors",
+      "reason": "has_global_location",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           btver1, btver2",
+      "reason": "program_output",
+      "source": "dynamic_image",
+      "data_addr": "0x29cae0",
+      "range": [
+        "0x29cae0",
+        "0x29cb0a"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "dver1, bdver2, bdver3, bdver4, znver1,",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0x29cb0a",
+      "range": [
+        "0x29cb0a",
+        "0x29cb31"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "-JLMRWZa::Dfg::I:o:vwXkVQ:sqn",
+      "reason": "unattached",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "           don't require `%' prefix for registers",
+      "reason": "unattached",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           lock addl $0x0, (%{re}sp)",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "Report bugs to <http://www.sourceware.org/bugzilla/>",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": " i386, i486, i586, i686,",
+      "reason": "unattached",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           pentium, pentiumpro, pentiumii, pentiumiii, pentium4,",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           prescott, nocona, core, core2, corei7, l1om, k1om,",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           iamcu, k6, k6_2, athlon, opteron, k8, amdfam10,",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           bdver1, bdver2, bdver3, bdver4, znver1, btver1,",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           btver2",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           8087, 287, 387, 687, mmx, sse, sse2, sse3, ssse3,",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           sse4.1, sse4.2, sse4, avx, avx2, avx512f, avx512cd,",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           avx512er, avx512pf, avx512dq, avx512bw, avx512vl,",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           vmx, vmfunc, smx, xsave, xsaveopt, xsavec, xsaves,",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           aes, pclmul, fsgsbase, rdrnd, f16c, bmi2, fma, fma4,",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           xop, lwp, movbe, cx16, ept, lzcnt, hle, rtm, invpcid,",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           clflush, nop, syscall, rdtscp, 3dnow, 3dnowa,",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           padlock, svme, sse4a, abm, bmi, tbm, adx, rdseed,",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           prfchw, smap, mpx, sha, clflushopt, prefetchwt1, se1,",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           clwb, avx512ifma, avx512vbmi, avx512_4fmaps,",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           avx512_4vnniw, avx512_vpopcntdq, avx512_vbmi2,",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           avx512_vnni, avx512_bitalg, clzero, mwaitx, ospke,",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           rdpid, ptwrite, cet, gfni, vaes, vpclmulqdq, no87,",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           no287, no387, no687, nommx, nosse, nosse2, nosse3,",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           nossse3, nosse4.1, nosse4.2, nosse4, noavx, noavx2,",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           noavx512f, noavx512cd, noavx512er, noavx512pf,",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           noavx512dq, noavx512bw, noavx512vl, noavx512ifma,",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           noavx512vbmi, noavx512_4fmaps, noavx512_4vnniw,",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           noavx512_vpopcntdq, noavx512_vbmi2, noavx512_vnni,",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           noavx512_bitalg",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           generic32, generic64, i8086, i186, i286, i386, i486,",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           i586, i686, pentium, pentiumpro, pentiumii,",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           pentiumiii, pentium4, prescott, nocona, core, core2,",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           corei7, l1om, k1om, iamcu, k6, k6_2, athlon, opteron,",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           k8, amdfam10, bdver1, bdver2, bdver3, bdver4, znver1,",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "  -mnaked-reg  ",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/4d780789_normalized.bin",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           generic32, generic64, i386, i486, i586, i686,",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           pentium, pentiumpro, pentiumii, pentiumiii, pentium4,",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           prescott, nocona, core, core2, corei7, l1om, k1om,",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           iamcu, k6, k6_2, athlon, opteron, k8, amdfam10,",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           bdver1, bdver2, bdver3, bdver4, znver1, btver1,",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           btver2",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           8087, 287, 387, 687, mmx, sse, sse2, sse3, ssse3,",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           sse4.1, sse4.2, sse4, avx, avx2, avx512f, avx512cd,",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           avx512er, avx512pf, avx512dq, avx512bw, avx512vl,",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           vmx, vmfunc, smx, xsave, xsaveopt, xsavec, xsaves,",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           aes, pclmul, fsgsbase, rdrnd, f16c, bmi2, fma, fma4,",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           xop, lwp, movbe, cx16, ept, lzcnt, hle, rtm, invpcid,",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           clflush, nop, syscall, rdtscp, 3dnow, 3dnowa,",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           padlock, svme, sse4a, abm, bmi, tbm, adx, rdseed,",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           prfchw, smap, mpx, sha, clflushopt, prefetchwt1, se1,",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           clwb, avx512ifma, avx512vbmi, avx512_4fmaps,",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           avx512_4vnniw, avx512_vpopcntdq, avx512_vbmi2,",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           avx512_vnni, avx512_bitalg, clzero, mwaitx, ospke,",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           rdpid, ptwrite, cet, gfni, vaes, vpclmulqdq, no87,",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           no287, no387, no687, nommx, nosse, nosse2, nosse3,",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           nossse3, nosse4.1, nosse4.2, nosse4, noavx, noavx2,",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           noavx512f, noavx512cd, noavx512er, noavx512pf,",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           noavx512dq, noavx512bw, noavx512vl, noavx512ifma,",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           noavx512vbmi, noavx512_4fmaps, noavx512_4vnniw,",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           noavx512_vpopcntdq, noavx512_vbmi2, noavx512_vnni,",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           noavx512_bitalg",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           generic32, generic64, i8086, i186, i286, i386, i486,",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           i586, i686, pentium, pentiumpro, pentiumii,",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           pentiumiii, pentium4, prescott, nocona, core, core2,",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           corei7, l1om, k1om, iamcu, k6, k6_2, athlon, opteron,",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           k8, amdfam10, bdver1, bdver2, bdver3, bdver4, znver1,",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "                           btver1, btver2",
+      "reason": "has_global_location",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "GNU assembler (GNU Binutils) 2.30",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "This assembler was configured for a target of `x86_64-pc-linux-gnu'.",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "_Z3foov\n0x401000\ntest\n",
+      "reason": "program_output",
+      "source": "dynamic_image",
+      "data_addr": "0x2a1be0",
+      "range": [
+        "0x2a1be0",
+        "0x2a1bf7"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "test",
+      "reason": "program_output",
+      "source": "dynamic_image",
+      "data_addr": "0x2afda0",
+      "range": [
+        "0x2afda0",
+        "0x2afda5"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "n:o:vwXkVQ:sqn",
+      "reason": "unattached",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "1000",
+      "reason": "unattached",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "_Z3foov",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "no such instruction: `_z3foov'",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "junk at end of line, first unrecognized character is `0'",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "test",
+      "reason": "has_global_location",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "test",
+      "reason": "has_global_location",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "number of operands mismatch for `test'",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    }
+  ],
+  "db_filter": {
+    "checked": true,
+    "ignored_by_context": []
+  },
+  "groups": [
+    {
+      "kind": "str",
+      "value": "-JLMRWZa::Dfg::I:o:vwX",
+      "sources": [
+        "dynamic_image"
+      ],
+      "data_addrs": [
+        "0x2aa180"
+      ],
+      "users": {
+        "0x5c3e0": {
+          "evidence": [
+            "xref_data"
+          ],
+          "refs": [
+            "0x5c40a"
+          ]
+        }
+      },
+      "suspect_leftover": null
+    },
+    {
+      "kind": "str",
+      "value": "a.out",
+      "sources": [
+        "dynamic_image"
+      ],
+      "data_addrs": [
+        "0x2afa14"
+      ],
+      "users": {
+        "0x5ac50": {
+          "evidence": [
+            "xref_data"
+          ],
+          "refs": [
+            "0x5ada0",
+            "0x5adac"
+          ]
+        }
+      },
+      "suspect_leftover": null
+    },
+    {
+      "kind": "str",
+      "value": "%d warnings",
+      "sources": [
+        "dynamic_image"
+      ],
+      "data_addrs": [
+        "0x2afac1"
+      ],
+      "users": {
+        "0x5ac50": {
+          "evidence": [
+            "xref_data"
+          ],
+          "refs": [
+            "0x5b091",
+            "0x5b09d"
+          ]
+        }
+      },
+      "suspect_leftover": null
+    },
+    {
+      "kind": "str",
+      "value": ".gasversion.",
+      "sources": [
+        "dynamic_image"
+      ],
+      "data_addrs": [
+        "0x2afb99"
+      ],
+      "users": {
+        "0x5ac50": {
+          "evidence": [
+            "xref_data"
+          ],
+          "refs": [
+            "0x5aec5",
+            "0x5aed1"
+          ]
+        }
+      },
+      "suspect_leftover": null
+    },
+    {
+      "kind": "str",
+      "value": "%d errors",
+      "sources": [
+        "dynamic_image"
+      ],
+      "data_addrs": [
+        "0x2afc64"
+      ],
+      "users": {
+        "0x5ac50": {
+          "evidence": [
+            "xref_data"
+          ],
+          "refs": [
+            "0x5b0f2",
+            "0x5b0fe"
+          ]
+        }
+      },
+      "suspect_leftover": null
+    },
+    {
+      "kind": "str",
+      "value": "_z3foov",
+      "sources": [
+        "dynamic_call_arg"
+      ],
+      "data_addrs": [],
+      "users": {
+        "0x6ed90": {
+          "evidence": [
+            "call_arg"
+          ],
+          "refs": [
+            "0x6edb4"
+          ]
+        }
+      },
+      "suspect_leftover": null
+    },
+    {
+      "kind": "import",
+      "value": "setlocale",
+      "sources": [
+        "dlsym"
+      ],
+      "data_addrs": [
+        "0x2afa08"
+      ],
+      "users": {
+        "0x5ac50": {
+          "evidence": [
+            "xref_slot",
+            "call_site"
+          ],
+          "refs": [
+            "0x5ad2c",
+            "0x5ad4c"
+          ]
+        }
+      },
+      "suspect_leftover": null
+    }
+  ]
+}

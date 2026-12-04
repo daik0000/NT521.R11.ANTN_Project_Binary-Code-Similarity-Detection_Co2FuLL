@@ -48,7 +48,7 @@ Chi tiết ở [`Data_RQ5_RQ6/README.md`](../../Data_RQ5_RQ6/README.md). Tóm t�
 | 0. Dữ liệu (stage 0) | ✅ | ✅ | ✅ dựng lại 2026-12-03 | ✅ | ✅ |
 | 1. IDB | ✅ | ✅ | ✅ tạo lại 2026-12-04 | ✅ | ✅ 2026-12-04 |
 | 2. `.dg` | ✅ | ✅ | ✅ tạo lại 2026-12-04 | ✅ | ✅ 2026-12-04 (A và C giống hệt nhau) |
-| 3. Bổ sung context | — | ❌ | ❌ | — | ❌ (chỉ C) |
+| 3. Bổ sung context | — | ✅ 2026-12-04 | ✅ 2026-12-04 | — | ✅ 2026-12-04 (chỉ C) |
 | 4. Pseudocode | `sub`, `bcf` 10/10; `fla` 9/10; `all` 2/10 | `bcf` 6/10, `fla` 7/10 | ❌ phải xuất lại | 1/10 | ❌ |
 | 5. Embedding HermesSim | ❌ | ❌ | ❌ | ❌ | ❌ |
 | 6–8. Truy xuất, LLM, chỉ số | Script đã có, chờ bước 4–5 | | | | |
@@ -162,7 +162,26 @@ deactivate
 ```
 
 `augment_dg.py` dùng IDA để tìm hàm nào tham chiếu tới từng anchor, rồi thêm node và cạnh tương ứng vào `.dg`.
-File `--report` ghi lại số anchor được giữ, số node/cạnh thêm vào và lý do bỏ từng anchor.
+File `--report` ghi lại số anchor được giữ, số node/cạnh thêm vào và lý do bỏ từng anchor. Mỗi binary mất dưới
+1 giây; cả 50 binary C chạy trong khoảng 45 giây.
+
+**Kết quả (2026-12-04),** tổng của 10 binary mỗi biến thể:
+
+| Biến thể | Anchor | Được giữ | Node / cạnh thêm vào `.dg` | Lý do bỏ |
+|---|---|---|---|---|
+| `sub` | 102 | 0 | 0 / 0 | |
+| `bcf` | 103 | 0 | 0 / 0 | |
+| `fla` | 103 | 0 | 0 / 0 | `program_output` 72, `unattached` 31 |
+| `all` | 105 | 0 | 0 / 0 | `program_output` 72, `unattached` 33 |
+| `string_import` | 448 (436 chuỗi, 12 import) | **58** (48 chuỗi, 10 import), có ở cả 10 binary | 58 / 61 | `program_output` 263, `unattached` 69, `has_global_location` 33, `api_or_library_name` 20 |
+
+* **OLLVM: không anchor nào được giữ.** Mọi chuỗi khôi phục được đều là chuỗi chương trình tự sinh lúc chạy, hoặc không
+  có hàm nào dùng. `.dg` trong `RQ56_C_<v>_s0-DGs` của 4 biến thể OLLVM vì vậy trùng `.dg` gốc. Ở OLLVM, chênh lệch
+  C − A chỉ đến từ binary đã được làm sạch.
+* **`string_import`:** các anchor được giữ là chuỗi Tigress mã hoá trong `main()` (usage, mô tả tuỳ chọn, chuỗi
+  `getopt` như `_hinps:tv`, `TMPDIR`) và import bị giấu: cả 10 binary đều lấy lại được API bị giấu của mình (`setlocale` ở 6 binary,
+  `getopt_long` ở 2, `signal`, `getpid`). Tên API dạng chuỗi dùng cho `dlsym` bị bỏ (`api_or_library_name`), vì đã có
+  node import tương ứng.
 
 ### Bước 4: pseudocode cho LLM
 

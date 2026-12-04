@@ -1,0 +1,216 @@
+{
+  "nodes_added": [],
+  "nodes_replaced": [],
+  "edges_added": 0,
+  "edges_extended": 0,
+  "resolver_edges_removed": [],
+  "encrypted_api_name_nodes_removed": [],
+  "anchors": 20,
+  "kept": 0,
+  "dropped": [
+    {
+      "kind": "str",
+      "value": "0123456789",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0xadb3f0",
+      "range": [
+        "0xadb3f0",
+        "0xadb3fb"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "0123456789",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0xadb4f0",
+      "range": [
+        "0xadb4f0",
+        "0xadb4fb"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "abcdefghijklmnopqrstuvwxyz",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0xadb501",
+      "range": [
+        "0xadb501",
+        "0xadb51c"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "abcdefghijklmnopqrstuvwxyz{",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0xadb521",
+      "range": [
+        "0xadb520",
+        "0xadb53d"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "0123456789",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0xadb5f0",
+      "range": [
+        "0xadb5f0",
+        "0xadb5fb"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "abcdefghijklmnopqrstuvwxyz",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0xadb601",
+      "range": [
+        "0xadb601",
+        "0xadb61c"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "abcdefghijklmnopqrstuvwxyz",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0xadb621",
+      "range": [
+        "0xadb621",
+        "0xadb63c"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "()*+,-./0123456789:",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0xadb6e8",
+      "range": [
+        "0xadb6e8",
+        "0xadb6fc"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "@ABCDEFGHIJKLMNOPQRSTUVWXYZ[",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0xadb700",
+      "range": [
+        "0xadb700",
+        "0xadb71d"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "abcdefghijklmnopqrstuvwxyz{|}~",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0xadb721",
+      "range": [
+        "0xadb721",
+        "0xadb740"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "0123456789",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0xadb7f0",
+      "range": [
+        "0xadb7f0",
+        "0xadb7fb"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0xadb801",
+      "range": [
+        "0xadb801",
+        "0xadb81c"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "abcdefghijklmnopqrstuvwxyz",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0xadb821",
+      "range": [
+        "0xadb820",
+        "0xadb83c"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": ":o:vwXkVQ:sqn",
+      "reason": "unattached",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "*Qf\t",
+      "reason": "unattached",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": ">%a\t",
+      "reason": "unattached",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "b\t?\t",
+      "reason": "unattached",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "HDC\t",
+      "reason": "unattached",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": ";O\t\t",
+      "reason": "unattached",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": ",oT\t",
+      "reason": "unattached",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    }
+  ],
+  "db_filter": {
+    "checked": true,
+    "ignored_by_context": []
+  },
+  "groups": []
+}

@@ -1,0 +1,211 @@
+{
+  "nodes_added": [
+    "0x196bb0",
+    "0x196bf8",
+    "0x196bc1",
+    "0x196ba0"
+  ],
+  "nodes_replaced": [],
+  "edges_added": 4,
+  "edges_extended": 0,
+  "resolver_edges_removed": [],
+  "encrypted_api_name_nodes_removed": [],
+  "anchors": 16,
+  "kept": 4,
+  "dropped": [
+    {
+      "kind": "str",
+      "value": "setlocale",
+      "reason": "api_or_library_name",
+      "source": "dynamic_image",
+      "data_addr": "0x196bee",
+      "range": [
+        "0x196bee",
+        "0x196bf8"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "setlocale",
+      "reason": "api_or_library_name",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "Usage: /home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/1e1a753c_normalized.bin [option(s)] [addr(s)]",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/1e1a753c_normalized.bin: supported targets: elf64-x86-64 elf32-i386 elf32-iamcu elf32-x86-64 a.out-i386-linux pei-i386 pei-x86-64 elf64-l1om elf64-k1om elf64-little elf64-big elf32-little elf32-big plugin srec symbolsrec verilog tekhex binary ihex",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "Report bugs to <http://www.sourceware.org/bugzilla/>",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/1e1a753c_normalized.bin",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "/home/rl/NT521.R11.ANTN_Project_Binary-Code-Similarity-Detection_Co2FuLL/preprocessing/qiling_rootfs/x8664_linux_host/tmp/qiling_stage/1e1a753c_normalized.bin",
+      "reason": "program_output",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "GNU addr2line (GNU Binutils) 2.30",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "addr2line",
+      "reason": "has_global_location",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "_Z3foov",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "0x401000",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "test",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    }
+  ],
+  "db_filter": {
+    "checked": true,
+    "ignored_by_context": []
+  },
+  "groups": [
+    {
+      "kind": "str",
+      "value": "ab:Ce:sfHhij:pVv",
+      "sources": [
+        "dynamic_image"
+      ],
+      "data_addrs": [
+        "0x196bb0"
+      ],
+      "users": {
+        "0x33120": {
+          "evidence": [
+            "xref_data"
+          ],
+          "refs": [
+            "0x3324b",
+            "0x3325e"
+          ]
+        }
+      },
+      "suspect_leftover": null
+    },
+    {
+      "kind": "str",
+      "value": "a.out",
+      "sources": [
+        "dynamic_image"
+      ],
+      "data_addrs": [
+        "0x196bf8"
+      ],
+      "users": {
+        "0x33120": {
+          "evidence": [
+            "xref_data"
+          ],
+          "refs": [
+            "0x33403",
+            "0x3340f"
+          ]
+        }
+      },
+      "suspect_leftover": null
+    },
+    {
+      "kind": "str",
+      "value": "addr2line",
+      "sources": [
+        "dynamic_image"
+      ],
+      "data_addrs": [
+        "0x196bc1"
+      ],
+      "users": {
+        "0x33120": {
+          "evidence": [
+            "xref_data"
+          ],
+          "refs": [
+            "0x33392",
+            "0x3339e"
+          ]
+        }
+      },
+      "suspect_leftover": null
+    },
+    {
+      "kind": "import",
+      "value": "setlocale",
+      "sources": [
+        "dlsym"
+      ],
+      "data_addrs": [
+        "0x196ba0"
+      ],
+      "users": {
+        "0x33120": {
+          "evidence": [
+            "xref_slot",
+            "call_site"
+          ],
+          "refs": [
+            "0x331bc",
+            "0x331dc"
+          ]
+        }
+      },
+      "suspect_leftover": null
+    }
+  ]
+}

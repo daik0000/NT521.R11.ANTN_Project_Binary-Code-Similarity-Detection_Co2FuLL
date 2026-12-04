@@ -1,0 +1,392 @@
+{
+  "nodes_added": [
+    "0x111b8",
+    "0x112ff",
+    "0x11090"
+  ],
+  "nodes_replaced": [],
+  "edges_added": 3,
+  "edges_extended": 0,
+  "resolver_edges_removed": [],
+  "encrypted_api_name_nodes_removed": [],
+  "anchors": 32,
+  "kept": 3,
+  "dropped": [
+    {
+      "kind": "str",
+      "value": "34150+.69.+/<+ABCDFH24EG<IJ<LMNNKOPQ539R6EBSTUVWDXCAHIKYFZ^LGU[_OQ\\`JaMPRbV]]TcZX[dfgSYh\\Wkaijmn_`^loqrtbsgwph|rzcfxdjiky{{lp~n}}p",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0xf17a",
+      "range": [
+        "0xf17a",
+        "0xf1fd"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "qwomsz",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0xf282",
+      "range": [
+        "0xf282",
+        "0xf289"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "ue?=:7,)(&%\"",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0xf738",
+      "range": [
+        "0xf738",
+        "0xf745"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "\");<>B",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0x10432",
+      "range": [
+        "0x10432",
+        "0x10439"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "IJKLQMRNTU[WXY\\]^bfghijlrty}",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0x10452",
+      "range": [
+        "0x10452",
+        "0x1046f"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": " ##-$$",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0x108ca",
+      "range": [
+        "0x108ca",
+        "0x108d1"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "'8(-",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0x108d8",
+      "range": [
+        "0x108d8",
+        "0x108dd"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "+---.2",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0x108f4",
+      "range": [
+        "0x108f4",
+        "0x108fb"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "!--!",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0x10902",
+      "range": [
+        "0x10902",
+        "0x10907"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "-*503-;19<6--H-GAD-8EBF;C***---IK--O--P--8^-;;*LJN*MUR*----T-SQXY[-V-8\\We-;_a-;Z*]`b*f-md*jhk---ci-lg-q---8opn-;**-r*x-;y-",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0x10914",
+      "range": [
+        "0x10914",
+        "0x1098f"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "-sw-t{z|--",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0x10a0a",
+      "range": [
+        "0x10a0a",
+        "0x10a15"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "*---",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0x10a4c",
+      "range": [
+        "0x10a4c",
+        "0x10a51"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "--8-;;;*",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0x10a60",
+      "range": [
+        "0x10a60",
+        "0x10a69"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": ";;*-",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0x10ab6",
+      "range": [
+        "0x10ab6",
+        "0x10abb"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": ";;;--",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0x10afa",
+      "range": [
+        "0x10afa",
+        "0x10b00"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "8;;-;-*--",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0x10b32",
+      "range": [
+        "0x10b32",
+        "0x10b3c"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "-8-;",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0x10b60",
+      "range": [
+        "0x10b60",
+        "0x10b65"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "8*;---",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0x10bb4",
+      "range": [
+        "0x10bb4",
+        "0x10bbb"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "-------8;-*-",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0x10bda",
+      "range": [
+        "0x10bda",
+        "0x10be7"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "----",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0x10d24",
+      "range": [
+        "0x10d24",
+        "0x10d29"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "------",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0x10d36",
+      "range": [
+        "0x10d36",
+        "0x10d3d"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "u?=:7,)&\"",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0x10dca",
+      "range": [
+        "0x10dca",
+        "0x10dd4"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "vv@>;8-*@'>;8-*'%",
+      "reason": "unattached",
+      "source": "dynamic_image",
+      "data_addr": "0x10ee8",
+      "range": [
+        "0x10ee8",
+        "0x10efa"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "getpid",
+      "reason": "api_or_library_name",
+      "source": "dynamic_image",
+      "data_addr": "0x112f8",
+      "range": [
+        "0x112f8",
+        "0x112ff"
+      ]
+    },
+    {
+      "kind": "str",
+      "value": "getpid",
+      "reason": "api_or_library_name",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "TMPDIR",
+      "reason": "has_global_location",
+      "source": "dynamic_call_arg",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "3foov",
+      "reason": "unattached",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "0x401000",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    },
+    {
+      "kind": "str",
+      "value": "test",
+      "reason": "program_output",
+      "source": "dynamic_heap",
+      "data_addr": null,
+      "range": null
+    }
+  ],
+  "db_filter": {
+    "checked": true,
+    "ignored_by_context": []
+  },
+  "groups": [
+    {
+      "kind": "str",
+      "value": "TMPDIR",
+      "sources": [
+        "dynamic_image"
+      ],
+      "data_addrs": [
+        "0x111b8"
+      ],
+      "users": {
+        "0xb9d0": {
+          "evidence": [
+            "xref_data"
+          ],
+          "refs": [
+            "0xba47",
+            "0xba53"
+          ]
+        }
+      },
+      "suspect_leftover": null
+    },
+    {
+      "kind": "str",
+      "value": "/tmp",
+      "sources": [
+        "dynamic_image"
+      ],
+      "data_addrs": [
+        "0x112ff"
+      ],
+      "users": {
+        "0xb9d0": {
+          "evidence": [
+            "xref_data"
+          ],
+          "refs": [
+            "0xba7d",
+            "0xba89"
+          ]
+        }
+      },
+      "suspect_leftover": null
+    },
+    {
+      "kind": "import",
+      "value": "getpid",
+      "sources": [
+        "dlsym"
+      ],
+      "data_addrs": [
+        "0x11090"
+      ],
+      "users": {
+        "0xb9d0": {
+          "evidence": [
+            "xref_slot",
+            "call_site"
+          ],
+          "refs": [
+            "0xba97"
+          ]
+        }
+      },
+      "suspect_leftover": null
+    }
+  ]
+}
