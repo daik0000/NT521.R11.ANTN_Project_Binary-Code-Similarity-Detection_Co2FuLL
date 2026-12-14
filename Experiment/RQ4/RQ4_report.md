@@ -9,7 +9,8 @@
   - LLM 14B vượt truy xuất đơn thuần; Qwen‑7B thì thấp hơn.
   - Qwen‑7B có Precision cao nhưng Recall thấp.
   - Model suy luận (R1) tốn thời gian nhất.
-- **Điểm khác bài báo:** trên mẫu này, HermesSim gốc mạnh bất thường (F2 82,0% khi dùng ngưỡng, so với 55,3% trong bài báo). Vì vậy khoảng cách giữa Co²FuLL và HermesSim nhỏ hơn nhiều so với bài báo. Nguyên nhân là thiên lệch chọn mẫu, phân tích ở mục 4.
+- **Điểm khác bài báo:** trên mẫu này, HermesSim gốc mạnh bất thường (F2 cao nhất 82,0%, so với 55,3% trong bài báo). Vì vậy khoảng cách giữa Co²FuLL và HermesSim nhỏ hơn nhiều so với bài báo. Nguyên nhân là thiên lệch chọn mẫu, phân tích ở mục 4.
+- **Kiểm tra bổ sung (mục 5):** trên 50 query khác, chọn ngẫu nhiên và trải trên 16 project, context **có ích** cho HermesSim khi dùng Top‑K: F2@K tăng từ 46,7% lên 73,3% (bài báo: 55,3% lên 73,3%). Khi lọc theo ngưỡng T, hai phương pháp gần như ngang nhau (59,2% và 58,1%).
 
 ---
 
@@ -73,7 +74,7 @@ Dữ liệu: [data/rq4_table3.csv](data/rq4_table3.csv). Toàn bộ đường qu
 |---|---|---|
 | Baseline yếu cho F2 thấp ngay cả khi chọn T/K tốt nhất (GMN, Trex < 18%) | GMN 10,0%, Trex 16,7% | Khớp |
 | Top‑K tốt hơn lọc theo ngưỡng, vì ngưỡng cần Nv rất lớn mới đạt recall cao | Đúng với GMN, Trex, Asteria và HermesSim+C. Riêng HermesSim gốc: lọc theo ngưỡng (82,0) tốt hơn Top‑K (76,7) | Khớp phần lớn |
-| HermesSim+Context đạt F2 73,3%, cao hơn HermesSim 32,5% | Đúng 73,3%, nhưng **thấp hơn** HermesSim gốc (F2@T 82,0; F2@K 76,7) | Không khớp (xem mục 4) |
+| HermesSim+Context đạt F2 73,3%, cao hơn HermesSim 32,5% | Đúng 73,3%, nhưng **thấp hơn** HermesSim gốc (F2@T 82,0; F2@K 76,7) | Không khớp trên mẫu này (mục 4); khớp với Top‑K trên mẫu phân tầng (mục 5) |
 | Co²FuLL với LLM mạnh vượt mọi baseline | Coder‑14B 85,3 và Qwen‑14B 82,7 đều ≥ baseline tốt nhất (HermesSim 82,0) | Khớp, nhưng cách biệt nhỏ |
 | LLM giúp tăng F2 so với HermesSim+Context đơn thuần | Coder‑14B +16,3%, Qwen‑14B +12,8%, R1‑14B +8,5% (bài báo: +20,2%, +20,6%, +11,2%) | Khớp |
 | Qwen‑7B làm F2 giảm so với HermesSim+C (71,5 < 73,3): Precision cao, Recall thấp | 53,6 < 73,3, với P 100% và R 48% | Khớp, mức giảm lớn hơn |
@@ -94,16 +95,54 @@ Dữ liệu: [data/rq4_table3.csv](data/rq4_table3.csv). Toàn bộ đường qu
 2. **Mẫu chỉ chứa query mà hàm đích nằm trong Top‑5 của HermesSim+Context.** Trên D1 có ~1,8% query bị Top‑5 bỏ sót hàm đích, và những query này không có trong mẫu. Vì vậy, Recall tối đa của Co²FuLL trên mẫu là 100%, so với 98,2% trên D1.
 3. **T và K được chọn trên chính 50 query đánh giá.** Bài báo cũng chọn trên tập test, nhưng với chỉ 25 cặp dương, cấu hình "tốt nhất" dễ bị quá khớp. Ví dụ, F2 của HermesSim giảm từ 82,0 xuống 73,9 khi đổi T từ 0,65 sang 0,60, và xuống 75,0 khi đổi sang 0,70.
 
-Vì vậy, kết quả RQ4 của nhóm nên được trình bày là **khớp xu hướng của phần LLM**: LLM tăng F2 và giảm Nv so với truy xuất đơn thuần. Phần so sánh baseline thì chưa đại diện được cho D1.
+Vì vậy, kết quả RQ4 của nhóm nên được trình bày là **khớp xu hướng của phần LLM**: LLM tăng F2 và giảm Nv so với truy xuất đơn thuần. Phần so sánh baseline trên mẫu này thì chưa đại diện được cho D1, nên nhóm đánh giá lại các baseline trên một mẫu khác ở mục 5.
 
 ---
 
-## 5. Các điểm kỹ thuật cần ghi nhận
+## 5. Đánh giá lại baseline trên mẫu phân tầng theo project
+
+**Cách chọn mẫu:** 50 query của D1‑XM, gồm 25 query có hàm đích và 25 query không có. Số query của mỗi project tỉ lệ với D1, chọn ngẫu nhiên trong từng project với seed cố định (2026). Việc chọn không dùng kết quả của bất kỳ phương pháp nào. Mẫu trải trên 16 project, so với 2 project của mẫu cũ. Mỗi query vẫn được so với toàn bộ ứng viên của nó (500.000 cặp).
+
+Mỗi ô ghi **Nhóm / Bài báo**. Nv của nhóm tính trên 50 query; Nv của bài báo tính trên 1.000 query.
+
+| Phương pháp | T | P@T | R@T | **F2@T** | Nv@T | K | P@K | R@K | **F2@K** | Nv@K |
+|---|---|---|---|---|---|---|---|---|---|---|
+| GMN | 0,95 / 0,95 | 0,3 / 0,2 | 76,0 / 67,0 | **1,2 / 0,8** | 7.509 / 196.075 | 1 / 1 | 14,0 / 8,9 | 28,0 / 17,8 | **23,3 / 14,8** | 50 / 1.003 |
+| Trex | 0,90 / 0,95 | 6,5 / 14,1 | 24,0 / 9,2 | **15,5 / 9,9** | 93 / 326 | 2 / 1 | 7,0 / 10,6 | 28,0 / 21,2 | **17,5 / 17,7** | 100 / 1.002 |
+| Asteria | 0,95 / 0,95 | 25,8 / 26,1 | 32,0 / 37,8 | **30,5 / 34,7** | 31 / 725 | 1 / 1 | 15,7 / 24,9 | 32,0 / 50,4 | **26,5 / 41,8** | 51 / 1.011 |
+| HermesSim | 0,70 / 0,70 | 34,6 / 26,3 | 72,0 / 67,4 | **59,2 / 51,4** | 52 / 1.279 | 1 / 1 | 28,0 / 33,2 | 56,0 / 66,4 | **46,7 / 55,3** | 50 / 1.000 |
+| HermesSim+Context | 0,70 / 0,80 | 27,8 / 48,4 | 80,0 / 61,0 | **58,1 / 58,0** | 72 / 630 | 1 / 1 | 44,0 / 44,0 | 88,0 / 88,0 | **73,3 / 73,3** | 50 / 1.000 |
+
+**Nhận xét:**
+- **Với Top‑K, context giúp rõ rệt:** F2@K tăng từ 46,7 lên 73,3. R@1 tăng từ 56% lên 88%, tức thêm 8 trong 25 hàm đích được xếp hạng 1, với cùng Nv = 50.
+- **Với ngưỡng T, context không cải thiện F2:** 58,1 so với 59,2. Recall tăng (72 lên 80) nhưng Precision giảm (34,6 xuống 27,8). Bài báo ghi nhận mức tăng nhỏ (51,4 lên 58,0).
+- **Nếu mỗi phương pháp dùng cấu hình tốt nhất của nó**, HermesSim+Context đạt 73,3 (Top‑1), cao hơn HermesSim 59,2 (T = 0,70).
+
+**Mẫu này có điển hình không?** Nhóm lặp lại đúng cách chọn mẫu trên với 10.000 seed và tính R@1 từ thứ hạng có sẵn của RQ1:
+
+| R@1 (%) | 500 query có đích của D1 | Mẫu này | Trung bình 10.000 mẫu | Khoảng 95% |
+|---|---|---|---|---|
+| HermesSim | 66,4 | 56,0 | 65,6 | 48,0 – 80,0 |
+| HermesSim+Context | 88,0 | 88,0 | 87,7 | 76,0 – 100,0 |
+| Mức tăng nhờ context (điểm %) | 21,6 | 32,0 | 22,1 | 8,0 – 40,0 |
+
+- Context làm tăng R@1 ở 99,5% số mẫu, nên hướng của kết luận không phụ thuộc vào seed.
+- Mức tăng 32 điểm của mẫu này **cao hơn** mức thật trên D1 (21,6 điểm), vì HermesSim ở mẫu này hơi thấp hơn trung bình. Khi nói về độ lớn của lợi ích, nên dùng số trên D1.
+
+**Giới hạn:** nhóm chưa chạy LLM trên 50 query này. Vì vậy **không so sánh** F2 ở bảng này với F2 của Co²FuLL ở mục 2, do hai bảng dùng hai tập query khác nhau.
+
+Script: `Experiment/scripts/rq4_stratified.py`. Dữ liệu: [danh sách query](data/rq4_stratified_queries.csv), [bảng kết quả](data/rq4_stratified_table3.csv), [đường quét T/K](data/rq4_stratified_sweep.csv), [lặp mẫu](data/rq4_stratified_r1_resampling.csv), [kiểm tra chéo với RQ1](data/rq4_stratified_sanity_checks.csv) (cả 5 phương pháp đều khớp).
+
+---
+
+## 6. Các điểm kỹ thuật cần ghi nhận
 
 - **Asteria thiếu embedding cho 1 query trong mẫu** (`binutils-2.30_clang-4.0_arm_32_O2_objdump.elf.strip@0x7267c`); trên 500 query có hàm đích của D1, có 2 query bị thiếu. Với query này, mọi ứng viên có cùng độ tương đồng nên đều hòa ở hạng 1. Lần chạy đầu tính cả 10.000 cặp đó vào Nv@K, khiến F2@K của Asteria chỉ còn ~1%. Nhóm coi trường hợp này là "phương pháp không trả về ứng viên" (P/R/F2 đã tính lại như trong bảng). Trong RQ1, query này có hạng trung bình 5.000,5, đúng như dự kiến. Đây cũng là hàm rất dài xuất hiện trong 2 cặp LLM phân loại sai ở RQ3.
 - **GMN:** độ tương đồng tập trung sát 1,0, nên bước ngưỡng 0,05 quá thô (T tốt nhất là 1,00, Nv = 1). Bài báo cũng ghi nhận GMN có F2@T rất thấp (0,8%).
 - **Asteria‑Pro:** không tái hiện được. Bảng trên giữ nguyên số của bài báo để tham khảo.
 
-## 6. Kết luận
+## 7. Kết luận
 
 Trong phạm vi 50 query, nhóm tái hiện được câu trả lời RQ4 của bài báo ở **phần đóng góp của LLM**: Co²FuLL với LLM 14B (Coder‑14B, Qwen‑14B) đạt F2 cao nhất và giảm khoảng 35–42% số hàm cần kiểm tra thủ công. Giá trị F2 của Coder‑14B (85,3%) và R1 (79,6%) cũng gần với bài báo (88,1% và 81,5%). Ngược lại, khoảng cách lớn giữa Co²FuLL và HermesSim gốc như trong bài báo **không xuất hiện** trên mẫu này. Lý do là các query của a2ps và binutils vốn dễ với HermesSim, nên ngữ cảnh không còn tạo ra khác biệt như trên toàn bộ D1.
+
+Khi đánh giá lại các baseline trên 50 query phân tầng theo 16 project (mục 5), lợi ích của context xuất hiện trở lại với Top‑K: F2@K tăng từ 46,7% lên 73,3%, cùng xu hướng với bài báo. Với ngưỡng T, context không cải thiện F2. Mẫu này chưa có kết quả LLM, nên mức chênh giữa Co²FuLL và HermesSim trên mẫu phân tầng vẫn chưa được đo.
