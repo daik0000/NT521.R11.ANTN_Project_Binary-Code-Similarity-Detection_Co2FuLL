@@ -7,6 +7,10 @@ Hiện thực của `../preprocessing_pipeline_design.md`. Không sửa file nà
 
 ```
 detect.py            0.1  Obfuscation signal check (entropy, imports, strings, CFF, BCF, sub, packer)
+packer_id.py         0.1  Packer identification: Detect It Easy, built-in markers
+cff/                 0.2c  Flattening removal: engine, resolver, patcher, one recognizer per file in signatures/
+opaque/              0.1, 0.2c  Opaque predicates: engine.py, expr.py, one file per family in signatures/
+stage0_handlers.py   0.1→0.2  Finding → handler table (which unpacker / deobfuscator runs, and why)
 unpack.py            0.2a UPX -d  →  fallback Qiling OEP + memory dump
 recover_imports.py   0.2b FLOSS + Qiling run-time string scan, dlsym/GetProcAddress hooks
 cff_unflatten.py     0.2c pre-pass: gỡ OLLVM control-flow flattening, tìm biến opaque của BCF
@@ -490,7 +494,7 @@ memory thì OEP = `e_entry` của header đó (bỏ qua các stub phụ như b�
 được snapshot *trước* khi ld.so áp relocation → bản dump trùng byte-by-byte với bản gốc trong mọi
 `PT_LOAD`.
 
-**CFF (`cff_unflatten.py`).** Mỗi hàm: dựng CFG (capstone) → biến state = stack slot được gán nhiều
+**CFF (gói `cff/`, gọi từ `cff_unflatten.py`).** Mỗi hàm: dựng CFG (capstone) → biến state = stack slot được gán nhiều
 hằng 32-bit ngẫu nhiên nhất → dispatcher = khối có nhiều predecessor nhất + các khối chỉ
 load/so sánh state → với mỗi hằng state, emulate dispatcher bằng unicorn để tìm khối đích thật →
 patch:

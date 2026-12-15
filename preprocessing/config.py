@@ -56,6 +56,12 @@ BCF_MIN_PREDICATES = 2          # opaque-predicate shaped sequences
 # 22-3469 in the sub ones, 214-29278 in the all ones
 SUB_MIN_PATTERNS = int(os.environ.get("SUB_MIN_PATTERNS", 3))
 
+# --- Packer identification (packer_id.py) --------------------------------------
+# Providers run in this order; a missing one is skipped (status "missing").
+PACKER_PROVIDERS = tuple(p for p in os.environ.get("PACKER_PROVIDERS", "die,builtin").split(",") if p)
+# DIE heuristic scan: also reports "(Heur)Packer" guesses (confidence "heuristic")
+DIE_HEURISTIC = os.environ.get("DIE_HEURISTIC", "1") not in ("0", "false", "no", "")
+
 
 def default_rootfs(os_type: str, arch: str) -> str:
     """Return the best available Qiling rootfs for (os_type, arch)."""

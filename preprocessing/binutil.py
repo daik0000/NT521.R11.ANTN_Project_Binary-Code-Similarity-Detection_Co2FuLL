@@ -276,3 +276,22 @@ def capstone_for(info: BinaryInfo):
     md.detail = True
     md.skipdata = True
     return md
+
+
+def regs_touched(ins):
+    try:
+        r, w = ins.regs_access()
+        return set(r), set(w)
+    except Exception:
+        return set(), set()
+
+
+def reg_family(ins, reg) -> str:
+    """eax/rax/ax/al -> 'a' ... so aliases compare equal."""
+    n = ins.reg_name(reg)
+    for fam in ("ax", "bx", "cx", "dx", "si", "di", "bp", "sp"):
+        if n in (fam, "e" + fam, "r" + fam) or n == fam[0] + "l" and fam[1] == "x":
+            return fam
+    if n.startswith("r") and n[1:].rstrip("dwb").isdigit():
+        return "r" + n[1:].rstrip("dwb")
+    return n
