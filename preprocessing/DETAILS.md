@@ -8,6 +8,7 @@ Hiện thực của `../preprocessing_pipeline_design.md`. Không sửa file nà
 ```
 detect.py            0.1  Obfuscation signal check (entropy, imports, strings, CFF, BCF, sub, packer)
 packer_id.py         0.1  Packer identification: Detect It Easy, built-in markers
+opaque/              0.1, 0.2c  Opaque predicates: engine.py, expr.py, one file per family in signatures/
 stage0_handlers.py   0.1→0.2  Finding → handler table (which unpacker / deobfuscator runs, and why)
 unpack.py            0.2a UPX -d  →  fallback Qiling OEP + memory dump
 recover_imports.py   0.2b FLOSS + Qiling run-time string scan, dlsym/GetProcAddress hooks

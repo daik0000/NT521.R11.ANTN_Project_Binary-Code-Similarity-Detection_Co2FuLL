@@ -60,7 +60,7 @@ Bước 3 và 4 độc lập với nhau: bước 3 sửa **context**, bước 4 
 | Giấu import | Không khai báo `puts`, `getpid`, ...; tự tìm địa chỉ lúc chạy | `recover_imports.py` + `augment_dg.py` | 3, 5 |
 | Mã hoá chuỗi | Chuỗi trong file là dữ liệu rác, giải mã lúc chạy | `recover_imports.py` + `augment_dg.py` | 3, 5 |
 | `fla`: làm phẳng luồng điều khiển | Biến `if`/`while` thành một vòng lặp lớn nhảy theo biến trạng thái | `cff_unflatten.py` | 4 |
-| `bcf`: luồng điều khiển giả | Chèn các nhánh không bao giờ chạy | `cff_unflatten.py` | 4 |
+| `bcf`: luồng điều khiển giả | Chèn các nhánh không bao giờ chạy | `opaque/` (gọi từ `cff_unflatten.py`) | 4 |
 | `sub`: thay phép toán | Viết `a + b` thành biểu thức dài tương đương | `sub_simplify.py` | 4 |
 
 Tập `all` của RQ5 dùng cả `fla`, `bcf` và `sub`. Tập `string_import` giấu import và mã hoá chuỗi.
@@ -165,7 +165,32 @@ if ( dword_60A604 >= 10 && (((dword_60A5AC - 1) * dword_60A5AC) & 1) != 0 )
   goto LABEL_6;      // không bao giờ chạy
 ```
 
-Hai biến này luôn bằng 0. `cff_unflatten.py` thay lệnh đọc chúng bằng hằng số 0, nên IDA tự nhận ra nhánh giả và bỏ đi.
+Điều kiện kiểu này gọi là **opaque predicate**. Mỗi họ predicate nằm trong một file riêng ở `opaque/signatures/`:
+
+| File | Nhận ra | Cách gỡ |
+|---|---|---|
+| `ollvm.py` | `y < 10 \|\| x * (x - 1) % 2 == 0`, với `x`, `y` là biến global không bao giờ bị ghi | thay lệnh đọc `x`, `y` bằng hằng số 0, IDA tự bỏ nhánh giả |
+| `number_theory.py` | `x * (x + 1) % 2 == 0`, `x * (x - 1) % 2 == 0`, `x * x % 4` chỉ là 0 hoặc 1, `7 * y * y - 1 != x * x` | sửa lệnh nhảy |
+| `tigress.py` | đẳng thức trộn số học và bit, ví dụ `(x \| y) + (x & y) == x + y` | sửa lệnh nhảy |
+
+"Sửa lệnh nhảy": luôn nhảy thì đổi thành `jmp`, không bao giờ nhảy thì xoá lệnh nhảy. Nhánh giả thành code chết. Địa chỉ
+nhánh bị bỏ và tên signature được ghi trong báo cáo, mục `opaque_predicates`.
+
+Signature chỉ khai báo công thức. `opaque/engine.py` dựng lại biểu thức mà lệnh nhảy so sánh, đối chiếu với công thức
+trên 64 bộ giá trị, rồi tự suy ra nhánh nào là giả. Vì vậy một công thức dùng được cho mọi cách trình biên dịch viết nó.
+Thêm signature mới là thêm một file vào thư mục đó, không phải sửa gì khác:
+
+```python
+# opaque/signatures/mytool.py
+from opaque.engine import Residue
+SIGNATURES = [
+    Residue("triple_even", "mytool", "x * (x + 1) * (x + 2) % 2 == 0",
+            core=lambda x: x * (x + 1) * (x + 2), modulus=2, residues={0}),
+]
+```
+
+Công thức phải đúng cả khi phép tính bị tràn 32/64 bit; `tests/test_opaque.py` tự kiểm tra điều này cho mọi signature.
+`x * x >= 0` chẳng hạn là sai khi tràn, nên không được thêm.
 
 **`sub`** viết dài các phép toán (ví dụ từ hàm `byte_get_signed` của `elfedit`):
 
@@ -225,6 +250,9 @@ Log của `run_pipeline.py` gọi bước 1 là `0.1`, bước 2 là `0.2a`, bư
 ## Chưa gỡ được gì
 
 - `fla` chỉ gỡ được ở binary x86/x86-64 biên dịch `-O0`. Trên dữ liệu RQ5, khoảng 82–85% số hàm bị làm phẳng được gỡ hết.
+- Opaque predicate của Tigress dựa trên mảng, danh sách liên kết hay entropy thì chưa gỡ được, vì kết quả phụ thuộc dữ liệu
+  tạo ra lúc chạy. Các signature Tigress mới thử trên mẫu C tự viết, chưa thử trên binary do Tigress sinh ra.
+- Ngoài OLLVM, predicate chỉ được nhận ra khi cả điều kiện nằm trong một khối lệnh.
 - `sub` chỉ hỗ trợ x86-64, và còn sót 8–38% số lệnh thừa.
 - Bước 3 chỉ hỗ trợ Linux x86/x86-64, và chỉ thấy chuỗi, import ở những đoạn code thực sự được chạy.
 - Chuỗi bị mã hoá chỉ được khôi phục vào `.dg`. Binary và pseudocode vẫn còn chuỗi mã hoá.
@@ -237,6 +265,7 @@ Log của `run_pipeline.py` gọi bước 1 là `0.1`, bước 2 là `0.2a`, bư
 | `run_pipeline.py` | Điểm vào, gọi các bước 1–4 |
 | `packer_id.py`, `stage0_handlers.py` | Nhận diện packer (DIE, builtin); bảng finding → handler |
 | `deobfuscate_cfg.py`, `ghidra_scripts/` | Bước 4 kèm xuất pseudocode bằng Ghidra |
+| `opaque/` | Bước 1 và 4: signature và engine cho opaque predicate |
 | `qiling_scripts/`, `ida_scripts/` | Script phụ chạy trong Qiling (bước 2, 3) và IDA (bước 5) |
 | `binutil.py`, `config.py` | Đọc file ELF/PE; đường dẫn và ngưỡng phát hiện |
 | `evaluate*.py`, `check_ida_dg_fix.py`, `tests/` | Đo đạc và kiểm thử |
