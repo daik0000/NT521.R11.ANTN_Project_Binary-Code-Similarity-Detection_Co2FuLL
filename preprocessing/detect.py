@@ -13,8 +13,18 @@ Signals (any one => obfuscated):
   bcf_pattern      x*(x-1)&1 / y<10 opaque predicates        (OLLVM bogus control flow)  [extra]
   sub_pattern      a random constant r both added and subtracted
                    (b + r + c - r and its variants)          (OLLVM substitution)        [extra]
-  packer_signature UPX!/UPX0/... markers, ELF without
-                   section headers                           (packing)                  [extra]
+  packer_signature a packer identified by packer_id.py: Detect It
+                   Easy signatures, then the built-in
+                   UPX!/UPX0/... markers and ELF without section headers (packing)
+
+Besides `signals` (one boolean each, kept for the old reports), the result has
+`findings`: one dict per thing seen, {"kind", "source", "evidence", ...}. The
+kinds are packer, high_entropy, few_imports, low_strings, fla, bcf, sub, plus
+the hint no_imports_no_symbols (unpack only: it never makes a binary
+obfuscated). stage0_handlers.py picks the stage-0 steps from these kinds, so
+a new detector only has to return findings of a kind some handler accepts:
+
+  register_detector("my_check", lambda path, info: [{"kind": "packer", ...}])
 
 Usage:
   python detect.py <binary> [--json]
@@ -28,10 +38,21 @@ from collections import defaultdict
 import config
 from binutil import (BinaryInfo, capstone_for, load_binary, printable_string_bytes,
                      shannon_entropy)
+from packer_id import PACKER_SECTION_NAMES, builtin_provider, identify_packers  # noqa: F401
 
-PACKER_SECTION_NAMES = {"UPX0", "UPX1", "UPX2", ".aspack", ".adata", ".petite", ".nsp0",
-                        ".nsp1", "MPRESS1", "MPRESS2", ".themida", ".vmp0", ".vmp1",
-                        ".enigma1", ".enigma2"}
+# finding kind -> the boolean signal it sets (kinds missing here are hints)
+SIGNAL_OF_KIND = {"high_entropy": "high_entropy", "few_imports": "few_imports",
+                  "low_strings": "low_strings", "fla": "cff_pattern", "bcf": "bcf_pattern",
+                  "sub": "sub_pattern", "packer": "packer_signature"}
+HINT_KINDS = {"no_imports_no_symbols"}
+
+# extra detectors: name -> fn(path, info) -> list of findings
+DETECTORS: dict = {}
+
+
+def register_detector(name: str, fn) -> None:
+    """Add a detector; any finding it returns (not a hint) makes the binary obfuscated."""
+    DETECTORS[name] = fn
 
 _COND_JUMPS = {"je", "jne", "jz", "jnz"}
 
@@ -162,45 +183,70 @@ def detect_cff_pattern(binary_path, info: BinaryInfo | None = None) -> bool:
 
 
 def detect_packer_signature(info: BinaryInfo) -> list:
-    hits = []
-    if b"UPX!" in info.data[:0x400] or b"UPX!" in info.data[-0x400:]:
-        hits.append("UPX! magic")
-    for s in info.sections:
-        if s.name in PACKER_SECTION_NAMES:
-            hits.append(f"section {s.name}")
-    if info.fmt == "elf" and info.segments and not info.sections:
-        hits.append("ELF without section headers")
-    if info.fmt.endswith("-malformed"):
-        hits.append("malformed headers")
-    return hits
+    """Evidence strings of the built-in packer checks only (no DIE)."""
+    return [f["evidence"] for f in builtin_provider(None, info)]
 
 
 # ----------------------------------------------------------------------------- main API
-def analyze_signals(binary_path) -> dict:
-    """Return all metrics + boolean signals for a binary."""
+def _f(kind, evidence, **kw) -> dict:
+    return {"kind": kind, "source": "detect", "evidence": evidence, **kw}
+
+
+def analyze_signals(binary_path, code_scan: bool = True, packer_providers=None) -> dict:
+    """Return all metrics, boolean signals and findings for a binary.
+
+    code_scan=False skips the CFF/BCF/sub disassembly (the slow part): enough
+    for the unpack decision. packer_providers overrides config.PACKER_PROVIDERS.
+    """
     info = load_binary(binary_path)
     entropy = shannon_entropy(info.data)
     imports = info.meaningful_imports
     density = printable_string_bytes(info.data) / max(len(info.data), 1)
-    patterns = scan_code_patterns(info)
-    packer = detect_packer_signature(info)
+    patterns = scan_code_patterns(info) if code_scan else \
+        {"cff_constants_max": 0, "cff_functions": {}, "bcf_predicates": 0,
+         "sub_patterns": 0, "supported": False}
+    pid = identify_packers(binary_path, info, packer_providers)
 
-    signals = {
-        "high_entropy": entropy > config.ENTROPY_THRESHOLD,
-        "few_imports": len(imports) < config.MIN_IMPORTS,
-        "low_strings": density < config.STRING_DENSITY_THRESHOLD,
-        "cff_pattern": bool(patterns["cff_functions"]),
-        "bcf_pattern": patterns["bcf_predicates"] >= config.BCF_MIN_PREDICATES,
-        "sub_pattern": patterns["sub_patterns"] >= config.SUB_MIN_PATTERNS,
-        "packer_signature": bool(packer),
-    }
+    findings = list(pid["findings"])
+    if entropy > config.ENTROPY_THRESHOLD:
+        findings.append(_f("high_entropy", f"entropy {entropy:.3f} > {config.ENTROPY_THRESHOLD}"))
+    if len(imports) < config.MIN_IMPORTS:
+        findings.append(_f("few_imports", f"{len(imports)} imports < {config.MIN_IMPORTS}"))
+    if density < config.STRING_DENSITY_THRESHOLD:
+        findings.append(_f("low_strings", f"string density {density:.4f} < "
+                                          f"{config.STRING_DENSITY_THRESHOLD}"))
+    if patterns["cff_functions"]:
+        findings.append(_f("fla", f"{len(patterns['cff_functions'])} flattened-looking functions",
+                           functions=sorted(patterns["cff_functions"])))
+    if patterns["bcf_predicates"] >= config.BCF_MIN_PREDICATES:
+        findings.append(_f("bcf", f"{patterns['bcf_predicates']} opaque predicates "
+                                  f">= {config.BCF_MIN_PREDICATES}"))
+    if patterns["sub_patterns"] >= config.SUB_MIN_PATTERNS:
+        findings.append(_f("sub", f"{patterns['sub_patterns']} add/sub random-constant pairs "
+                                  f">= {config.SUB_MIN_PATTERNS}"))
+    if info.fmt in ("elf", "pe") and not info.imports and not info.functions:
+        findings.append(_f("no_imports_no_symbols", "no import and no symbol at all"))
+    for name, fn in DETECTORS.items():
+        try:
+            findings += [{"source": name, **x} for x in fn(binary_path, info)]
+        except Exception as exc:  # a broken detector must not stop the pipeline
+            pid["providers"][f"detector:{name}"] = f"error: {type(exc).__name__}: {exc}"
+
+    signals = {sig: False for sig in ("high_entropy", "few_imports", "low_strings", "cff_pattern",
+                                      "bcf_pattern", "sub_pattern", "packer_signature")}
+    for x in findings:
+        if x["kind"] in SIGNAL_OF_KIND:
+            signals[SIGNAL_OF_KIND[x["kind"]]] = True
+    packer = [f"{x['source']}: {x['evidence']}" for x in findings if x["kind"] == "packer"]
     return {
         "path": str(binary_path),
         "format": info.fmt,
         "arch": info.arch,
         "os_type": info.os_type,
-        "is_obfuscated": any(signals.values()),
+        "is_obfuscated": any(x["kind"] not in HINT_KINDS for x in findings),
         "signals": signals,
+        "findings": findings,
+        "packer_providers": pid["providers"],
         "metrics": {
             "entropy": round(entropy, 4),
             "import_count": len(imports),
@@ -240,4 +286,9 @@ if __name__ == "__main__":
             print(f"[{tag}] {b}  signals={fired}  entropy={m['entropy']}  "
                   f"imports={m['import_count']}  str_density={m['string_density']}  "
                   f"cff_max={m['cff_constants_max']}  bcf={m['bcf_predicates']}  sub={m['sub_patterns']}")
+            for p in m["packer_signatures"]:
+                print(f"    packer  {p}")
+            off = {k: v for k, v in rep["packer_providers"].items() if v != "ok"}
+            if off:
+                print(f"    providers not used: {off}")
     sys.exit(rc)

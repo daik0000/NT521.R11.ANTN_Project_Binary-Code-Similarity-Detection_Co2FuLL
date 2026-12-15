@@ -7,6 +7,8 @@ Hiện thực của `../preprocessing_pipeline_design.md`. Không sửa file nà
 
 ```
 detect.py            0.1  Obfuscation signal check (entropy, imports, strings, CFF, BCF, sub, packer)
+packer_id.py         0.1  Packer identification: Detect It Easy, built-in markers
+stage0_handlers.py   0.1→0.2  Finding → handler table (which unpacker / deobfuscator runs, and why)
 unpack.py            0.2a UPX -d  →  fallback Qiling OEP + memory dump
 recover_imports.py   0.2b FLOSS + Qiling run-time string scan, dlsym/GetProcAddress hooks
 cff_unflatten.py     0.2c pre-pass: gỡ OLLVM control-flow flattening, tìm biến opaque của BCF

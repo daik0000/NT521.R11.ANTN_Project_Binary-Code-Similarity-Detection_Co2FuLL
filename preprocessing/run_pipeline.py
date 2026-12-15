@@ -1,6 +1,9 @@
 """Stage-0 entry point: normalise one binary before Co2FuLL (design 5.5).
 
-  0.1 detect  ->  [CLEAN] bypass  |  [OBFUSCATED] continue
+  0.1 detect  ->  findings (detect.py + packer_id.py)
+                  [CLEAN] bypass  |  [OBFUSCATED] continue
+                  the handlers of each step are picked from the findings by
+                  stage0_handlers.py; the choice is in the report under "plan"
   0.2a unpack ->  normalized.bin
   0.2b recover -> recovered_strings.json, recovered_imports.json,
                   recovered_anchors.json (same data + where it lives / is used)
@@ -24,6 +27,7 @@ from pathlib import Path
 import click
 
 import config
+import stage0_handlers
 from binutil import load_binary
 from deobfuscate_cfg import run_ghidra_deobfuscate
 from detect import analyze_signals
@@ -90,13 +94,28 @@ def run_stage0(binary_path, output_dir="./output", arch=None, os_type=None, root
     fired = [k for k, v in det["signals"].items() if v]
     echo(f"[{'OBFUSCATED' if det['is_obfuscated'] else 'FORCED'}] {binary_path} "
          f"— running normalization (signals: {', '.join(fired) or 'none'})")
+    for p in det["metrics"]["packer_signatures"]:
+        echo(f"  [0.1] packer: {p}")
 
     # --- STEP 0.2a: unpack --------------------------------------------------
     unpack_rep: dict = {}
-    normalized = unpack_binary(binary_path, out / "normalized.bin", rootfs, unpack_method, unpack_rep)
+    normalized = unpack_binary(binary_path, out / "normalized.bin", rootfs, unpack_method, unpack_rep,
+                               findings=det["findings"])
     report["unpack"] = unpack_rep
-    report["detection_after_unpack"] = analyze_signals(normalized)["metrics"]
     echo(f"  [0.2a] unpack method: {unpack_rep['method']}")
+
+    # the later steps work on normalized.bin: their handlers follow its findings
+    # (a packed binary shows its fla/bcf/sub only once unpacked)
+    det2 = analyze_signals(normalized)
+    report["detection_after_unpack"] = det2["metrics"]
+    later = stage0_handlers.plan(det2["findings"],
+                                 overrides={"sub_simplify": sub_simplify,
+                                            "cff_unflatten": None if unflatten else False})
+    report["plan"] = unpack_rep.get("plan", []) + [r for r in later if r["step"] != "unpack"]
+    for r in report["plan"]:
+        echo(f"  [plan] {'run ' if r['run'] else 'skip'} {r['step']:<11} {r['handler']:<14} {r['reason']}")
+    unflatten = "cff_unflatten" in stage0_handlers.selected(later, "deobfuscate")
+    sub_simplify = "sub_simplify" in stage0_handlers.selected(later, "deobfuscate")
 
     # --- STEP 0.2b: import & string recovery --------------------------------
     # Qiling recovery (strings, imports, B2-B4, A3, A4) is built and tested for

@@ -13,8 +13,15 @@ không bị sửa dòng nào.
                ┌─────────────────────┐   không thấy dấu hiệu
                │ 1. Phát hiện        │──────────────────────►  giữ nguyên binary,
                │    detect.py        │                         đưa thẳng vào Co²FuLL
+               │    packer_id.py     │
                └─────────────────────┘
-                          │ có dấu hiệu obfuscate
+                          │ danh sách findings
+                          ▼
+               ┌─────────────────────┐
+               │ chọn handler        │  finding nào → bước gỡ nào
+               │  stage0_handlers.py │  (ghi vào report, mục "plan")
+               └─────────────────────┘
+                          │
                           ▼
                ┌─────────────────────┐
                │ 2. Giải nén         │
@@ -66,10 +73,46 @@ Tập `all` của RQ5 dùng cả `fla`, `bcf` và `sub`. Tập `string_import` g
 hay các mẫu lệnh đặc trưng của `fla`, `bcf`, `sub`. Chỉ cần **một** dấu hiệu là binary đi tiếp. Không có dấu hiệu nào
 thì binary được giữ nguyên. `--force` bỏ qua quyết định này.
 
+Mỗi dấu hiệu là một **finding** (`kind` = `packer`, `high_entropy`, `few_imports`, `low_strings`, `fla`, `bcf`, `sub`)
+kèm nguồn và bằng chứng. Packer được nhận diện bởi `packer_id.py`, gồm hai nguồn chạy lần lượt:
+
+| Nguồn | Là gì | Khi thiếu |
+|---|---|---|
+| `die` | [Detect It Easy](https://github.com/horsicq/Detect-It-Easy) (gói `die-python`): cơ sở chữ ký packer cho ELF, PE, Mach-O. PEiD, RDG, PackerID chỉ đọc được PE | bỏ qua, ghi `missing` |
+| `builtin` | các kiểm tra cũ: magic `UPX!`, tên section packer, ELF không có section header | luôn có |
+
+Ví dụ: binary UPX bị xoá magic `UPX!` thì `builtin` chỉ thấy "ELF không có section header", còn DIE vẫn nhận ra
+`UPX(4.24)`. Chọn nguồn bằng biến môi trường `PACKER_PROVIDERS` (mặc định `die,builtin`).
+
+**Chọn handler** (`stage0_handlers.py`). Detect chỉ báo cáo, còn bảng sau quyết định bước nào chạy:
+
+| Bước | Handler | Nhận finding | Làm gì |
+|---|---|---|---|
+| 2 | `upx` | packer tên `UPX*` | `upx -d` |
+| 2 | `qiling_dump` | mọi packer, `high_entropy`, không có import lẫn symbol | giả lập, tìm OEP, dump bộ nhớ |
+| 3 | `qiling_recover` | luôn chạy | tìm chuỗi, import lúc chạy |
+| 4 | `cff_unflatten` | luôn chạy (tự tìm dispatcher) | gỡ `fla`, `bcf` |
+| 4 | `sub_simplify` | `sub` | gỡ `sub` |
+
+Ở bước 2, các handler khớp được thử theo thứ tự tới khi một cái thành công: UPX bị sửa header làm `upx -d` lỗi thì
+chuyển sang `qiling_dump`. Các bước 3–4 dùng findings của `normalized.bin` (sau khi giải nén mới thấy `fla`/`sub`).
+Lý do chạy hay bỏ từng handler nằm trong `stage0_report.json`, mục `plan`.
+
+Thêm detector hay cách gỡ mới không cần sửa pipeline:
+
+```python
+import detect, packer_id, stage0_handlers
+packer_id.register_provider("my_sig", lambda path, info: [...])        # thêm nguồn nhận diện packer
+detect.register_detector("vm_check", lambda path, info: [{"kind": "vm", "evidence": "..."}])
+stage0_handlers.register(stage0_handlers.Handler(
+    "my_unpacker", "unpack", lambda f: f["kind"] == "packer" and f["name"] == "MPRESS",
+    run=lambda binary, out, rootfs, details: ...), before="qiling_dump")
+```
+
 ### Bước 2: giải nén (`unpack.py`)
 
-Binary nén bằng UPX được bung bằng `upx -d`. Packer khác thì chạy chương trình trong trình giả lập Qiling, chờ nó tự
-bung rồi chép bộ nhớ ra. Binary không bị nén chỉ được copy. Kết quả là `normalized.bin`.
+Binary nén bằng UPX được bung bằng `upx -d`. Packer khác, hoặc `upx -d` thất bại, thì chạy chương trình trong trình
+giả lập Qiling, chờ nó tự bung rồi chép bộ nhớ ra. Binary không bị nén chỉ được copy. Kết quả là `normalized.bin`.
 
 ### Bước 3: tìm chuỗi và import bị giấu (`recover_imports.py`)
 
@@ -192,6 +235,7 @@ Log của `run_pipeline.py` gọi bước 1 là `0.1`, bước 2 là `0.2a`, bư
 | File | Vai trò |
 |---|---|
 | `run_pipeline.py` | Điểm vào, gọi các bước 1–4 |
+| `packer_id.py`, `stage0_handlers.py` | Nhận diện packer (DIE, builtin); bảng finding → handler |
 | `deobfuscate_cfg.py`, `ghidra_scripts/` | Bước 4 kèm xuất pseudocode bằng Ghidra |
 | `qiling_scripts/`, `ida_scripts/` | Script phụ chạy trong Qiling (bước 2, 3) và IDA (bước 5) |
 | `binutil.py`, `config.py` | Đọc file ELF/PE; đường dẫn và ngưỡng phát hiện |
