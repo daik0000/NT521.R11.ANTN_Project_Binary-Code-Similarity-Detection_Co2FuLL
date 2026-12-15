@@ -222,7 +222,7 @@ def remove(md, info, funcs: list, data: bytearray) -> dict:
     `info` describes the original file, `data` may already hold other patches.
     Tool signatures first, then the expression signatures on what is left.
     """
-    from cff_unflatten import build_cfg
+    from cff.graph import build_cfg
     report: dict = {"signatures": {}, "branches": [], "errors": 0}
     for s in tool_signatures():
         rep = s.remove(md, info, funcs, data)

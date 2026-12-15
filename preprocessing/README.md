@@ -59,7 +59,7 @@ Bước 3 và 4 độc lập với nhau: bước 3 sửa **context**, bước 4 
 | Packer (UPX, ...) | Nén cả chương trình, chỉ bung ra khi chạy | `unpack.py` | 2 |
 | Giấu import | Không khai báo `puts`, `getpid`, ...; tự tìm địa chỉ lúc chạy | `recover_imports.py` + `augment_dg.py` | 3, 5 |
 | Mã hoá chuỗi | Chuỗi trong file là dữ liệu rác, giải mã lúc chạy | `recover_imports.py` + `augment_dg.py` | 3, 5 |
-| `fla`: làm phẳng luồng điều khiển | Biến `if`/`while` thành một vòng lặp lớn nhảy theo biến trạng thái | `cff_unflatten.py` | 4 |
+| `fla`: làm phẳng luồng điều khiển | Biến `if`/`while` thành một vòng lặp lớn nhảy theo biến trạng thái | `cff/` (gọi từ `cff_unflatten.py`) | 4 |
 | `bcf`: luồng điều khiển giả | Chèn các nhánh không bao giờ chạy | `opaque/` (gọi từ `cff_unflatten.py`) | 4 |
 | `sub`: thay phép toán | Viết `a + b` thành biểu thức dài tương đương | `sub_simplify.py` | 4 |
 
@@ -83,6 +83,17 @@ kèm nguồn và bằng chứng. Packer được nhận diện bởi `packer_id.
 
 Ví dụ: binary UPX bị xoá magic `UPX!` thì `builtin` chỉ thấy "ELF không có section header", còn DIE vẫn nhận ra
 `UPX(4.24)`. Chọn nguồn bằng biến môi trường `PACKER_PROVIDERS` (mặc định `die,builtin`).
+
+Hai dấu hiệu `fla` và `bcf` cũng không ghi cứng trong `detect.py` mà lấy từ các file signature dùng chung với bước gỡ:
+
+| Dấu hiệu | Lấy từ | Nhận ra |
+|---|---|---|
+| `fla` | `cff/signatures/ollvm_stack.py` | Một hàm so sánh ít nhất 6 hằng số 32 bit trông ngẫu nhiên (OLLVM) |
+| `fla` | `cff/signatures/structure.py` | Hình dạng của code bị làm phẳng, không phụ thuộc công cụ: một dispatcher dẫn tới nhiều nhánh, đa số nhánh gán hằng số cho biến trạng thái rồi quay về |
+| `bcf` | `opaque/signatures/*.py` | Ít nhất 2 opaque predicate đã biết |
+
+`structure.py` chỉ chạy khi chưa signature nào khác báo `fla`, và **chỉ phát hiện, chưa gỡ được** (finding có
+`removable: false`). Máy trạng thái viết tay mà mọi trạng thái đều gán bằng hằng số cũng sẽ khớp.
 
 **Chọn handler** (`stage0_handlers.py`). Detect chỉ báo cáo, còn bảng sau quyết định bước nào chạy:
 
@@ -155,8 +166,18 @@ while ( v5 != -2099314177 ) {
 }
 ```
 
-`cff_unflatten.py` thử từng giá trị của biến trạng thái để biết nó dẫn tới khối lệnh nào, rồi nối thẳng các khối với
-nhau. Vòng lặp biến mất và IDA cho lại đúng đoạn gốc.
+Gói `cff/` thử từng giá trị của biến trạng thái để biết nó dẫn tới khối lệnh nào, rồi nối thẳng các khối với
+nhau. Vòng lặp biến mất và IDA cho lại đúng đoạn gốc. Việc này chia thành ba phần:
+
+| Phần | File | Làm gì |
+|---|---|---|
+| Nhận dạng | `cff/signatures/*.py`, mỗi kiểu làm phẳng một file | Chỉ ra dispatcher, nơi lưu trạng thái và các khối quay về dispatcher (`FlatteningModel`) |
+| Tìm đích thật | `cff/resolver.py` | Chạy dispatcher trong Unicorn với từng giá trị trạng thái |
+| Vá | `cff/patcher.py` | Cho mỗi khối nhảy thẳng tới đích thật |
+
+Chỉ phần nhận dạng phụ thuộc công cụ làm rối. Muốn hỗ trợ kiểu mới thì thêm một file vào `cff/signatures/`, trả về
+`FlatteningModel`. Hiện chỉ `ollvm_stack.py` (OLLVM, trạng thái nằm trên stack) gỡ được. Phần tìm đích mới hiểu trạng thái
+nằm trên stack, được gán bằng hằng số hoặc chọn giữa hai hằng số bằng `cmov`; kiểu khác thì phải mở rộng `resolver.py`.
 
 **`bcf`** chèn điều kiện luôn cho cùng một kết quả, ở đây là luôn sai, để tạo nhánh giả:
 
@@ -265,6 +286,7 @@ Log của `run_pipeline.py` gọi bước 1 là `0.1`, bước 2 là `0.2a`, bư
 | `run_pipeline.py` | Điểm vào, gọi các bước 1–4 |
 | `packer_id.py`, `stage0_handlers.py` | Nhận diện packer (DIE, builtin); bảng finding → handler |
 | `deobfuscate_cfg.py`, `ghidra_scripts/` | Bước 4 kèm xuất pseudocode bằng Ghidra |
+| `cff/` | Bước 4: nhận dạng và gỡ làm phẳng luồng điều khiển |
 | `opaque/` | Bước 1 và 4: signature và engine cho opaque predicate |
 | `qiling_scripts/`, `ida_scripts/` | Script phụ chạy trong Qiling (bước 2, 3) và IDA (bước 5) |
 | `binutil.py`, `config.py` | Đọc file ELF/PE; đường dẫn và ngưỡng phát hiện |

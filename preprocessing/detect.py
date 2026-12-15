@@ -8,8 +8,9 @@ Signals (any one => obfuscated):
   high_entropy     file entropy > 7.0                       (packing)
   few_imports      < 5 non-CRT static imports                (packing / import hiding)
   low_strings      printable-string byte density < 0.05     (packing / string encryption)
-  cff_pattern      a function compares a state value against
-                   >= 6 distinct random 32-bit constants    (OLLVM control-flow flattening)
+  cff_pattern      a function matches cff/signatures/: >= 6 distinct random
+                   32-bit constants compared (OLLVM), or the shape of a
+                   flattening dispatcher whatever made it    (control-flow flattening)
   bcf_pattern      >= 2 opaque predicates known to opaque/signatures/
                    (OLLVM -bcf, number theory, Tigress MBA)  (bogus control flow)        [extra]
   sub_pattern      a random constant r both added and subtracted
@@ -34,11 +35,11 @@ from __future__ import annotations
 
 import json
 import sys
-from collections import defaultdict
 
 import config
 from binutil import (BinaryInfo, capstone_for, load_binary, printable_string_bytes,
                      shannon_entropy)
+from cff import engine as cff_engine
 from opaque import engine as opaque_engine
 from packer_id import PACKER_SECTION_NAMES, builtin_provider, identify_packers  # noqa: F401
 
@@ -56,7 +57,6 @@ def register_detector(name: str, fn) -> None:
     """Add a detector; any finding it returns (not a hint) makes the binary obfuscated."""
     DETECTORS[name] = fn
 
-_COND_JUMPS = {"je", "jne", "jz", "jnz"}
 
 
 # ----------------------------------------------------------------------------- metrics
@@ -75,15 +75,6 @@ def calc_string_density(binary_path) -> float:
     with open(binary_path, "rb") as f:
         data = f.read()
     return printable_string_bytes(data) / max(len(data), 1)
-
-
-def _is_state_constant(v: int) -> bool:
-    """OLLVM switch-case values are uniformly random 32-bit numbers."""
-    v &= 0xFFFFFFFF
-    if v < 0x100000 or v > 0xFFF00000:      # small numbers / small negatives
-        return False
-    ones = bin(v).count("1")
-    return 6 <= ones <= 26                   # excludes masks such as 0xFFFF0000
 
 
 def _code_regions(info: BinaryInfo):
@@ -145,7 +136,8 @@ def scan_code_patterns(info: BinaryInfo) -> dict:
     """Disassemble code and look for CFF dispatchers, BCF opaque predicates and
     the random-constant add/sub of OLLVM instruction substitution."""
     md = capstone_for(info)
-    result = {"cff_constants_max": 0, "cff_functions": {}, "bcf_predicates": 0, "bcf_signatures": {},
+    result = {"cff_constants_max": 0, "cff_functions": {}, "cff_signatures": {},
+              "bcf_predicates": 0, "bcf_signatures": {},
               "sub_patterns": 0, "supported": md is not None}
     if md is None:
         return result
@@ -153,22 +145,23 @@ def scan_code_patterns(info: BinaryInfo) -> dict:
 
     for name, start, code in _code_regions(info):
         insns = [i for i in md.disasm(code, start) if i.mnemonic != ".byte"]
-        consts = set()
         for i, ins in enumerate(insns):
             mnem = ins.mnemonic
             if mnem in ("movabs", "mov", "add", "sub") and _sub_rand_pattern(insns, i, x86):
                 result["sub_patterns"] += 1
-            if mnem in ("cmp", "sub") and len(ins.operands) == 2 \
-                    and ins.operands[1].type == x86.X86_OP_IMM:
-                nxt = [n.mnemonic for n in insns[i + 1:i + 3]]
-                if any(n in _COND_JUMPS for n in nxt) and _is_state_constant(ins.operands[1].imm):
-                    consts.add(ins.operands[1].imm & 0xFFFFFFFF)
-        if len(consts) >= config.CFF_MIN_STATE_CONSTANTS:
-            result["cff_functions"][name] = len(consts)
-        result["cff_constants_max"] = max(result["cff_constants_max"], len(consts))
+        for sig, n in cff_engine.scan(insns).items():
+            result["cff_constants_max"] = max(result["cff_constants_max"], n)
+            if cff_engine.flags(sig, n):
+                result["cff_functions"][name] = n
+                result["cff_signatures"][sig] = result["cff_signatures"].get(sig, 0) + 1
         for sig, n in opaque_engine.count(insns).items():
             result["bcf_predicates"] += n
             result["bcf_signatures"][sig] = result["bcf_signatures"].get(sig, 0) + n
+    if not result["cff_functions"]:
+        # nothing known matched: look at the shape of every function (slower)
+        for name, (sig, n) in cff_engine.detect_functions(md, info).items():
+            result["cff_functions"][name] = n
+            result["cff_signatures"][sig] = result["cff_signatures"].get(sig, 0) + 1
     return result
 
 
@@ -198,7 +191,7 @@ def analyze_signals(binary_path, code_scan: bool = True, packer_providers=None) 
     imports = info.meaningful_imports
     density = printable_string_bytes(info.data) / max(len(info.data), 1)
     patterns = scan_code_patterns(info) if code_scan else \
-        {"cff_constants_max": 0, "cff_functions": {}, "bcf_predicates": 0, "bcf_signatures": {},
+        {"cff_constants_max": 0, "cff_functions": {}, "cff_signatures": {}, "bcf_predicates": 0, "bcf_signatures": {},
          "sub_patterns": 0, "supported": False}
     pid = identify_packers(binary_path, info, packer_providers)
 
@@ -211,8 +204,11 @@ def analyze_signals(binary_path, code_scan: bool = True, packer_providers=None) 
         findings.append(_f("low_strings", f"string density {density:.4f} < "
                                           f"{config.STRING_DENSITY_THRESHOLD}"))
     if patterns["cff_functions"]:
-        findings.append(_f("fla", f"{len(patterns['cff_functions'])} flattened-looking functions",
-                           functions=sorted(patterns["cff_functions"])))
+        findings.append(_f("fla", f"{len(patterns['cff_functions'])} flattened-looking functions "
+                                  f"({', '.join(patterns['cff_signatures'])})",
+                           functions=sorted(patterns["cff_functions"]),
+                           signatures=patterns["cff_signatures"],
+                           removable=cff_engine.removable(patterns["cff_signatures"])))
     if patterns["bcf_predicates"] >= config.BCF_MIN_PREDICATES:
         findings.append(_f("bcf", f"{patterns['bcf_predicates']} opaque predicates "
                                   f">= {config.BCF_MIN_PREDICATES}",
@@ -250,6 +246,7 @@ def analyze_signals(binary_path, code_scan: bool = True, packer_providers=None) 
             "string_density": round(density, 4),
             "cff_constants_max": patterns["cff_constants_max"],
             "cff_functions": patterns["cff_functions"],
+            "cff_signatures": patterns["cff_signatures"],
             "bcf_predicates": patterns["bcf_predicates"],
             "bcf_signatures": patterns["bcf_signatures"],
             "sub_patterns": patterns["sub_patterns"],
